@@ -1,5 +1,5 @@
-import { User } from "aevo-documentor-core/documentor-core";
-import { DtoUserCredentials, DtoUserDelete, DtoUserRegister, DtoUserUpdate } from "aevo-documentor-core/documentor-core";
+import { User } from "../../../../documentor-core/documentor-core";
+import { DtoUserCredentials, DtoUserDelete, DtoUserRegister, DtoUserUpdate } from "../../../../documentor-core/documentor-core";
 
 export interface IUserService
 {

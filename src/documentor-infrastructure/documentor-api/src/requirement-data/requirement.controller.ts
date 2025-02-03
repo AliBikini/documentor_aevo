@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, Logger, Param, Post, UseGuards } from '@nestjs/common';
-import { Requirement } from 'aevo-documentor-core/documentor-core';
+import { Requirement } from '../../../../documentor-core/documentor-core';
 import { IRequirementService } from './irequirement.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 

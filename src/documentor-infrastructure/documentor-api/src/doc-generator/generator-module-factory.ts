@@ -1,4 +1,4 @@
-import { TemplateDocModule } from "aevo-documentor-core/documentor-core";
+import { TemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";

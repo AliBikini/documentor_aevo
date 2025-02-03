@@ -1,5 +1,5 @@
-import { Requirement } from "aevo-documentor-core/documentor-core";
-import { DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from "aevo-documentor-core/documentor-core";
+import { Requirement } from "../../../../documentor-core/documentor-core";
+import { DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from "../../../../documentor-core/documentor-core";
 
 export interface IRequirementService
 {

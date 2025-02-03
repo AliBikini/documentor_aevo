@@ -1,5 +1,5 @@
 import { Module as ModuleNestjs } from "@nestjs/common";
-import { Template, Module, TemplateModule } from "aevo-documentor-core/documentor-core";
+import { Module } from "../../../../documentor-core/documentor-core";
 
 export class ModuleServiceMemory
 {

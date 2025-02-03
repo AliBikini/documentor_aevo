@@ -1,6 +1,6 @@
-import { Project } from "aevo-documentor-core/documentor-core";
+import { Project } from "../../../../documentor-core/documentor-core";
 import { IProjectService } from "./iproject.service";
-import { DtoProjectCreate, DtoProjectUpdate, DtoProjectDelete } from "aevo-documentor-core/documentor-core";
+import { DtoProjectCreate, DtoProjectUpdate, DtoProjectDelete } from "../../../../documentor-core/documentor-core";
 
 export class ProjectServiceMemory implements IProjectService
 {

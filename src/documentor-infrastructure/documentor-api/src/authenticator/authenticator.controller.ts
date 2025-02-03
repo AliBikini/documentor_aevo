@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Logger, Post, UseGuards, Request, Inject, UnauthorizedException } from '@nestjs/common';
-import { Module, Template, TemplateDoc, UserRole } from 'aevo-documentor-core/documentor-core';
+import { Module, Template, TemplateDoc, UserRole } from '../../../../documentor-core/documentor-core';
 import { AuthenticatorService } from './authenticator.service'
-import { DtoUserLogin, DtoUserRegister, User } from 'aevo-documentor-core/documentor-core';
+import { DtoUserLogin, DtoUserRegister, User } from '../../../../documentor-core/documentor-core';
 import { AuthGuardIsValidLogin } from './auth.guards';
 import { IUserService } from 'src/user-data/iuser.service';
 import { debug } from 'console';

@@ -1,6 +1,6 @@
 import { FileChild, IRunOptions, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { TemplateDocModule } from "aevo-documentor-core/documentor-core";
+import { TemplateDocModule } from "../../../../../documentor-core/documentor-core";
 import { GeneratorModuleText } from "./generator.module.text";
 
 

@@ -1,8 +1,7 @@
-import { Module as ModuleNestjs } from "@nestjs/common";
-import { Template, Module, TemplateModule, TemplateDoc, TemplateDocModule } from "aevo-documentor-core/documentor-core";
 import { TemplateServiceMemory } from "src/template-data/template.service";
 import { ModuleServiceMemory } from "src/module-data/module.service";
-import { DocModuleValue } from "aevo-documentor-core/documentor-core";
+import { DocModuleValue } from "../../../../documentor-core/documentor-core";
+import { Template, Module, TemplateModule, TemplateDoc, TemplateDocModule } from "../../../../documentor-core/documentor-core";
 
 export class TemplateDocServiceMemory
 {

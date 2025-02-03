@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { User, UserRole } from 'aevo-documentor-core/documentor-core';
-import { DtoUserRegister, DtoUserUpdate, DtoUserDelete, DtoUserCredentials } from 'aevo-documentor-core/documentor-core';
+import { User, UserRole } from '../../../../documentor-core/documentor-core';
+import { DtoUserRegister, DtoUserUpdate, DtoUserDelete, DtoUserCredentials } from '../../../../documentor-core/documentor-core';
 import { IUserService } from './iuser.service';
 
 @Injectable()

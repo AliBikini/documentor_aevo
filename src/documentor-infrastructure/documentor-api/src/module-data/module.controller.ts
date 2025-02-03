@@ -1,5 +1,5 @@
 import { Controller, Get, Post } from '@nestjs/common';
-import { Module, Template, TemplateDoc } from 'aevo-documentor-core/documentor-core';
+import { Module, Template, TemplateDoc } from '../../../../documentor-core/documentor-core';
 import { ModuleServiceMemory } from './module.service';
 
 @Controller()

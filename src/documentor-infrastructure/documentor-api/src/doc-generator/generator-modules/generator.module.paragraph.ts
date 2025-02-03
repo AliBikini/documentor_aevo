@@ -1,7 +1,7 @@
 import { FileChild, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { GeneratorModuleText } from "./generator.module.text";
-import { TemplateDocModule } from "aevo-documentor-core/documentor-core";
+import { TemplateDocModule } from "../../../../../documentor-core/documentor-core";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {

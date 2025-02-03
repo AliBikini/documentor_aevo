@@ -1,5 +1,5 @@
 import { Request, Body, Controller, Get, Post, Param, UseGuards } from '@nestjs/common';
-import { TemplateDoc } from 'aevo-documentor-core/documentor-core';
+import { TemplateDoc } from '../../../../documentor-core/documentor-core';
 import { GeneratorService } from './generator.service';
 import { TemplateDocServiceMemory } from 'src/template-doc-data/template.doc.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';

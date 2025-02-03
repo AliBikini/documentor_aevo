@@ -1,7 +1,6 @@
-import { Module as ModuleNestjs } from "@nestjs/common";
-import { Template, Module, TemplateModule, Requirement } from "aevo-documentor-core/documentor-core";
+import { Requirement } from "../../../../documentor-core/documentor-core";
 import { IRequirementService } from "./irequirement.service";
-import { DtoRequirementCreate, DtoRequirementUpdate, DtoRequirementDelete } from "aevo-documentor-core/documentor-core";
+import { DtoRequirementCreate, DtoRequirementUpdate, DtoRequirementDelete } from "../../../../documentor-core/documentor-core";
 
 export class RequirementServiceMemory implements IRequirementService
 {

@@ -1,6 +1,6 @@
 import { ConflictException, Get, Inject, Logger, Module as ModuleNestjs, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { IUserService } from "src/user-data/iuser.service";
-import { DtoUserLogin, DtoUserRegister } from "aevo-documentor-core/documentor-core";
+import { DtoUserLogin, DtoUserRegister } from "../../../../documentor-core/documentor-core";
 import { JwtService } from '@nestjs/jwt';
 
 export class AuthenticatorService

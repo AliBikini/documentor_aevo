@@ -1,5 +1,5 @@
 import { FileChild } from "docx";
-import { TemplateDocModule } from "aevo-documentor-core/documentor-core";
+import { TemplateDocModule } from "../../../../../documentor-core/documentor-core";
 
 export abstract class GeneratorModule
 {
