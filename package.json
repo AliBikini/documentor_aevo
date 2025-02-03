@@ -1,0 +1,25 @@
+{
+  "name": "aevo-documentor-monorepo",
+  "version": "1.0.0",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "ali-biyikli",
+  "license": "ISC",
+  "description": "",
+
+  "workspaces": [
+    "src/documentor-core/",
+    "src/documentor-infrastructure/documentor-api/",
+    "src/documentor-presentation/documentor-web-app/"
+  ],
+
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "tsconfig-paths": "^4.2.0"
+  }
+}
