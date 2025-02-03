@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { GeneratorController } from './doc-generator/generator.controller';
+import { AppService } from './app.service';
+import { GeneratorService } from './doc-generator/generator.service';
+import { TemplateServiceMemory } from './template-data/template.service';
+import { TemplateController } from './template-data/template.controller';
+import { TemplateDocController } from './template-doc-data/template.doc.controller';
+import { ModuleController } from './module-data/module.controller';
+import { TemplateDocServiceMemory } from './template-doc-data/template.doc.service';
+import { ModuleServiceMemory } from './module-data/module.service';
+import { UserController } from './user-data/user.controller';
+import { UserServiceMemory } from './user-data/user.service.memory';
+import { IUserService } from './user-data/iuser.service';
+import { AuthenticatorController } from './authenticator/authenticator.controller';
+import { AuthenticatorService } from './authenticator/authenticator.service';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { RequirementController } from './requirement-data/requirement.controller';
+import { RequirementServiceMemory } from './requirement-data/requirement.service.memory';
+
+@Module({
+  controllers: 
+  [
+    AppController, 
+    GeneratorController, 
+    TemplateController, 
+    TemplateDocController, 
+    ModuleController, 
+    UserController,
+    AuthenticatorController,
+    RequirementController
+  ],
+  providers: 
+  [
+    AppService, 
+    GeneratorService, 
+    ModuleServiceMemory, 
+    TemplateServiceMemory, 
+    TemplateDocServiceMemory, 
+    AuthenticatorService,
+    {provide: 'IUserService', useClass: UserServiceMemory},
+    {provide: 'IRequirementService', useClass: RequirementServiceMemory},
+  ],
+
+  imports: [
+
+    JwtModule.register({
+      secret: 'temporarySecretKey',
+      signOptions: {expiresIn: '12 days'}
+    }),
+
+  ],
+})
+export class AppModule {}
