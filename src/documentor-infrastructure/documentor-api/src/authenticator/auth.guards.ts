@@ -5,6 +5,7 @@ import {
     Logger,
     UnauthorizedException
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 
@@ -13,7 +14,7 @@ export class AuthGuardIsValidLogin implements CanActivate
 {
     private readonly logger = new Logger(AuthGuardIsValidLogin.name);
 
-    constructor(private jwtService: JwtService) {}
+    constructor(private jwtService: JwtService, private configService: ConfigService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest();
@@ -24,7 +25,7 @@ export class AuthGuardIsValidLogin implements CanActivate
         }
         try {
             const payload = await this.jwtService.verifyAsync(token, {
-                secret: 'temporarySecretKey'
+                secret: this.configService.get("DOCUMENTOR_API_SECRET", 'undefined')
             });
             this.logger.log('payload', payload);
             // 💡 We're assigning the payload to the request object here

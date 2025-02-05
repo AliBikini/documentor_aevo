@@ -17,9 +17,21 @@ import { AuthenticatorService } from './authenticator/authenticator.service';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { RequirementController } from './requirement-data/requirement.controller';
 import { RequirementServiceMemory } from './requirement-data/requirement.service.memory';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
+  imports: [
+    ConfigModule.forRoot(),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get('DOCUMENTOR_API_SECRET', 'undefined'),
+        signOptions: { expiresIn: '12 days' }
+      }),
+      inject: [ConfigService]
+    }),
+  ],
+
   controllers: 
   [
     AppController, 
@@ -41,17 +53,6 @@ import { ConfigModule } from '@nestjs/config';
     AuthenticatorService,
     {provide: 'IUserService', useClass: UserServiceMemory},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
-  ],
-
-  imports: [
-    ConfigModule.forRoot({
-      ignoreEnvFile: true
-    }),
-    JwtModule.register({
-      secret: 'temporarySecretKey',
-      signOptions: {expiresIn: '12 days'}
-    }),
-
-  ],
+  ]
 })
 export class AppModule {}
