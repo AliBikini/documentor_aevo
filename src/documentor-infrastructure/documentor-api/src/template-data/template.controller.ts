@@ -1,15 +1,37 @@
-import { Controller, Get, Post } from '@nestjs/common';
-import { Template, TemplateDoc } from '../../../../documentor-core/documentor-core';
-import { TemplateServiceMemory } from './template.service';
+import { Body, ConflictException, Controller, Get, Inject, Logger, Post, Request, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { DtoTemplateCreate, Template, TemplateDoc, UserRole } from '../../../../documentor-core/documentor-core';
+import { ITemplateService } from './itemplate.service';
+import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 
-@Controller()
+@Controller('template')
 export class TemplateController {
-  constructor(private readonly templateService: TemplateServiceMemory) {}
+  constructor(@Inject('ITemplateService')private templateService: ITemplateService) {}
 
   @Get('')
   async getAllTemplates() : Promise<Template[]>
   {
     let templatesAll : Template[] = await this.templateService.getAll();
     return templatesAll;
+  }
+
+  @UseGuards(AuthGuardIsValidLogin)
+  @Post('')
+  async createTemplate(@Request() req: any, @Body() data: DtoTemplateCreate)
+  {
+    if (req.role != UserRole.leader && req.role != UserRole.admin)
+    {
+      Logger.warn(`user (role: ${req.role}, from token) doesn't have authorization to register new users`)
+      throw new UnauthorizedException("Role doesn't have authorization to register new users");
+    }
+    
+    try
+    {
+      await this.templateService.create(data);
+    }
+    catch (e)
+    {
+      Logger.error(e.message);
+      throw new ConflictException("Template data invalid");
+    }
   }
 }

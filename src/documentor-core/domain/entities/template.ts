@@ -13,3 +13,17 @@ export class Template
         this.modules = modules;
     }
 }
+
+export type DtoTemplateCreate = {
+    name: string;
+    modules: TemplateModule[];
+}
+
+export type DtoTemplateUpdate = {
+    name: string;
+    modules: TemplateModule[];
+}
+
+export type DtoTemplateDelete = {
+    idTemplate: string;
+}

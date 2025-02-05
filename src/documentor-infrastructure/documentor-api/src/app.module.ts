@@ -18,6 +18,9 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { RequirementController } from './requirement-data/requirement.controller';
 import { RequirementServiceMemory } from './requirement-data/requirement.service.memory';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseConnection } from './mongooseConnection/mongooseConnection';
+import { TemplateServiceMongo } from './template-data/template.service.mongo';
+import { Schemas } from './mongooseConnection/schemas';
 
 @Module({
   imports: [
@@ -48,11 +51,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     AppService, 
     GeneratorService, 
     ModuleServiceMemory, 
-    TemplateServiceMemory, 
     TemplateDocServiceMemory, 
     AuthenticatorService,
+    Schemas,
+    MongooseConnection,
     {provide: 'IUserService', useClass: UserServiceMemory},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
+    {provide: 'ITemplateService', useClass: TemplateServiceMongo},
   ]
 })
 export class AppModule {}

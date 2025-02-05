@@ -14,7 +14,7 @@ export class TemplateServiceMemory
     async createMemoryData()
     {
         this.templates = [
-            new Template('0', 'Test Template', [ new TemplateModule(new Module("0", "Test Module", "Description of module (templateservicememory)"), true, true) ])
+            new Template('0', 'Test Template', [ new TemplateModule(new Module("0", "Test Module", "Description of module (templateservicememory)", '0'), true, true) ])
         ]
     }
 

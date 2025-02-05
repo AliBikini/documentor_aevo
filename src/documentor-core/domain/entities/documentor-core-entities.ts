@@ -1,5 +1,5 @@
 export { Module } from './module';
-export { Template } from './template';
+export { Template, DtoTemplateCreate, DtoTemplateDelete, DtoTemplateUpdate } from './template';
 export { TemplateDoc } from './template-doc';
 export { TemplateDocModule } from './template-doc-module';
 export { TemplateModule } from './template-module';

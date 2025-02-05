@@ -18,11 +18,11 @@ export class TemplateDocServiceMemory
 
         const modules : Module[] = 
         [
-            new Module("0", "Test Paragraph", "Test description."),
-            new Module("1", "Test Alinea", "Test description."),
-            new Module("2", "Test Image", "Test description."),
-            new Module("3", "Test TOC", "Test description."),
-            new Module("4", "Test Cover", "Test description."),
+            new Module("0", "Test Paragraph", "Test description.", "0"),
+            new Module("1", "Test Alinea", "Test description.", "0"),
+            new Module("2", "Test Image", "Test description.", "0"),
+            new Module("3", "Test TOC", "Test description.", "0"),
+            new Module("4", "Test Cover", "Test description.", "0"),
         ]
 
         const templateModules : TemplateModule[] = 

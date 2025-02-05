@@ -8,7 +8,7 @@ export class ModuleServiceMemory
     constructor()
     {
         this.modules = [
-            new Module('0', 'Test Module', 'Test description of module.')
+            new Module('0', 'Test Module', 'Test description of module.', '0')
         ]
     }
 
