@@ -13,3 +13,20 @@ export class Module
         this.uid = uid;
     }
 }
+
+export type DtoModuleCreate = {
+    name: string;
+    description: string;
+    uid: string;
+}
+
+export type DtoModuleUpdate = {
+    idModule: string;
+    name: string;
+    description: string;
+    uid: string;
+}
+
+export type DtoModuleDelete = {
+    idModule: string;
+}

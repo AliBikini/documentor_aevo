@@ -1,5 +1,5 @@
-import { Body, ConflictException, Controller, Get, Inject, Logger, Post, Request, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { DtoTemplateCreate, Template, TemplateDoc, UserRole } from '../../../../documentor-core/documentor-core';
+import { Body, ConflictException, Controller, Get, Inject, Logger, Param, Post, Request, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { DtoTemplateCreate, DtoTemplateUpdate, Template, TemplateDoc, UserRole } from '../../../../documentor-core/documentor-core';
 import { ITemplateService } from './itemplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 
@@ -20,13 +20,36 @@ export class TemplateController {
   {
     if (req.role != UserRole.leader && req.role != UserRole.admin)
     {
-      Logger.warn(`user (role: ${req.role}, from token) doesn't have authorization to register new users`)
-      throw new UnauthorizedException("Role doesn't have authorization to register new users");
+      Logger.warn(`user (role: ${req.role}, from token) doesn't have authorization`)
+      throw new UnauthorizedException("Role doesn't have authorization");
     }
     
     try
     {
-      await this.templateService.create(data);
+      const result = await this.templateService.create(data);
+      return result;
+    }
+    catch (e)
+    {
+      Logger.error(e.message);
+      throw new ConflictException("Template data invalid");
+    }
+  }
+
+  @UseGuards(AuthGuardIsValidLogin)
+  @Post(':id')
+  async updateTemplate(@Request() req: any, @Param('id') id: string, @Body() data: DtoTemplateUpdate)
+  {
+    if (req.role != UserRole.leader && req.role != UserRole.admin)
+    {
+      Logger.warn(`user (role: ${req.role}, from token) doesn't have authorization`)
+      throw new UnauthorizedException("Role doesn't have authorization");
+    }
+    
+    try
+    {
+      const result = await this.templateService.update(id, data);
+      return result;
     }
     catch (e)
     {

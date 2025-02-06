@@ -3,10 +3,10 @@ import { DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from
 
 export interface IRequirementService
 {
-    create(requirement: DtoRequirementCreate): Promise<Requirement | undefined>
+    create(requirementCreate: DtoRequirementCreate): Promise<Requirement | undefined>
     getAll(): Promise<Requirement[]>
     getAllFromProject(idProject: string): Promise<Requirement[]>
     get(id: string): Promise<Requirement | undefined>
-    update(requirement: DtoRequirementUpdate) : Promise<Requirement | undefined>
-    delete(requirement: DtoRequirementDelete) : Promise<boolean>
+    update(requirementUpdate: DtoRequirementUpdate) : Promise<Requirement | undefined>
+    delete(requirementDelete: DtoRequirementDelete) : Promise<boolean>
 }

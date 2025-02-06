@@ -1,23 +1,43 @@
+import { Project } from "./project";
 import { Template } from "./template"
 import { TemplateDocModule } from "./template-doc-module"
 
 export class TemplateDoc
 {
     _id: string = "";
-    template!: Template ;
+    template!: Template;
     name: string = "defaultName";
-    modules: TemplateDocModule[] = [];
+    docModules: TemplateDocModule[] = [];
+    project!: Project;
 
-    constructor(_id : string, template: Template, name: string, modules: TemplateDocModule[] = [])
+    constructor(_id : string, project: Project, template: Template, name: string, docModules: TemplateDocModule[] = [])
     {
         this._id = _id;
+        this.project = project;
         this.template = template;
         this.name = name;
-        this.modules = modules;
+        this.docModules = docModules;
     }
 
-    setModules(modules: TemplateDocModule[])
+    setModules(docModules: TemplateDocModule[])
     {
-        this.modules = modules;
+        this.docModules = docModules;
     }
+}
+
+export type DtoTemplateDocCreate = {
+    template: Template;
+    name: string;
+    docModules: TemplateDocModule[];
+    project: Project;
+}
+
+export type DtoTemplateDocUpdate = {
+    idTemplateDoc: string;
+    name: string;
+    docModules: TemplateDocModule[];
+}
+
+export type DtoTemplateDocDelete = {
+    idTemplateDoc: string;
 }

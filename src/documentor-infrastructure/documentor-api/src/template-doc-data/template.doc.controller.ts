@@ -1,10 +1,11 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Inject, Post } from '@nestjs/common';
 import { Template, TemplateDoc } from '../../../../documentor-core/documentor-core';
 import { TemplateDocServiceMemory } from './template.doc.service';
+import { ITemplateDocService } from './itemplate.doc.service';
 
 @Controller()
 export class TemplateDocController {
-  constructor(private readonly templateDocService: TemplateDocServiceMemory) {}
+  constructor(@Inject('ITemplateDocService')private readonly templateDocService: ITemplateDocService) {}
 
   @Get('')
   async getAllTemplateDocs() : Promise<TemplateDoc[]>

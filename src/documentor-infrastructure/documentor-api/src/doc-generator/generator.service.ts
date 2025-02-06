@@ -19,7 +19,7 @@ export class GeneratorService
     {
         let fileChildren : FileChild[] = [];
         
-        for (let val of templateDoc.modules) 
+        for (let val of templateDoc.docModules) 
         {
             let generatorModule : GeneratorModule = this.getGeneratorModule(val);
 

@@ -1,5 +1,5 @@
-import { ConflictException, Inject, Logger } from "@nestjs/common";
-import { Template, DtoTemplateCreate, DtoTemplateUpdate, DtoTemplateDelete } from "../../../../documentor-core/documentor-core";
+import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
+import { Template, DtoTemplateCreate, DtoTemplateUpdate } from "../../../../documentor-core/documentor-core";
 import { ITemplateService } from "./itemplate.service";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 
@@ -11,19 +11,24 @@ export class TemplateServiceMongo implements ITemplateService
     }
 
     async getAll(): Promise<Template[]> {
-        return await this.conn.schemas.modelTemplate.find().exec();
+        const result = await this.conn.schemas.modelTemplate.find().populate(['templateModules.module']).exec();
+        return result as Template[];
     }
 
     async get(id: string): Promise<Template | undefined> {
-        return await this.conn.schemas.modelTemplate.findOne({ _id: id }).exec();
+        const result = await this.conn.schemas.modelTemplate.findOne({ _id: id }).exec();
+
+        if (!result)
+        {
+            return undefined;
+        }
+
+        return result as Template;
     }
 
-    getByEmail(email: string): Promise<Template | undefined> {
-        throw new Error("Method not implemented.");
-    }
-
-    async create(templateCreate: DtoTemplateCreate): Promise<Template | undefined> {
-        Logger.debug(templateCreate.modules);
+    async create(templateCreate: DtoTemplateCreate): Promise<Template | undefined> 
+    {
+        Logger.debug(templateCreate.templateModules);
 
         const templateNew = new this.conn.schemas.modelTemplate!({
             ...templateCreate
@@ -38,14 +43,33 @@ export class TemplateServiceMongo implements ITemplateService
             throw new ConflictException(error._message, error.message);
         }
 
-        return templateNew.populate(["modules"]);
+        return templateNew.populate(["templateModules"]);
     }
 
-    update(templateUpdate: DtoTemplateUpdate): Promise<Template | undefined> {
-        throw new Error("Method not implemented.");
+    async update(id: string, templateUpdate: DtoTemplateUpdate): Promise<Template | undefined> {
+        const templateToUpdate = await this.get(id);
+
+        if (!templateToUpdate)
+        {
+            throw new NotFoundException();
+        }
+
+        try
+        {
+            await this.conn.schemas.modelTemplate.updateOne({ _id : templateToUpdate._id }, {
+                name: templateUpdate.name,
+                templateModules: templateUpdate.templateModules
+            })
+
+            return await this.get(id);
+        }
+        catch (error)
+        {
+            throw new ConflictException(error._message);
+        }
     }
     
-    delete(templateDelete: DtoTemplateDelete): Promise<boolean> {
+    delete(id: string): Promise<boolean> {
         throw new Error("Method not implemented.");
     }
     

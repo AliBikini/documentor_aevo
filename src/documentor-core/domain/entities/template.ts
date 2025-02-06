@@ -4,26 +4,22 @@ export class Template
 {
     _id: string = "";
     name: string = "defaultName";
-    modules: TemplateModule[] = [];
+    templateModules: TemplateModule[] = [];
 
-    constructor(_id : string, name : string, modules : TemplateModule[])
+    constructor(_id : string, name : string, templateModules : TemplateModule[])
     {
         this._id = _id;
         this.name = name;
-        this.modules = modules;
+        this.templateModules = templateModules;
     }
 }
 
 export type DtoTemplateCreate = {
     name: string;
-    modules: TemplateModule[];
+    templateModules: TemplateModule[];
 }
 
 export type DtoTemplateUpdate = {
     name: string;
-    modules: TemplateModule[];
-}
-
-export type DtoTemplateDelete = {
-    idTemplate: string;
+    templateModules: TemplateModule[];
 }

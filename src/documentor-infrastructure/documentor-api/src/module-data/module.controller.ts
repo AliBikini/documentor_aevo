@@ -1,10 +1,10 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Inject, Post } from '@nestjs/common';
 import { Module, Template, TemplateDoc } from '../../../../documentor-core/documentor-core';
-import { ModuleServiceMemory } from './module.service';
+import { IModuleService } from './imodule.service';
 
 @Controller()
 export class ModuleController {
-  constructor(private readonly moduleService: ModuleServiceMemory) {}
+  constructor(@Inject('IModuleService')private readonly moduleService: IModuleService) {}
 
   @Get('')
   async getAll() : Promise<Module[]>

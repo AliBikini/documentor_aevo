@@ -21,6 +21,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseConnection } from './mongooseConnection/mongooseConnection';
 import { TemplateServiceMongo } from './template-data/template.service.mongo';
 import { Schemas } from './mongooseConnection/schemas';
+import { TemplateDocServiceMongo } from './template-doc-data/template.doc.service.mongo';
+import { ModuleServiceMongo } from './module-data/module.service.mongo';
 
 @Module({
   imports: [
@@ -50,14 +52,14 @@ import { Schemas } from './mongooseConnection/schemas';
   [
     AppService, 
     GeneratorService, 
-    ModuleServiceMemory, 
-    TemplateDocServiceMemory, 
     AuthenticatorService,
     Schemas,
     MongooseConnection,
     {provide: 'IUserService', useClass: UserServiceMemory},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},
+    {provide: 'ITemplateDocService', useClass: TemplateDocServiceMongo},
+    {provide: 'IModuleService', useClass: ModuleServiceMongo},
   ]
 })
 export class AppModule {}

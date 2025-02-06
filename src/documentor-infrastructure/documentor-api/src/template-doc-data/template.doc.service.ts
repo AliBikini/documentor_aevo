@@ -1,6 +1,6 @@
 import { TemplateServiceMemory } from "src/template-data/template.service";
 import { ModuleServiceMemory } from "src/module-data/module.service";
-import { DocModuleValue } from "../../../../documentor-core/documentor-core";
+import { DocModuleValue, Project } from "../../../../documentor-core/documentor-core";
 import { Template, Module, TemplateModule, TemplateDoc, TemplateDocModule } from "../../../../documentor-core/documentor-core";
 
 export class TemplateDocServiceMemory
@@ -32,7 +32,7 @@ export class TemplateDocServiceMemory
 
         const template : Template = new Template("0", "TemplateName", templateModules);
 
-        const templateDoc: TemplateDoc = new TemplateDoc("0", template, "Test Document");
+        const templateDoc: TemplateDoc = new TemplateDoc("0", new Project("0", "", "", []), template, "Test Document");
 
         templateDoc.setModules([
 

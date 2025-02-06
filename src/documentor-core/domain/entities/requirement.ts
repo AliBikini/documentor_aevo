@@ -1,28 +1,30 @@
+import { Project } from "./project";
+
 export class Requirement
 {
     private _id: string;
-    private _idProject: string;
+    private _project: Project;
     private _code: string;
     private _title: string;
     private _description: string;
-    private _idParent: string | undefined;
+    private _requirementParent: Requirement | undefined;
 
-    constructor(id: string, idProject: string, code: string, title: string, description: string, idParent?: string)
+    constructor(id: string, project: Project, code: string, title: string, description: string, requirementParent?: Requirement)
     {
         this._id = id;
-        this._idProject = idProject;
+        this._project = project;
         this._code = code;
         this._title = title;
         this._description = description;
-        this._idParent = idParent;
+        this._requirementParent = requirementParent;
     }
     
     public get id() : string {
         return this._id;
     }
 
-    public get idProject() : string {
-        return this._idProject;
+    public get project() : Project {
+        return this._project;
     }
 
     public get code() : string {
@@ -46,21 +48,21 @@ export class Requirement
         this._description = description;
     }
 
-    public get idParent() : string | undefined{
-        return this._idParent;
+    public get requirementParent() : Requirement | undefined{
+        return this._requirementParent;
     }
-    public set idParent(idParent : string | undefined) {
-        this._idParent = idParent;
+    public set requirementParent(requirement : Requirement | undefined) {
+        this._requirementParent = requirement;
     }
 }
 
 export type DtoRequirementCreate =
 {
     code: string;
-    idProject: string;
+    project: Project;
     title: string;
     description: string;
-    idParent: string | undefined;
+    requirementParent: Requirement | undefined;
 }
 
 export type DtoRequirementUpdate = 
@@ -69,7 +71,7 @@ export type DtoRequirementUpdate =
     code: string;
     title: string
     description: string;
-    idParent: string | undefined;
+    requirementParent: Requirement | undefined;
 }
 
 export type DtoRequirementDelete = 

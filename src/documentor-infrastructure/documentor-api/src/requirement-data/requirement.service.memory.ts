@@ -1,4 +1,4 @@
-import { Requirement } from "../../../../documentor-core/documentor-core";
+import { Project, Requirement } from "../../../../documentor-core/documentor-core";
 import { IRequirementService } from "./irequirement.service";
 import { DtoRequirementCreate, DtoRequirementUpdate, DtoRequirementDelete } from "../../../../documentor-core/documentor-core";
 
@@ -8,21 +8,27 @@ export class RequirementServiceMemory implements IRequirementService
 
     constructor()
     {
+        let project = new Project("0", 'testproj', 'employer', []);
+
         this.requirements = [
-            new Requirement("0", "0", "eis1", "Coole titel1", "Coole description van deze eis."),
-            new Requirement("1", "0", "eis2", "Coole titel2", "Coole description van deze eis."),
-            new Requirement("2", "0", "eis3", "Coole titel3", "Coole description van deze eis.", "1"),
-            new Requirement("3", "0", "eis4", "Coole titel4", "Coole description van deze eis.", "1"),
-            new Requirement("4", "0", "eis5", "Coole titel5", "Coole description van deze eis.", "3"),
-            new Requirement("5", "0", "eis6", "Coole titel6", "Coole description van deze eis."),
+            new Requirement("0", project, "eis1", "Coole titel1", "Coole description van deze eis."),
+            new Requirement("1", project, "eis2", "Coole titel2", "Coole description van deze eis."),
+            new Requirement("2", project, "eis3", "Coole titel3", "Coole description van deze eis."),
+            new Requirement("3", project, "eis4", "Coole titel4", "Coole description van deze eis."),
+            new Requirement("4", project, "eis5", "Coole titel5", "Coole description van deze eis."),
+            new Requirement("5", project, "eis6", "Coole titel6", "Coole description van deze eis."),
         ];
+
+        this.requirements[2].requirementParent = this.requirements[1];
+        this.requirements[3].requirementParent = this.requirements[1];
+        this.requirements[4].requirementParent = this.requirements[3];
     }
 
     async getAllFromProject(idProject: string): Promise<Requirement[]> {
         let requirementsProject: Requirement[] = [];
 
         this.requirements.forEach(element => {
-            if (element.idProject == idProject)
+            if (element.project.id == idProject)
             {
                 requirementsProject.push(element);
             }
@@ -32,7 +38,7 @@ export class RequirementServiceMemory implements IRequirementService
     }
 
     async create(requirement: DtoRequirementCreate): Promise<Requirement | undefined> {
-        let requirementNew : Requirement = new Requirement(this.getRandomId(), requirement.idProject, requirement.code, requirement.title, requirement.description, requirement.idParent);
+        let requirementNew : Requirement = new Requirement(this.getRandomId(), requirement.project, requirement.code, requirement.title, requirement.description, requirement.requirementParent);
         this.requirements.push(requirementNew);
         return requirementNew;
     }

@@ -1,6 +1,6 @@
-export { Module } from './module';
-export { Template, DtoTemplateCreate, DtoTemplateDelete, DtoTemplateUpdate } from './template';
-export { TemplateDoc } from './template-doc';
+export { Module, DtoModuleCreate, DtoModuleDelete, DtoModuleUpdate } from './module';
+export { Template, DtoTemplateCreate, DtoTemplateUpdate } from './template';
+export { TemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate, DtoTemplateDocDelete } from './template-doc';
 export { TemplateDocModule } from './template-doc-module';
 export { TemplateModule } from './template-module';
 export { User, DtoUserCredentials, DtoUserLogin, DtoUserRegister, DtoUserUpdate, DtoUserDelete } from './user';
