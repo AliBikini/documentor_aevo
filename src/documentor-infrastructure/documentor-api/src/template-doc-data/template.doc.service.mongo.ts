@@ -1,7 +1,8 @@
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
-import { DtoTemplateDocCreate, DtoTemplateDocDelete, DtoTemplateDocUpdate, TemplateDoc } from "../../../../documentor-core/documentor-core";
+import { DtoTemplateDocCreate, DtoTemplateDocUpdate, TemplateDoc } from "../../../../documentor-core/documentor-core";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 import { ITemplateDocService } from "./itemplate.doc.service";
+import mongoose from "mongoose";
 
 export class TemplateDocServiceMongo implements ITemplateDocService
 {
@@ -11,15 +12,26 @@ export class TemplateDocServiceMongo implements ITemplateDocService
     }
 
     async getAll(): Promise<TemplateDoc[]> {
-        const result = await this.conn.schemas.modelTemplateDoc.find().exec();
+        const result = await this.conn.schemas.modelTemplateDoc.find().populate(['docModules.module']).exec();
         return result as TemplateDoc[];
     }
 
     async get(id: string): Promise<TemplateDoc | undefined> {
-        const result = await this.conn.schemas.modelTemplateDoc.findOne({ _id: id }).exec();
+        try
+        {
+            const objectId = new mongoose.Types.ObjectId(id);
+        }
+        catch (e)
+        {
+            Logger.warn('Id is not a valid ObjectId: ' + id);
+            throw new NotFoundException('Could not find templatedoc with id: ' + id);
+        }
+        
+        const result = await this.conn.schemas.modelTemplateDoc.findOne({ _id: id }).populate(['docModules.module']).exec();
 
         if (!result)
         {
+            throw new NotFoundException('Could not find templatedoc with id: ' + id);
             return undefined;
         }
 
@@ -28,6 +40,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
 
     async create(templateDocCreate: DtoTemplateDocCreate): Promise<TemplateDoc | undefined> 
     {
+        Logger.debug("Waddahel");
         const templateDocNew = new this.conn.schemas.modelTemplateDoc!({
             ...templateDocCreate
         })
@@ -44,8 +57,8 @@ export class TemplateDocServiceMongo implements ITemplateDocService
         return templateDocNew.populate(["docModules"]);
     }
 
-    async update(templateDocUpdate: DtoTemplateDocUpdate): Promise<TemplateDoc | undefined> {
-        const templateDocToUpdate = await this.get(templateDocUpdate.idTemplateDoc);
+    async update(id: string, templateDocUpdate: DtoTemplateDocUpdate): Promise<TemplateDoc | undefined> {
+        const templateDocToUpdate = await this.get(id);
 
         if (!templateDocToUpdate)
         {
@@ -59,7 +72,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
                 docModules: templateDocUpdate.docModules
             })
 
-            return await this.get(templateDocUpdate.idTemplateDoc);
+            return await this.get(id);
         }
         catch (error)
         {
@@ -67,8 +80,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
         }
     }
     
-    delete(templateDelete: DtoTemplateDocDelete): Promise<boolean> {
+    delete(id: string): Promise<boolean> {
         throw new Error("Method not implemented.");
     }
-    
 }

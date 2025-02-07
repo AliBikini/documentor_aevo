@@ -32,12 +32,11 @@ export class Schemas
 
     private createSchemas() 
     {
-        
         this.schemaTemplateModule = new mongoose.Schema({
             module: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
             isEssential: {type: Boolean, required: true},
             isEditable: {type: Boolean, required: true},
-        })
+        });
 
         this.modelTemplateModule = mongoose.model<TemplateModule>("TemplateModule", this.schemaTemplateModule)
         
@@ -51,11 +50,10 @@ export class Schemas
         this.schemaModule = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateModuleName, 'Please enter a valid module name']},
             description: {type: String, required: true, validate: [this.validateModuleDescription, 'Please enter a valid module description']},
-            uid: {type: String, required: true, validate: [this.validateModuleUid, 'Please enter a valid module uid']},
+            uid: {type: String, required: true, unique: true, validate: [this.validateModuleUid, 'Please enter a valid module uid']},
         });
 
         this.modelModule = mongoose.model<Module>("Module", this.schemaModule);
-
 
         // this.schemaProject = new mongoose.Schema({
         //     name: {type: String, required: true, validate: [this.validateProjectName, 'Please enter a valid project name']},

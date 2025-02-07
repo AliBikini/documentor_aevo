@@ -1,14 +1,14 @@
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 import { DtoModuleCreate, Module, DtoModuleUpdate, DtoModuleDelete } from "../../../../documentor-core/documentor-core";
 import { IModuleService } from "./imodule.service";
-import { ConflictException, NotFoundException } from "@nestjs/common";
+import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
 
 export class ModuleServiceMongo implements IModuleService
 {
-    constructor(private conn: MongooseConnection){}
+    constructor(@Inject()private conn: MongooseConnection){}
 
     async create(moduleCreate: DtoModuleCreate): Promise<Module | undefined> {
-        const moduleNew = new this.conn.schemas.modelTemplate!({
+        const moduleNew = new this.conn.schemas.modelModule!({
             ...moduleCreate
         })
 
@@ -18,7 +18,8 @@ export class ModuleServiceMongo implements IModuleService
         }
         catch(error:any)
         {
-            throw new ConflictException(error._message, error.message);
+            Logger.warn(error.message);
+            throw new ConflictException("Could not create module");
         }
 
         return await this.get(moduleNew._id);

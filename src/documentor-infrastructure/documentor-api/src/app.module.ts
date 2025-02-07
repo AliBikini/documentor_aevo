@@ -7,7 +7,6 @@ import { TemplateServiceMemory } from './template-data/template.service';
 import { TemplateController } from './template-data/template.controller';
 import { TemplateDocController } from './template-doc-data/template.doc.controller';
 import { ModuleController } from './module-data/module.controller';
-import { TemplateDocServiceMemory } from './template-doc-data/template.doc.service';
 import { ModuleServiceMemory } from './module-data/module.service';
 import { UserController } from './user-data/user.controller';
 import { UserServiceMemory } from './user-data/user.service.memory';

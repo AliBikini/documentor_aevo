@@ -9,14 +9,13 @@ export class TemplateDocModule
     module!: Module;
     values!: DocModuleValue[];
 
-    constructor (templateDoc : TemplateDoc, module: Module, values: DocModuleValue[])
+    constructor (module: Module, values: DocModuleValue[])
     {
-        this.templateDoc = templateDoc;
         this.module = module;
         this.values = values;
     }
 
-    getValue<T>(key: string) : T | undefined
+    getValue<T>(key: string, defaultValue?: T) : T | undefined
     {
         let docValue : DocModuleValue | undefined;
 
@@ -30,7 +29,7 @@ export class TemplateDocModule
 
         if (docValue == undefined)
         {
-            return undefined;
+            return defaultValue;
         }
 
         let valueToReturn : T | undefined;
@@ -41,7 +40,7 @@ export class TemplateDocModule
         }
         catch(result)
         {
-            valueToReturn = undefined;
+            valueToReturn = defaultValue;
         }
 
         return valueToReturn;

@@ -26,18 +26,13 @@ export class TemplateDoc
 }
 
 export type DtoTemplateDocCreate = {
+    project: Project;
     template: Template;
     name: string;
     docModules: TemplateDocModule[];
-    project: Project;
 }
 
 export type DtoTemplateDocUpdate = {
-    idTemplateDoc: string;
     name: string;
     docModules: TemplateDocModule[];
-}
-
-export type DtoTemplateDocDelete = {
-    idTemplateDoc: string;
 }

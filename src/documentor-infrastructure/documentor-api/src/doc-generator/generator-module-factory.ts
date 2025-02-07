@@ -1,4 +1,5 @@
-import { TemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { Logger } from "@nestjs/common";
+import { TemplateDoc, TemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -15,26 +16,27 @@ export class GeneratorModuleFactory
 
     }
 
-    createGeneratorModule(templateDocModule: TemplateDocModule) : GeneratorModule
+    createGeneratorModule(templateDocModule: TemplateDocModule, templateDoc: TemplateDoc) : GeneratorModule
     {
+        Logger.debug(templateDocModule.module.uid);
         let module: GeneratorModule;
 
-        switch (templateDocModule.module._id)
+        switch (templateDocModule.module.uid)
         {
-            case '0':
-                module = new GeneratorModuleParagraph(templateDocModule); 
+            case 'paragraph':
+                module = new GeneratorModuleParagraph(templateDocModule, templateDoc); 
                 break;
-            case '1':
-                module = new GeneratorModuleAlinea(templateDocModule); 
+            case 'alinea':
+                module = new GeneratorModuleAlinea(templateDocModule, templateDoc); 
                 break;
-            case '2':
-                module = new GeneratorModuleImage(templateDocModule); 
+            case 'image':
+                module = new GeneratorModuleImage(templateDocModule, templateDoc); 
                 break;
-            case '3':
-                module = new GeneratorModuleTOC(templateDocModule); 
+            case 'toc':
+                module = new GeneratorModuleTOC(templateDocModule, templateDoc); 
                 break;
-            case '4':
-                module = new GeneratorModuleCover(templateDocModule); 
+            case 'cover':
+                module = new GeneratorModuleCover(templateDocModule, templateDoc); 
                 break;
         }
 

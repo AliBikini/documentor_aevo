@@ -7,12 +7,12 @@ import { ITemplateDocService } from 'src/template-doc-data/itemplate.doc.service
 
 @Controller('generator')
 export class GeneratorController {
-  constructor(private readonly generatorService: GeneratorService, @Inject('ITemplateDocService')private templateDocServiceMemory: ITemplateDocService) {}
+  constructor(private readonly generatorService: GeneratorService, @Inject('ITemplateDocService')private templateDocService: ITemplateDocService) {}
 
   @UseGuards(AuthGuardIsValidLogin)
   @Post(":idTemplateDoc")
   async generateDoc(@Request() req: any, @Param('idTemplateDoc') id: string) {
-      const templateDoc: TemplateDoc = await this.templateDocServiceMemory.get(id);
+      const templateDoc: TemplateDoc = await this.templateDocService.get(id);
 
       if (templateDoc === null)
       {

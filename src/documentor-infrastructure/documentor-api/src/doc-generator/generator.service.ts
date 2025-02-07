@@ -5,6 +5,7 @@ import { TemplateDoc, TemplateDocModule } from "../../../../documentor-core/docu
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
+import { Logger } from "@nestjs/common";
 
 export class GeneratorService
 {
@@ -21,19 +22,27 @@ export class GeneratorService
         
         for (let val of templateDoc.docModules) 
         {
-            let generatorModule : GeneratorModule = this.getGeneratorModule(val);
+            val = new TemplateDocModule(val.module, val.values);
+            let generatorModule : GeneratorModule = this.getGeneratorModule(val, templateDoc);
 
             if (generatorModule == null)
             {
-                console.log("Couldn't find GeneratorModule bound to idModule: " + val.module._id);
+                Logger.warn("Couldn't find GeneratorModule bound to idModule: " + val.module._id);
                 continue;
             }
 
-            let fileChildrenModule : FileChild[] = await generatorModule.getFileChildren();
-
-            for (let val of fileChildrenModule) 
+            try
             {
-                fileChildren.push(val);
+                let fileChildrenModule : FileChild[] = await generatorModule.getFileChildren();
+
+                for (let val of fileChildrenModule) 
+                {
+                    fileChildren.push(val);
+                }
+            }
+            catch(e)
+            {
+                Logger.error(e.message);
             }
         }
 
@@ -204,8 +213,8 @@ export class GeneratorService
         });
     }
 
-    getGeneratorModule(templateDocModule: TemplateDocModule) : GeneratorModule
+    getGeneratorModule(templateDocModule: TemplateDocModule, templateDoc: TemplateDoc) : GeneratorModule
     {
-        return this.generatorModuleFactory.createGeneratorModule(templateDocModule);
+        return this.generatorModuleFactory.createGeneratorModule(templateDocModule, templateDoc);
     }
 }
