@@ -3,11 +3,9 @@ import { AppController } from './app.controller';
 import { GeneratorController } from './doc-generator/generator.controller';
 import { AppService } from './app.service';
 import { GeneratorService } from './doc-generator/generator.service';
-import { TemplateServiceMemory } from './template-data/template.service';
 import { TemplateController } from './template-data/template.controller';
 import { TemplateDocController } from './template-doc-data/template.doc.controller';
 import { ModuleController } from './module-data/module.controller';
-import { ModuleServiceMemory } from './module-data/module.service';
 import { UserController } from './user-data/user.controller';
 import { UserServiceMemory } from './user-data/user.service.memory';
 import { IUserService } from './user-data/iuser.service';
@@ -22,6 +20,8 @@ import { TemplateServiceMongo } from './template-data/template.service.mongo';
 import { Schemas } from './mongooseConnection/schemas';
 import { TemplateDocServiceMongo } from './template-doc-data/template.doc.service.mongo';
 import { ModuleServiceMongo } from './module-data/module.service.mongo';
+import { TemplateDocRevisionController } from './template-doc-revision-data/template.doc.controller';
+import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/template.doc.revision.service.mongo';
 
 @Module({
   imports: [
@@ -45,7 +45,8 @@ import { ModuleServiceMongo } from './module-data/module.service.mongo';
     ModuleController, 
     UserController,
     AuthenticatorController,
-    RequirementController
+    RequirementController,
+    TemplateDocRevisionController,
   ],
   providers: 
   [
@@ -59,6 +60,7 @@ import { ModuleServiceMongo } from './module-data/module.service.mongo';
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},
     {provide: 'ITemplateDocService', useClass: TemplateDocServiceMongo},
     {provide: 'IModuleService', useClass: ModuleServiceMongo},
+    {provide: 'ITemplateDocRevisionService', useClass: TemplateDocRevisionServiceMongo},
   ]
 })
 export class AppModule {}

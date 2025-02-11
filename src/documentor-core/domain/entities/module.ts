@@ -1,16 +1,41 @@
 export class Module
 {
-    _id : string = "";
-    name : string = "defaultName";
-    description : string = "defaultDescription";
-    uid: string;
+    private _id : string = "";
+    private _name : string = "defaultName";
+    private _description : string = "defaultDescription";
+    private _uid: string;
 
     constructor(_id: string, name: string, description: string, uid: string)
     {
         this._id = _id;
-        this.name = name;
-        this.description = description;
-        this.uid = uid;
+        this._name = name;
+        this._description = description;
+        this._uid = uid;
+    }
+
+    public get id() : string {
+        return this._id;
+    }
+
+    public get name() : string {
+        return this._name;
+    }
+    public set name(v : string) {
+        this._name = v;
+    }
+
+    public get description() : string {
+        return this._description;
+    }
+    public set description(v : string) {
+        this._description = v;
+    }
+
+    public get uid() : string {
+        return this._uid;
+    }
+    public set uid(v : string) {
+        this._uid = v;
     }
 }
 

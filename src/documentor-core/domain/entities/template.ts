@@ -2,15 +2,33 @@ import { TemplateModule } from "./template-module";
 
 export class Template
 {
-    _id: string = "";
-    name: string = "defaultName";
-    templateModules: TemplateModule[] = [];
+    private _id: string = "";
+    private _name: string = "defaultName";
+    private _templateModules: TemplateModule[] = [];
 
     constructor(_id : string, name : string, templateModules : TemplateModule[])
     {
         this._id = _id;
-        this.name = name;
-        this.templateModules = templateModules;
+        this._name = name;
+        this._templateModules = templateModules;
+    }
+
+    public get id() : string {
+        return this._id;
+    }
+
+    public get name() : string {
+        return this._name;
+    }
+    public set name(v : string) {
+        this._name = v;
+    }
+
+    public get templateModules() : TemplateModule[] {
+        return this._templateModules;
+    }
+    public set templateModules(v : TemplateModule[]) {
+        this._templateModules = v;
     }
 }
 

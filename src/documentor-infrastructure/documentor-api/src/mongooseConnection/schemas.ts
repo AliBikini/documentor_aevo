@@ -1,29 +1,30 @@
 import { Injectable } from "@nestjs/common";
 import mongoose, { Schema } from "mongoose";
-import { DocModuleValue, Project, Requirement, Template, TemplateDoc, TemplateDocModule, TemplateModule } from "../../../../documentor-core/documentor-core";
-import { Module as ModuleNestjs } from "@nestjs/common";
-import { Module } from "../../../../documentor-core/documentor-core";
+import * as schemaInterfaces from "./schema.interfaces";
 
 @Injectable()
 export class Schemas
 {
-    schemaTemplate: mongoose.Schema<Template> | null = null;
-    modelTemplate: mongoose.Model<Template> | null = null;
+    schemaTemplate: mongoose.Schema<schemaInterfaces.ISchemaTemplate> | null = null;
+    modelTemplate: mongoose.Model<schemaInterfaces.ISchemaTemplate> | null = null;
 
-    schemaTemplateModule: mongoose.Schema<TemplateModule> | null = null;
-    modelTemplateModule: mongoose.Model<TemplateModule> | null = null;
+    schemaTemplateModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateModule> | null = null;
+    modelTemplateModule: mongoose.Model<schemaInterfaces.ISchemaTemplateModule> | null = null;
 
-    schemaModule: mongoose.Schema<Module> | null = null;
-    modelModule: mongoose.Model<Module> | null = null;
+    schemaModule: mongoose.Schema<schemaInterfaces.ISchemaModule> | null = null;
+    modelModule: mongoose.Model<schemaInterfaces.ISchemaModule> | null = null;
 
-    schemaTemplateDoc: mongoose.Schema<TemplateDoc> | null = null;
-    modelTemplateDoc: mongoose.Model<TemplateDoc> | null = null;
+    schemaTemplateDoc: mongoose.Schema<schemaInterfaces.ISchemaTemplateDoc> | null = null;
+    modelTemplateDoc: mongoose.Model<schemaInterfaces.ISchemaTemplateDoc> | null = null;
 
-    schemaTemplateDocModule: mongoose.Schema<TemplateDocModule> | null = null;
-    modelTemplateDocModule: mongoose.Model<TemplateDocModule> | null = null;
+    schemaTemplateDocModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
+    modelTemplateDocModule: mongoose.Model<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
 
-    schemaDocModuleValue: mongoose.Schema<DocModuleValue> | null = null;
-    modelDocModuleValue: mongoose.Model<DocModuleValue> | null = null;
+    schemaDocModuleValue: mongoose.Schema<schemaInterfaces.ISchemaDocModuleValue> | null = null;
+    modelDocModuleValue: mongoose.Model<schemaInterfaces.ISchemaDocModuleValue> | null = null;
+
+    schemaTemplateDocRevision: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
+    modelTemplateDocRevision: mongoose.Model<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
 
     constructor()
     {
@@ -38,14 +39,14 @@ export class Schemas
             isEditable: {type: Boolean, required: true},
         });
 
-        this.modelTemplateModule = mongoose.model<TemplateModule>("TemplateModule", this.schemaTemplateModule)
+        this.modelTemplateModule = mongoose.model("TemplateModule", this.schemaTemplateModule)
         
         this.schemaTemplate = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateTemplateName, 'Please enter a valid template name']},
             templateModules: [this.schemaTemplateModule]
         });
 
-        this.modelTemplate = mongoose.model<Template>("Template", this.schemaTemplate);
+        this.modelTemplate = mongoose.model("Template", this.schemaTemplate);
 
         this.schemaModule = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateModuleName, 'Please enter a valid module name']},
@@ -53,7 +54,7 @@ export class Schemas
             uid: {type: String, required: true, unique: true, validate: [this.validateModuleUid, 'Please enter a valid module uid']},
         });
 
-        this.modelModule = mongoose.model<Module>("Module", this.schemaModule);
+        this.modelModule = mongoose.model("Module", this.schemaModule);
 
         // this.schemaProject = new mongoose.Schema({
         //     name: {type: String, required: true, validate: [this.validateProjectName, 'Please enter a valid project name']},
@@ -78,22 +79,42 @@ export class Schemas
             value: Schema.Types.Mixed
         });
 
-        this.modelDocModuleValue = mongoose.model<DocModuleValue>("DocModuleValue", this.schemaDocModuleValue)
+        this.modelDocModuleValue = mongoose.model("DocModuleValue", this.schemaDocModuleValue)
 
         this.schemaTemplateDocModule = new mongoose.Schema({
             module: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
             values: [this.schemaDocModuleValue]
         });
 
-        this.modelTemplateDocModule = mongoose.model<TemplateDocModule>("TemplateDocModule", this.schemaTemplateDocModule);
+        this.modelTemplateDocModule = mongoose.model("TemplateDocModule", this.schemaTemplateDocModule);
 
         this.schemaTemplateDoc = new mongoose.Schema({
             template: { type: mongoose.Schema.Types.ObjectId, ref: "Template", required: true },
             name: {type: String, required: true, validate: [this.validateTemplateDocName, 'Please enter a valid name']},
-            docModules: [this.schemaTemplateDocModule]
+            docModules: [this.schemaTemplateDocModule],
+            project: { type: String, required: true },
         });
 
-        this.modelTemplateDoc = mongoose.model<TemplateDoc>("TemplateDoc", this.schemaTemplateDoc);
+        this.modelTemplateDoc = mongoose.model("TemplateDoc", this.schemaTemplateDoc);
+
+        this.schemaTemplateDocRevision = new mongoose.Schema({
+            code: {type: String, required: true, validate: [this.validateRevisionCode, 'Please enter a valid revision code']},
+            description: {type: String, validate: [this.validateRevisionDescription, 'Please enter a valid revision description']},
+            revisionType: {type: Number, required: true},
+            templateDoc: { type: mongoose.Schema.Types.ObjectId, ref: "TemplateDoc", required: true },
+        });
+
+        this.modelTemplateDocRevision = mongoose.model("TemplateDocRevision", this.schemaTemplateDocRevision);
+    }
+
+    public validateRevisionDescription(description: string)
+    {
+        return true;
+    }
+
+    public validateRevisionCode(code: string)
+    {
+        return true;
     }
 
     public validateTemplateDocName(name: string): boolean

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ModuleController } from './module.controller';
-import { ModuleServiceMemory } from './module.service';
+import { ModuleServiceMongo } from './module.service.mongo';
 
 describe('AppController', () => {
   let moduleController: ModuleController;
@@ -8,7 +8,7 @@ describe('AppController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [ModuleController],
-      providers: [ModuleServiceMemory],
+      providers: [ModuleServiceMongo],
     }).compile();
 
     moduleController = app.get<ModuleController>(ModuleController);

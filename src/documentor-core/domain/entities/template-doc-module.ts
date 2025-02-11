@@ -5,21 +5,21 @@ import { TemplateModule } from "./template-module"
 
 export class TemplateDocModule
 {
-    templateDoc!: TemplateDoc;
-    module!: Module;
-    values!: DocModuleValue[];
+    private _templateDoc!: TemplateDoc;
+    private _module!: Module;
+    private _values!: DocModuleValue[];
 
     constructor (module: Module, values: DocModuleValue[])
     {
-        this.module = module;
-        this.values = values;
+        this._module = module;
+        this._values = values;
     }
 
     getValue<T>(key: string, defaultValue?: T) : T | undefined
     {
         let docValue : DocModuleValue | undefined;
 
-        this.values.forEach(element => {
+        this._values.forEach(element => {
             if (element.key == key)
             {
                 docValue = element;
@@ -50,7 +50,7 @@ export class TemplateDocModule
     {
         let docValues : DocModuleValue[] = [];
 
-        this.values.forEach(element => {
+        this._values.forEach(element => {
             if (element.key == key)
             {
                 docValues.push(element);
@@ -73,5 +73,27 @@ export class TemplateDocModule
         });
 
         return valuesToReturn;
+    }
+
+    
+    public get templateDoc() : TemplateDoc {
+        return this._templateDoc;
+    }
+    public set templateDoc(v : TemplateDoc) {
+        this._templateDoc = v;
+    }
+    
+    public get module() : Module {
+        return this._module;
+    }
+    public set module(v : Module) {
+        this._module = v;
+    }
+
+    public get values() : DocModuleValue[] {
+        return this._values;
+    }
+    public set values(v : DocModuleValue[]) {
+        this._values = v;
     }
 }

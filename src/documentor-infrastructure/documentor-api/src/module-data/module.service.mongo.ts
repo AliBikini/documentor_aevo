@@ -22,12 +22,18 @@ export class ModuleServiceMongo implements IModuleService
             throw new ConflictException("Could not create module");
         }
 
-        return await this.get(moduleNew._id);
+        return await this.get(moduleNew.id);
     }
 
     async getAll(): Promise<Module[]> {
         const result = await this.conn.schemas.modelModule.find().exec();
-        return result as Module[];
+        const resultModules : Module[] = [];
+
+        result.forEach(element => {
+            resultModules.push(new Module(element.id, element.name, element.description, element.uid));
+        });
+
+        return resultModules;
     }
 
     async get(id: string): Promise<Module | undefined> {
@@ -38,7 +44,7 @@ export class ModuleServiceMongo implements IModuleService
             return undefined;
         }
 
-        return result as Module;
+        return new Module(result.id, result.name, result.description, result.uid);
     }
 
     async update(moduleUpdate: DtoModuleUpdate): Promise<Module | undefined> {

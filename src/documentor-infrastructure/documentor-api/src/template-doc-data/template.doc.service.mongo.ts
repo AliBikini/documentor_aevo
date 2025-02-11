@@ -13,7 +13,13 @@ export class TemplateDocServiceMongo implements ITemplateDocService
 
     async getAll(): Promise<TemplateDoc[]> {
         const result = await this.conn.schemas.modelTemplateDoc.find().populate(['docModules.module']).exec();
-        return result as TemplateDoc[];
+        const resultTemplateDocs : TemplateDoc[] = [];
+
+        result.forEach(element => {
+            resultTemplateDocs.push(new TemplateDoc(element.id, element.project, element.template, element.name, element.docModules));
+        });
+
+        return resultTemplateDocs;
     }
 
     async get(id: string): Promise<TemplateDoc | undefined> {
@@ -32,15 +38,14 @@ export class TemplateDocServiceMongo implements ITemplateDocService
         if (!result)
         {
             throw new NotFoundException('Could not find templatedoc with id: ' + id);
-            return undefined;
         }
-
-        return result as TemplateDoc;
+        
+        const resultTemplateDoc = new TemplateDoc(result.id, result.project, result.template, result.name, result.docModules);
+        return resultTemplateDoc;
     }
 
     async create(templateDocCreate: DtoTemplateDocCreate): Promise<TemplateDoc | undefined> 
     {
-        Logger.debug("Waddahel");
         const templateDocNew = new this.conn.schemas.modelTemplateDoc!({
             ...templateDocCreate
         })
@@ -67,7 +72,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
 
         try
         {
-            await this.conn.schemas.modelTemplate.updateOne({ _id : templateDocToUpdate._id }, {
+            await this.conn.schemas.modelTemplate.updateOne({ _id : templateDocToUpdate.id }, {
                 name: templateDocUpdate.name,
                 docModules: templateDocUpdate.docModules
             })

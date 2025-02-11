@@ -11,8 +11,14 @@ export class TemplateServiceMongo implements ITemplateService
     }
 
     async getAll(): Promise<Template[]> {
-        const result = await this.conn.schemas.modelTemplate.find().populate(['templateModules.module']).exec();
-        return result as Template[];
+        const result = await this.conn.schemas.modelTemplate.find().exec();
+        const resultTemplates : Template[] = [];
+
+        result.forEach(element => {
+            resultTemplates.push(new Template(element.id, element.name, element.templateModules));
+        });
+
+        return resultTemplates;
     }
 
     async get(id: string): Promise<Template | undefined> {
@@ -23,7 +29,8 @@ export class TemplateServiceMongo implements ITemplateService
             return undefined;
         }
 
-        return result as Template;
+        const resultTemplate = new Template(result.id, result.name, result.templateModules);
+        return resultTemplate;
     }
 
     async create(templateCreate: DtoTemplateCreate): Promise<Template | undefined> 
@@ -56,7 +63,7 @@ export class TemplateServiceMongo implements ITemplateService
 
         try
         {
-            await this.conn.schemas.modelTemplate.updateOne({ _id : templateToUpdate._id }, {
+            await this.conn.schemas.modelTemplate.updateOne({ _id : templateToUpdate.id }, {
                 name: templateUpdate.name,
                 templateModules: templateUpdate.templateModules
             })

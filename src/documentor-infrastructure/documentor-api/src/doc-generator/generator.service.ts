@@ -27,7 +27,7 @@ export class GeneratorService
 
             if (generatorModule == null)
             {
-                Logger.warn("Couldn't find GeneratorModule bound to idModule: " + val.module._id);
+                Logger.warn("Couldn't find GeneratorModule bound to uid: " + val.module.uid);
                 continue;
             }
 

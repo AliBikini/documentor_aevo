@@ -8,3 +8,4 @@ export { UserRole } from './enums';
 export { Requirement, DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from './requirement';
 export { Project, DtoProjectCreate, DtoProjectDelete, DtoProjectUpdate } from './project';
 export { DocModuleValue } from './doc-module-value';
+export { TemplateDocRevision, DtoTemplateDocRevisionCreate, DtoTemplateDocRevisionUpdate } from './template-doc-revision';
