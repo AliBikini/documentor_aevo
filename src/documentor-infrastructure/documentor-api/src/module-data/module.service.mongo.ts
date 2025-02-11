@@ -1,5 +1,5 @@
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
-import { DtoModuleCreate, Module, DtoModuleUpdate, DtoModuleDelete } from "../../../../documentor-core/documentor-core";
+import { DtoModuleCreate, Module, DtoModuleUpdate } from "../../../../documentor-core/documentor-core";
 import { IModuleService } from "./imodule.service";
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
 
@@ -71,7 +71,7 @@ export class ModuleServiceMongo implements IModuleService
         }
     }
     
-    delete(moduleDelete: DtoModuleDelete): Promise<boolean> {
+    delete(id: string): Promise<boolean> {
         throw new ConflictException("Not allowed to delete");
     }
 }

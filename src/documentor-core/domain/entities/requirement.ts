@@ -73,8 +73,3 @@ export type DtoRequirementUpdate =
     description: string;
     requirementParent: Requirement | undefined;
 }
-
-export type DtoRequirementDelete = 
-{
-    id: string;
-}

@@ -56,8 +56,3 @@ export type DtoProjectUpdate =
     employer: string;
     requirements: Requirement;
 }
-
-export type DtoProjectDelete = 
-{
-    idProject: string;
-}

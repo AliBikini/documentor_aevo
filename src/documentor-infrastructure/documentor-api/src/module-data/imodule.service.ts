@@ -1,5 +1,5 @@
 import { Module as ModuleNestjs } from "@nestjs/common";
-import { DtoModuleCreate, DtoModuleDelete, DtoModuleUpdate, Module } from "../../../../documentor-core/documentor-core";
+import { DtoModuleCreate, DtoModuleUpdate, Module } from "../../../../documentor-core/documentor-core";
 
 export interface IModuleService
 {
@@ -7,5 +7,5 @@ export interface IModuleService
     getAll(): Promise<Module[]>
     get(id: string): Promise<Module | undefined>
     update(moduleUpdate: DtoModuleUpdate) : Promise<Module | undefined>
-    delete(moduleDelete: DtoModuleDelete) : Promise<boolean>
+    delete(id: string) : Promise<boolean>
 }

@@ -1,5 +1,4 @@
-import { Requirement } from "../../../../documentor-core/documentor-core";
-import { DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from "../../../../documentor-core/documentor-core";
+import { Requirement, DtoRequirementCreate, DtoRequirementUpdate } from "../../../../documentor-core/documentor-core";
 
 export interface IRequirementService
 {
@@ -8,5 +7,5 @@ export interface IRequirementService
     getAllFromProject(idProject: string): Promise<Requirement[]>
     get(id: string): Promise<Requirement | undefined>
     update(requirementUpdate: DtoRequirementUpdate) : Promise<Requirement | undefined>
-    delete(requirementDelete: DtoRequirementDelete) : Promise<boolean>
+    delete(id: string) : Promise<boolean>
 }

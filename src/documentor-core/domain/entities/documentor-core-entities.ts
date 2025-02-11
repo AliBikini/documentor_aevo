@@ -1,11 +1,11 @@
-export { Module, DtoModuleCreate, DtoModuleDelete, DtoModuleUpdate } from './module';
+export { Module, DtoModuleCreate, DtoModuleUpdate } from './module';
 export { Template, DtoTemplateCreate, DtoTemplateUpdate } from './template';
 export { TemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate } from './template-doc';
 export { TemplateDocModule } from './template-doc-module';
 export { TemplateModule } from './template-module';
 export { User, DtoUserCredentials, DtoUserLogin, DtoUserRegister, DtoUserUpdate, DtoUserDelete } from './user';
 export { UserRole } from './enums';
-export { Requirement, DtoRequirementCreate, DtoRequirementDelete, DtoRequirementUpdate } from './requirement';
-export { Project, DtoProjectCreate, DtoProjectDelete, DtoProjectUpdate } from './project';
+export { Requirement, DtoRequirementCreate, DtoRequirementUpdate } from './requirement';
+export { Project, DtoProjectCreate, DtoProjectUpdate } from './project';
 export { DocModuleValue } from './doc-module-value';
 export { TemplateDocRevision, DtoTemplateDocRevisionCreate, DtoTemplateDocRevisionUpdate } from './template-doc-revision';

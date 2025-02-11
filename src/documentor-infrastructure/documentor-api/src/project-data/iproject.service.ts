@@ -1,4 +1,4 @@
-import { DtoProjectCreate, DtoProjectDelete, DtoProjectUpdate, Project } from "../../../../documentor-core/domain/entities/project";
+import { DtoProjectCreate, DtoProjectUpdate, Project } from "../../../../documentor-core/domain/entities/project";
 
 export interface IProjectService
 {
@@ -7,5 +7,5 @@ export interface IProjectService
     getAllFromProject(idProject: string): Promise<Project[]>
     get(id: string): Promise<Project | undefined>
     update(project: DtoProjectUpdate) : Promise<Project | undefined>
-    delete(project: DtoProjectDelete) : Promise<boolean>
+    delete(id: string) : Promise<boolean>
 }

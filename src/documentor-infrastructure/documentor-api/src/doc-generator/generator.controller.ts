@@ -13,7 +13,7 @@ export class GeneratorController {
   @UseGuards(AuthGuardIsValidLogin)
   @Post(":idTemplateDoc")
   async generateDoc(@Request() req: any, @Param('idTemplateDoc') idTemplateDoc: string) {
-      // const revision: TemplateDocRevision = await this.revisionService.get(idTemplateDoc);
+      // const revision: TemplateDocRevision = await this.revisionService.get(idRevision);
 
       // if (revision == undefined)
       // {

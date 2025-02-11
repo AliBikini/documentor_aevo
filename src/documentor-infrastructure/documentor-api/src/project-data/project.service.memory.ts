@@ -1,6 +1,6 @@
 import { Project } from "../../../../documentor-core/documentor-core";
 import { IProjectService } from "./iproject.service";
-import { DtoProjectCreate, DtoProjectUpdate, DtoProjectDelete } from "../../../../documentor-core/documentor-core";
+import { DtoProjectCreate, DtoProjectUpdate } from "../../../../documentor-core/documentor-core";
 
 export class ProjectServiceMemory implements IProjectService
 {
@@ -28,7 +28,7 @@ export class ProjectServiceMemory implements IProjectService
     update(project: DtoProjectUpdate): Promise<Project | undefined> {
         throw new Error("Method not implemented.");
     }
-    delete(project: DtoProjectDelete): Promise<boolean> {
+    delete(id: string): Promise<boolean> {
         throw new Error("Method not implemented.");
     }
 

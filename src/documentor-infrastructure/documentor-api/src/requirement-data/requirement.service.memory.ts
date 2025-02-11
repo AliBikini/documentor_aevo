@@ -1,6 +1,6 @@
 import { Project, Requirement } from "../../../../documentor-core/documentor-core";
 import { IRequirementService } from "./irequirement.service";
-import { DtoRequirementCreate, DtoRequirementUpdate, DtoRequirementDelete } from "../../../../documentor-core/documentor-core";
+import { DtoRequirementCreate, DtoRequirementUpdate } from "../../../../documentor-core/documentor-core";
 
 export class RequirementServiceMemory implements IRequirementService
 {
@@ -72,8 +72,8 @@ export class RequirementServiceMemory implements IRequirementService
         return requirementFound;
     }
 
-    async delete(requirement: DtoRequirementDelete): Promise<boolean> {
-        let requirementFound : Requirement = await this.get(requirement.id);
+    async delete(id: string): Promise<boolean> {
+        let requirementFound : Requirement = await this.get(id);
         
         if (!requirementFound)
         {
@@ -83,7 +83,7 @@ export class RequirementServiceMemory implements IRequirementService
         let requirementsNew: Requirement[] = [];
 
         this.requirements.forEach(element => {
-            if (element.id != requirement.id)
+            if (element.id != id)
             {
                 requirementsNew.push(element);
             }

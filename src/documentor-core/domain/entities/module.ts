@@ -51,7 +51,3 @@ export type DtoModuleUpdate = {
     description: string;
     uid: string;
 }
-
-export type DtoModuleDelete = {
-    idModule: string;
-}
