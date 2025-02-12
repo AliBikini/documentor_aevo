@@ -1,0 +1,1 @@
+export { type IRepositoryProject } from './irepository-project'
