@@ -22,6 +22,8 @@ import { TemplateDocServiceMongo } from './template-doc-data/template.doc.servic
 import { ModuleServiceMongo } from './module-data/module.service.mongo';
 import { TemplateDocRevisionController } from './template-doc-revision-data/template.doc.controller';
 import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/template.doc.revision.service.mongo';
+import { ProjectController } from './project-data/project.controller';
+import { ProjectServiceMemory } from './project-data/project.service.memory';
 
 @Module({
   imports: [
@@ -47,6 +49,7 @@ import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/te
     AuthenticatorController,
     RequirementController,
     TemplateDocRevisionController,
+    ProjectController
   ],
   providers: 
   [
@@ -61,6 +64,7 @@ import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/te
     {provide: 'ITemplateDocService', useClass: TemplateDocServiceMongo},
     {provide: 'IModuleService', useClass: ModuleServiceMongo},
     {provide: 'ITemplateDocRevisionService', useClass: TemplateDocRevisionServiceMongo},
+    {provide: 'IProjectService', useClass: ProjectServiceMemory},
   ]
 })
 export class AppModule {}

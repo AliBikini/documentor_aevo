@@ -16,8 +16,8 @@ export class ProjectServiceMemory implements IProjectService
     create(project: DtoProjectCreate): Promise<Project | undefined> {
         throw new Error("Method not implemented.");
     }
-    getAll(): Promise<Project[]> {
-        throw new Error("Method not implemented.");
+    async getAll(): Promise<Project[]> {
+        return this.projects;
     }
     getAllFromProject(idProject: string): Promise<Project[]> {
         throw new Error("Method not implemented.");

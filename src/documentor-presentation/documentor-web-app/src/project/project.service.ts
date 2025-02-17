@@ -10,12 +10,13 @@ export class ProjectService
 
     constructor()
     {
-        this.repo = new RepositoryProjectApi();
+        const tokenLocalStorage = localStorage.getItem('token');
+        this.repo = new RepositoryProjectApi(tokenLocalStorage);
     }
 
     public async test()
     {
         console.log(this.repo);
-        console.log(await this.repo.get("0"));
+        console.log(await this.repo.getAll());
     }
 }

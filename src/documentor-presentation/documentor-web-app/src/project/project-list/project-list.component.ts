@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ProjectService } from '../project.service';
 import { DependencyMappingService } from '../../services/dependency.mapping.service';
 import { IRepositoryProject } from '../../../../../documentor-core/domain/services/irepository-project';
@@ -10,10 +10,14 @@ import { IRepositoryProject } from '../../../../../documentor-core/domain/servic
   templateUrl: './project-list.component.html',
   styleUrl: './project-list.component.css'
 })
-export class ProjectListComponent 
+export class ProjectListComponent implements OnInit
 {
   constructor(projectService: ProjectService)
   {
     projectService.test();
+  }
+
+  ngOnInit(): void {
+    
   }
 }

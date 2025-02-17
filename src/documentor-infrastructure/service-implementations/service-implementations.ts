@@ -1,1 +1,1 @@
-export { RepositoryProjectApi } from "./repository-project-api";
+export { RepositoryProjectApi } from "./api/src/repository-project-api";
