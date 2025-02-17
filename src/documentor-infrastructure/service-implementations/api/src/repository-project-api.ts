@@ -1,4 +1,4 @@
-import { Project, DtoProjectCreate, DtoProjectUpdate } from "../../../../documentor-core/domain/entities/project";
+import { Project, DtoProjectCreate, DtoProjectUpdate } from "../../../../documentor-core/documentor-core";
 import { IRepositoryProject } from "../../../../documentor-core/domain/services/irepository-project";
 import { ApiHttpService } from "./api.http.service";
 
@@ -23,7 +23,16 @@ export class RepositoryProjectApi implements IRepositoryProject
     }
 
     async getAll(): Promise<Project[]> {
-        return await this.httpService.getAll(this.token);
+        const result: any[] = await this.httpService.getAll(this.token);
+
+        const projectsResult: Project[] = [];
+
+        result.forEach(element => {
+            const project : Project = new Project(element._id, element._name, element._employer, element._requirements);
+            projectsResult.push(project);
+        });
+
+        return projectsResult;
     }
 
     create(projectCreate: DtoProjectCreate): Promise<Project> {

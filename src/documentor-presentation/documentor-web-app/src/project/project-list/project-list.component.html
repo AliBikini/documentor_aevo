@@ -1,1 +1,13 @@
-<p>project-list works!</p>
+<h1>Projects</h1>
+
+<ul class="list-group">
+    <div *ngFor="let project of projects">
+        <li class="list-group-item">
+            <div class="row">
+                <div class="col-4">
+                    {{ project.name }}
+                </div>
+            </div>
+        </li>
+    </div>
+</ul>

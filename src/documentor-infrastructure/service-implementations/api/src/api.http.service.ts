@@ -11,7 +11,7 @@ export class ApiHttpService
         this.apiUrl = 'http://localhost:3005'
     }
 
-    public async getAll<Type>(token?: string | null): Promise<Type[]> {
+    public async getAll(token?: string | null): Promise<any[]> {
         const endPoint = this.apiUrl + "/" + this.resourceEndPoint;
         console.log(`list ${endPoint}`);
 
@@ -20,13 +20,8 @@ export class ApiHttpService
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + token,
             },
-            
         });
+
         return result.data;
-    }
-
-    private getHeaders(token?: string) : any
-    {
-
     }
 }
