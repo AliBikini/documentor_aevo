@@ -19,4 +19,9 @@ export class ProjectService
     {
         return from(this.repo.getAll());
     }
+
+    public get(id: string): Observable<Project | undefined>
+    {
+        return from(this.repo.get(id));
+    }
 }

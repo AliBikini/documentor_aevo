@@ -14,4 +14,12 @@ export class ProjectController {
     let projectsAll : Project[] = await this.projectService.getAll();
     return projectsAll;
   }
+
+  @UseGuards(AuthGuardIsValidLogin)
+  @Get(':idProject')
+  async get(@Param('idProject') idProject: string) : Promise<Project>
+  {
+    let project : Project = await this.projectService.get(idProject);
+    return project;
+  }
 }

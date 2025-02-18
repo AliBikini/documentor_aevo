@@ -35,9 +35,9 @@ export interface ISchemaTemplate
 export interface ISchemaTemplateDoc
 {
     id: string;
-    name: string;
+    idProject: string;
     template: Template;
-    project: Project;
+    name: string;
     docModules: TemplateDocModule[];
 }
 

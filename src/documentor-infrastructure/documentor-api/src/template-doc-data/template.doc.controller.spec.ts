@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TemplateDocController } from './template.doc.controller';
-import { TemplateDocServiceMemory } from './template.doc.service';
+import { TemplateDocServiceMongo } from './template.doc.service.mongo';
 
 describe('AppController', () => {
   let templateController: TemplateDocController;
@@ -8,7 +8,7 @@ describe('AppController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [TemplateDocController],
-      providers: [TemplateDocServiceMemory],
+      providers: [TemplateDocServiceMongo],
     }).compile();
 
     templateController = app.get<TemplateDocController>(TemplateDocController);

@@ -89,10 +89,10 @@ export class Schemas
         this.modelTemplateDocModule = mongoose.model("TemplateDocModule", this.schemaTemplateDocModule);
 
         this.schemaTemplateDoc = new mongoose.Schema({
+            idProject: { type: String, required: true },
             template: { type: mongoose.Schema.Types.ObjectId, ref: "Template", required: true },
             name: {type: String, required: true, validate: [this.validateTemplateDocName, 'Please enter a valid name']},
             docModules: [this.schemaTemplateDocModule],
-            project: { type: String, required: true },
         });
 
         this.modelTemplateDoc = mongoose.model("TemplateDoc", this.schemaTemplateDoc);

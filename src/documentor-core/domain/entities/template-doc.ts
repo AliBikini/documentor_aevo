@@ -6,15 +6,15 @@ import { TemplateDocRevision } from "./template-doc-revision";
 export class TemplateDoc
 {
     private _id: string = "";
+    private _idProject!: string;
     private _template!: Template;
-    private _project!: Project;
     private _name: string = "defaultName";
     private _docModules: TemplateDocModule[] = [];
 
-    constructor(id : string, project: Project, template: Template, name: string, docModules: TemplateDocModule[] = [])
+    constructor(id : string, idProject: string, template: Template, name: string, docModules: TemplateDocModule[] = [])
     {
         this._id = id;
-        this._project = project;
+        this._idProject = idProject;
         this._template = template;
         this._name = name;
         this._docModules = docModules;
@@ -31,11 +31,11 @@ export class TemplateDoc
         this._template = v;
     }
 
-    public get project() : Project {
-        return this._project;
+    public get idProject() : string {
+        return this._idProject;
     }
-    public set project(v : Project) {
-        this._project = v;
+    public set idProject(v : string) {
+        this._idProject = v;
     }
 
     public get name() : string {

@@ -1,0 +1,22 @@
+<div>
+    <h1>{{project?.name}}</h1>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item" (click)="selectTab(0)">
+            <a class="nav-link" [ngClass]="indexTab == 0 ? 'active' : ''">Project Eisen</a>
+        </li>
+        <li class="nav-item" (click)="selectTab(1)">
+            <a class="nav-link" [ngClass]="indexTab == 1 ? 'active' : ''">Documenten</a>
+        </li>
+    </ul>
+
+    <br>
+
+    <div *ngIf="indexTab == 0">
+        <app-project-detail-requirements></app-project-detail-requirements>
+    </div>
+
+    <div *ngIf="indexTab == 1">
+        <app-project-detail-docs [project]="project"></app-project-detail-docs>
+    </div>
+</div>

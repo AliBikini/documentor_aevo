@@ -10,7 +10,7 @@ export class ProjectServiceMemory implements IProjectService
     {
         this.projects = [
             new Project("0", "Project1", "An Employer", []),
-            new Project("0", "Project1", "An Employer", []),
+            new Project("1", "Project2", "A second Employer", []),
         ];
     }
     create(project: DtoProjectCreate): Promise<Project | undefined> {
@@ -19,11 +19,18 @@ export class ProjectServiceMemory implements IProjectService
     async getAll(): Promise<Project[]> {
         return this.projects;
     }
-    getAllFromProject(idProject: string): Promise<Project[]> {
-        throw new Error("Method not implemented.");
-    }
-    get(id: string): Promise<Project | undefined> {
-        throw new Error("Method not implemented.");
+    async get(id: string): Promise<Project | undefined> {
+        let result: Project | undefined;
+
+        this.projects.forEach(element => {
+            if (element.id == id)
+            {
+                result = element;
+                return;
+            }
+        });
+
+        return result;
     }
     update(project: DtoProjectUpdate): Promise<Project | undefined> {
         throw new Error("Method not implemented.");

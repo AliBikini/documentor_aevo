@@ -1,0 +1,36 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { ProjectService } from '../project.service';
+import { Project } from '../../../../../documentor-core/documentor-core';
+import { NgIf } from '@angular/common';
+import { ProjectDetailBarComponent } from '../project-detail-bar/project-detail-bar.component';
+
+@Component({
+  selector: 'app-project-detail',
+  providers: [ProjectService],
+  imports: [NgIf, ProjectDetailBarComponent],
+  templateUrl: './project-detail.component.html',
+  styleUrl: './project-detail.component.css'
+})
+export class ProjectDetailComponent implements OnInit
+{
+  private idParam: string | null = null;
+  public project: Project | undefined;
+
+  constructor(private projectService: ProjectService, private route: ActivatedRoute)
+  {}
+
+  ngOnInit(): void {
+    this.route.paramMap.pipe().subscribe((params) => {
+      this.idParam = params.get('id');
+
+      if (this.idParam != null)
+      {
+        this.projectService.get(this.idParam).subscribe((result : Project | undefined) => {
+          this.project = result;
+        });
+      }
+    });
+  }
+  
+}

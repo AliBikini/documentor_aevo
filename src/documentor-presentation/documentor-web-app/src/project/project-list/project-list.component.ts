@@ -5,10 +5,11 @@ import { IRepositoryProject } from '../../../../../documentor-core/domain/servic
 import { Project } from '../../../../../documentor-core/documentor-core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-project-list',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   providers: [ProjectService],
   templateUrl: './project-list.component.html',
   styleUrl: './project-list.component.css'

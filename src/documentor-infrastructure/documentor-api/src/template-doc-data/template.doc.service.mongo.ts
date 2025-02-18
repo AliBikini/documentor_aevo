@@ -16,7 +16,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
         const resultTemplateDocs : TemplateDoc[] = [];
 
         result.forEach(element => {
-            resultTemplateDocs.push(new TemplateDoc(element.id, element.project, element.template, element.name, element.docModules));
+            resultTemplateDocs.push(new TemplateDoc(element.id, element.idProject, element.template, element.name, element.docModules));
         });
 
         return resultTemplateDocs;
@@ -40,7 +40,7 @@ export class TemplateDocServiceMongo implements ITemplateDocService
             throw new NotFoundException('Could not find templatedoc with id: ' + id);
         }
         
-        const resultTemplateDoc = new TemplateDoc(result.id, result.project, result.template, result.name, result.docModules);
+        const resultTemplateDoc = new TemplateDoc(result.id, result.idProject, result.template, result.name, result.docModules);
         return resultTemplateDoc;
     }
 

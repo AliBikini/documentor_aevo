@@ -9,7 +9,7 @@ export class RepositoryProjectApi implements IRepositoryProject
 
     constructor(token?: string | null)
     {
-        this.httpService = new ApiHttpService("project");
+        this.httpService = new ApiHttpService('http://localhost:3005');
         this.token = token;
     }
 
@@ -19,11 +19,13 @@ export class RepositoryProjectApi implements IRepositoryProject
     }
 
     async get(id: string): Promise<Project> {
-        throw new Error("Method not implemented.");
+        const result: any = await this.httpService.get('project/' + id, this.token);
+        const projectResult: Project = new Project(result._id, result._name, result._employer, result._requirements);
+        return projectResult;
     }
 
     async getAll(): Promise<Project[]> {
-        const result: any[] = await this.httpService.getAll(this.token);
+        const result: any[] = await this.httpService.getAll('project', this.token);
 
         const projectsResult: Project[] = [];
 

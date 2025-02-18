@@ -1,0 +1,21 @@
+<div *ngIf="docs.length == 0">
+    <p>Geen documenten gekoppeld aan dit project</p>
+</div>
+
+<div *ngIf="docs.length >= 0">
+    <ul class="list-group">
+        <div *ngFor="let doc of docs">
+            <li class="list-group-item">
+                <div class="row">
+                    <div class="col-4">
+                        {{ doc.name }}
+                    </div>
+    
+                    <div class="col d-grid gap-2">
+                        
+                    </div>
+                </div>
+            </li>
+        </div>
+    </ul>
+</div>
