@@ -1,0 +1,10 @@
+<div *ngIf="doc && project && template">
+    <div class="row">
+        <div class="col">
+            <a (click)="goBack()" class="btn btn-primary">Back</a>
+        </div>
+        <div class="col">
+            <h3>{{doc.name}}: {{template.name}}</h3>
+        </div>
+    </div>
+</div>

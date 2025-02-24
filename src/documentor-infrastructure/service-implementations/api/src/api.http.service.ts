@@ -9,7 +9,7 @@ export class ApiHttpService
         this.apiUrl = apiUrl;
     }
 
-    public async getAll(endPoint: string, token?: string | null): Promise<any[]> {
+    public async getAll<T>(endPoint: string, token?: string | null): Promise<T[]> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
         console.log(`list ${endPoint}`);
 
@@ -20,10 +20,10 @@ export class ApiHttpService
             },
         });
 
-        return result.data;
+        return result.data as T[];
     }
 
-    public async get(endPoint: string, token?: string | null): Promise<any> {
+    public async get<T>(endPoint: string, token?: string | null): Promise<T> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
         console.log(`list ${endPoint}`);
 
@@ -34,6 +34,6 @@ export class ApiHttpService
             },
         });
 
-        return result.data;
+        return result.data as T;
     }
 }

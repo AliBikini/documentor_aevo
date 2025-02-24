@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import mongoose, { Schema } from "mongoose";
 import * as schemaInterfaces from "./schema.interfaces";
+import { TTemplateDoc } from "../../../../documentor-core/documentor-core";
 
 @Injectable()
 export class Schemas
@@ -14,8 +15,8 @@ export class Schemas
     schemaModule: mongoose.Schema<schemaInterfaces.ISchemaModule> | null = null;
     modelModule: mongoose.Model<schemaInterfaces.ISchemaModule> | null = null;
 
-    schemaTemplateDoc: mongoose.Schema<schemaInterfaces.ISchemaTemplateDoc> | null = null;
-    modelTemplateDoc: mongoose.Model<schemaInterfaces.ISchemaTemplateDoc> | null = null;
+    schemaTemplateDoc: mongoose.Schema<TTemplateDoc> | null = null;
+    modelTemplateDoc: mongoose.Model<TTemplateDoc> | null = null;
 
     schemaTemplateDocModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
     modelTemplateDocModule: mongoose.Model<schemaInterfaces.ISchemaTemplateDocModule> | null = null;

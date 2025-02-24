@@ -39,6 +39,13 @@ export class Module
     }
 }
 
+export type TModule = {
+    id: string;
+    name: string;
+    description: string;
+    uid: string;
+}
+
 export type DtoModuleCreate = {
     name: string;
     description: string;

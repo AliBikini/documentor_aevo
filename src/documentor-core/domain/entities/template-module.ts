@@ -1,4 +1,4 @@
-import { Module } from "./module"
+import { Module, TModule } from "./module"
 
 export class TemplateModule
 {
@@ -33,4 +33,10 @@ export class TemplateModule
     public set isEditable(v : boolean) {
         this._isEditable = v;
     }
+}
+
+export type TTemplateModule = {
+    module: TModule;
+    isEssential: boolean;
+    isEditable: boolean;
 }

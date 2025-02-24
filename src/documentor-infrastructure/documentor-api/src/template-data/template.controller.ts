@@ -15,6 +15,15 @@ export class TemplateController {
   }
 
   @UseGuards(AuthGuardIsValidLogin)
+  @Get(':idTemplate')
+  async get(@Request() req: any, @Param('idTemplate') id: string) : Promise<Template>
+  {
+    Logger.debug("input id: " + id);
+    let template : Template = await this.templateService.get(id);
+    return template;
+  }
+
+  @UseGuards(AuthGuardIsValidLogin)
   @Post('')
   async createTemplate(@Request() req: any, @Body() data: DtoTemplateCreate)
   {

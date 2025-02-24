@@ -1,5 +1,5 @@
 import { Request, Body, Controller, Get, Post, Param, UseGuards, Inject, NotFoundException, ConflictException, Logger } from '@nestjs/common';
-import { TemplateDoc, TemplateDocRevision } from '../../../../documentor-core/documentor-core';
+import { TemplateDoc, TemplateDocRevision, TTemplateDoc } from '../../../../documentor-core/documentor-core';
 import { GeneratorService } from './generator.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { ITemplateDocService } from 'src/template-doc-data/itemplate.doc.service';
@@ -28,7 +28,7 @@ export class GeneratorController {
       //   throw new ConflictException('Revision is not bound to a templatedocument');
       // }
 
-      const templateDoc: TemplateDoc = await this.templateDocService.get(idTemplateDoc);
+      const templateDoc: TTemplateDoc = await this.templateDocService.get(idTemplateDoc);
 
       if (templateDoc == undefined)
       {

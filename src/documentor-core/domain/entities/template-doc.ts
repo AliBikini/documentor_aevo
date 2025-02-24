@@ -1,7 +1,8 @@
 import { Project } from "./project";
-import { Template } from "./template"
-import { TemplateDocModule } from "./template-doc-module"
+import { Template, TTemplate } from "./template"
+import { TemplateDocModule, TTemplateDocModule } from "./template-doc-module"
 import { TemplateDocRevision } from "./template-doc-revision";
+import { TTemplateModule } from "./template-module";
 
 export class TemplateDoc
 {
@@ -53,14 +54,22 @@ export class TemplateDoc
     }
 }
 
-export type DtoTemplateDocCreate = {
+export type TTemplateDoc = {
+    id: string;
+    idProject: string;
+    template: TTemplate;
+    name: string;
+    docModules: TTemplateDocModule[];
+}
+
+export type TTemplateDocCreate = {
     project: Project;
     template: Template;
     name: string;
     docModules: TemplateDocModule[];
 }
 
-export type DtoTemplateDocUpdate = {
+export type TTemplateDocUpdate = {
     name: string;
     docModules: TemplateDocModule[];
 }

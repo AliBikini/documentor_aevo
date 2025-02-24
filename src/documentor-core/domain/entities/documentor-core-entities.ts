@@ -1,11 +1,11 @@
-export { Module, type DtoModuleCreate, type DtoModuleUpdate } from './module';
-export { Template, type DtoTemplateCreate, type DtoTemplateUpdate } from './template';
-export { TemplateDoc, type DtoTemplateDocCreate, type DtoTemplateDocUpdate } from './template-doc';
-export { TemplateDocModule } from './template-doc-module';
-export { TemplateModule } from './template-module';
+export { Module, type DtoModuleCreate, type DtoModuleUpdate, type TModule } from './module';
+export { Template, type DtoTemplateCreate, type DtoTemplateUpdate, type TTemplate } from './template';
+export { TemplateDoc, type TTemplateDocCreate as DtoTemplateDocCreate, type TTemplateDocUpdate as DtoTemplateDocUpdate, type TTemplateDoc } from './template-doc';
+export { TemplateDocModule, type TTemplateDocModule } from './template-doc-module';
+export { TemplateModule, type TTemplateModule } from './template-module';
 export { User, type DtoUserCredentials, type DtoUserLogin, type DtoUserRegister, type DtoUserUpdate, type DtoUserDelete } from './user';
 export { UserRole } from './enums';
 export { Requirement, type DtoRequirementCreate, type DtoRequirementUpdate } from './requirement';
 export { Project, type DtoProjectCreate, type DtoProjectUpdate } from './project';
-export { DocModuleValue } from './doc-module-value';
+export { DocModuleValue, type TDocModuleValue } from './doc-module-value';
 export { TemplateDocRevision, type DtoTemplateDocRevisionCreate, type DtoTemplateDocRevisionUpdate } from './template-doc-revision';

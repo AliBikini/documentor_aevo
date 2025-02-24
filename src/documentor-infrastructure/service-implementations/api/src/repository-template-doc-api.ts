@@ -1,4 +1,4 @@
-import { Project, DtoProjectCreate, DtoProjectUpdate, IRepositoryTemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate, TemplateDoc } from "../../../../documentor-core/documentor-core";
+import { Project, DtoProjectCreate, DtoProjectUpdate, IRepositoryTemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate, TemplateDoc, Template, TTemplateDoc } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
@@ -12,27 +12,29 @@ export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
         this.token = token;
     }
 
-    async get(id: string): Promise<TemplateDoc> {
-        const result: any = await this.httpService.get('templateDoc/' + id, this.token);
-        const templateDocResult: TemplateDoc = new TemplateDoc(result._id, result._project, result._template, result.name, result.docModules);
-        return templateDocResult;
+    async get(id: string): Promise<TTemplateDoc> {
+        const result: TTemplateDoc = await this.httpService.get<TTemplateDoc>('templateDoc/' + id, this.token);
+        return result;
     }
     
-    async getAll(): Promise<TemplateDoc[]> {
-        const result: any[] = await this.httpService.getAll('templateDoc/', this.token);
-        const templateDocsResult: TemplateDoc[] = [];
+    async getAll(): Promise<TTemplateDoc[]> {
+        const result: TemplateDoc[] = await this.httpService.getAll<TemplateDoc>('templateDoc/', this.token);
+        console.log(result);
+        // const templateDocsResult: TemplateDoc[] = [];
 
-        result.forEach(element => {
-            const templateDoc : TemplateDoc = new TemplateDoc(element._id, element._idProject, element._template, element._name, element._docModules);
-            templateDocsResult.push(templateDoc);
-        });
+        // result.forEach(element => {
+        //     const templateDoc : TemplateDoc = new TemplateDoc(element._id, element._idProject, element._template, element._name, element._docModules);
+        //     templateDocsResult.push(templateDoc);
+        // });
 
-        return templateDocsResult;
+        // return templateDocsResult;
+
+        return result;
     }
-    create(templateDocCreate: DtoTemplateDocCreate): Promise<TemplateDoc> {
+    create(templateDocCreate: DtoTemplateDocCreate): Promise<TTemplateDoc> {
         throw new Error("Method not implemented.");
     }
-    update(templateDocUpdate: DtoTemplateDocUpdate): Promise<TemplateDoc | undefined> {
+    update(templateDocUpdate: DtoTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
         throw new Error("Method not implemented.");
     }
     delete(id: string): Promise<boolean> {

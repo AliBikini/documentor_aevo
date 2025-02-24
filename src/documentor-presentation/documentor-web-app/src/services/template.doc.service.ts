@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { RepositoryTemplateDocApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryTemplateDoc, TemplateDoc } from "../../../../documentor-core/documentor-core";
+import { IRepositoryTemplateDoc, TemplateDoc, TTemplateDoc } from "../../../../documentor-core/documentor-core";
 import { from, Observable } from "rxjs";
 
 @Injectable()
@@ -14,12 +14,12 @@ export class TemplateDocService
         this.repo = new RepositoryTemplateDocApi(tokenLocalStorage);
     }
 
-    public getAll(): Observable<TemplateDoc[]>
+    public getAll(): Observable<TTemplateDoc[]>
     {
         return from(this.repo.getAll());
     }
 
-    public get(idTemplateDoc: string): Observable<TemplateDoc>
+    public get(idTemplateDoc: string): Observable<TTemplateDoc>
     {
         return from(this.repo.get(idTemplateDoc));
     }

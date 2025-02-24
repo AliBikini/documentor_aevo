@@ -1,10 +1,10 @@
-import { TemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate  } from "../../../../documentor-core/documentor-core"
+import { TemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate, TTemplateDoc  } from "../../../../documentor-core/documentor-core"
 
 export interface ITemplateDocService
 {
-    getAll(): Promise<TemplateDoc[]>
-    get(id: string): Promise<TemplateDoc | undefined>
-    create(templateCreate: DtoTemplateDocCreate): Promise<TemplateDoc | undefined>
-    update(id: string, templateUpdate: DtoTemplateDocUpdate): Promise<TemplateDoc | undefined>
+    getAll(): Promise<TTemplateDoc[]>
+    get(id: string): Promise<TTemplateDoc | undefined>
+    create(templateCreate: DtoTemplateDocCreate): Promise<TTemplateDoc | undefined>
+    update(id: string, templateUpdate: DtoTemplateDocUpdate): Promise<TTemplateDoc | undefined>
     delete(id: string, ): Promise<boolean>;
 }

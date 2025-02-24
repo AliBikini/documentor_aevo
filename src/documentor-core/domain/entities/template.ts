@@ -1,4 +1,4 @@
-import { TemplateModule } from "./template-module";
+import { TemplateModule, TTemplateModule } from "./template-module";
 
 export class Template
 {
@@ -6,9 +6,9 @@ export class Template
     private _name: string = "defaultName";
     private _templateModules: TemplateModule[] = [];
 
-    constructor(_id : string, name : string, templateModules : TemplateModule[])
+    constructor(id : string, name : string, templateModules : TemplateModule[])
     {
-        this._id = _id;
+        this._id = id;
         this._name = name;
         this._templateModules = templateModules;
     }
@@ -30,6 +30,13 @@ export class Template
     public set templateModules(v : TemplateModule[]) {
         this._templateModules = v;
     }
+}
+
+export type TTemplate = 
+{
+    id: string;
+    name: string;
+    templateModules: TTemplateModule[];
 }
 
 export type DtoTemplateCreate = {

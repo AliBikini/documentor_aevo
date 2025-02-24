@@ -1,9 +1,9 @@
-import { DocModuleValue } from "./doc-module-value";
-import { Module } from "./module";
-import { TemplateDoc } from "./template-doc";
+import { DocModuleValue, TDocModuleValue } from "./doc-module-value";
+import { Module, TModule } from "./module";
+import { TemplateDoc, TTemplateDoc } from "./template-doc";
 import { TemplateModule } from "./template-module"
 
-export class TemplateDocModule
+export class TemplateDocModule implements TTemplateDocModule
 {
     private _templateDoc!: TemplateDoc;
     private _module!: Module;
@@ -96,4 +96,10 @@ export class TemplateDocModule
     public set values(v : DocModuleValue[]) {
         this._values = v;
     }
+}
+
+export type TTemplateDocModule = {
+    templateDoc: TTemplateDoc;
+    module: TModule;
+    values: TDocModuleValue[];
 }

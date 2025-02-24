@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Project, TemplateDoc } from '../../../../../documentor-core/documentor-core';
+import { Project, TemplateDoc, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
 import { TemplateDocService } from '../../services/template.doc.service';
 import { RouterLink } from '@angular/router';
 import { NgFor, NgIf } from '@angular/common';
@@ -14,7 +14,7 @@ import { NgFor, NgIf } from '@angular/common';
 export class ProjectDetailDocsComponent implements OnInit {
   @Input()
   public project: Project | undefined;
-  public docs: TemplateDoc[];
+  public docs: TTemplateDoc[];
 
   constructor(private templateDocService: TemplateDocService)
   {
@@ -24,12 +24,10 @@ export class ProjectDetailDocsComponent implements OnInit {
   ngOnInit(): void {
     if (this.project)
     {
-      console.log("entry");
       this.docs = [];
 
-      this.templateDocService.getAll().subscribe((results : TemplateDoc[]) => {
+      this.templateDocService.getAll().subscribe((results : TTemplateDoc[]) => {
         results.forEach(element => {
-          console.log("wadaw: " + element.idProject);
           if (element.idProject == this.project?.id)
           {
             console.log(element);

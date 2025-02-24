@@ -22,3 +22,8 @@ export class DocModuleValue
         this._value = v;
     }
 }
+
+export type TDocModuleValue = {
+    key: string;
+    value: any;
+}
