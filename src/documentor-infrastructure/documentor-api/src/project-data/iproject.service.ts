@@ -1,10 +1,10 @@
-import { DtoProjectCreate, DtoProjectUpdate, Project } from "../../../../documentor-core/domain/entities/project";
+import { TProject, TProjectCreate, TProjectUpdate } from "../../../../documentor-core/domain/entities/project";
 
 export interface IProjectService
 {
-    create(project: DtoProjectCreate): Promise<Project | undefined>
-    getAll(): Promise<Project[]>
-    get(id: string): Promise<Project | undefined>
-    update(project: DtoProjectUpdate) : Promise<Project | undefined>
+    create(project: TProjectCreate): Promise<TProject | undefined>
+    getAll(): Promise<TProject[]>
+    get(id: string): Promise<TProject | undefined>
+    update(project: TProjectUpdate) : Promise<TProject | undefined>
     delete(id: string) : Promise<boolean>
 }

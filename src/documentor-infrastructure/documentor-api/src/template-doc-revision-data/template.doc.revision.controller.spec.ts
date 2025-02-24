@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TemplateDocRevisionController } from './template.doc.controller';
+import { TemplateDocRevisionController } from './template.doc.revision.controller';
 import { ITemplateDocRevisionService } from './itemplate.doc.revision.service';
 import { TemplateDocRevisionServiceMongo } from './template.doc.revision.service.mongo';
 

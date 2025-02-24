@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Project } from '../../../../../documentor-core/documentor-core';
+import { TProject } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf } from '@angular/common';
 import { ProjectDetailRequirementsComponent } from '../project-detail-requirements/project-detail-requirements.component';
 import { ProjectDetailDocsComponent } from '../project-detail-docs/project-detail-docs.component';
@@ -12,7 +12,7 @@ import { ProjectDetailDocsComponent } from '../project-detail-docs/project-detai
 })
 export class ProjectDetailBarComponent implements OnInit {
   @Input()
-  project: Project | undefined;
+  project: TProject | undefined;
 
   indexTab: number = 0;
 

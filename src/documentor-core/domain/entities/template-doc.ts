@@ -1,10 +1,10 @@
-import { Project } from "./project";
+import { Project, TProject } from "./project";
 import { Template, TTemplate } from "./template"
 import { TemplateDocModule, TTemplateDocModule } from "./template-doc-module"
 import { TemplateDocRevision } from "./template-doc-revision";
 import { TTemplateModule } from "./template-module";
 
-export class TemplateDoc
+export class TemplateDoc implements TTemplateDoc
 {
     private _id: string = "";
     private _idProject!: string;
@@ -63,13 +63,13 @@ export type TTemplateDoc = {
 }
 
 export type TTemplateDocCreate = {
-    project: Project;
-    template: Template;
+    project: TProject;
+    template: TTemplate;
     name: string;
-    docModules: TemplateDocModule[];
+    docModules: TTemplateDocModule[];
 }
 
 export type TTemplateDocUpdate = {
     name: string;
-    docModules: TemplateDocModule[];
+    docModules: TTemplateDocModule[];
 }

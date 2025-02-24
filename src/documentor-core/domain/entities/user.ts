@@ -1,12 +1,18 @@
 import { UserRole } from "./enums";
 
-export class UserCredentials
+export class UserCredentials implements TUserCredentials
 {
     email: string = "";
     password: string = "";
 }
 
-export class User
+export type TUserCredentials = 
+{
+    email: string;
+    password: string;
+}
+
+export class User implements TUser
 {
     private _id : string = "0";
     private _nameFirst: string = "";
@@ -66,28 +72,31 @@ export class User
     }
 }
 
-export type DtoUserRegister = 
+export type TUser = 
 {
-    email: string;
-    password: string;
+    id: string;
+    nameFirst: string;
+    nameLast: string;
+    role: UserRole;
+    credentials: TUserCredentials | undefined;
+    token: string | undefined;
+}
+
+export type TUserRegister = 
+{
+    credentials: TUserCredentials;
     nameFirst: string;
     nameLast: string;
     role: UserRole;
 }
 
-export type DtoUserLogin = 
+export type TUserLogin = 
 {
     email: string;
     password: string;
 }
 
-export type DtoUserCredentials = 
-{
-    email: string;
-    password: string;
-}
-
-export type DtoUserUpdate = 
+export type TUserUpdate = 
 {
     email: string;
     roleUpdated: UserRole;
@@ -95,7 +104,7 @@ export type DtoUserUpdate =
     nameLastUpdated: string;
 }
 
-export type DtoUserDelete = 
+export type TUserDelete = 
 {
     emailUserToDelete: string;
 }

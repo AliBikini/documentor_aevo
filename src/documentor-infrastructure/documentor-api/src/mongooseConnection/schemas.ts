@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import mongoose, { Schema } from "mongoose";
 import * as schemaInterfaces from "./schema.interfaces";
-import { TTemplateDoc } from "../../../../documentor-core/documentor-core";
+import { RevisionType } from "../../../../documentor-core/domain/entities/enums";
 
 @Injectable()
 export class Schemas
@@ -10,19 +10,16 @@ export class Schemas
     modelTemplate: mongoose.Model<schemaInterfaces.ISchemaTemplate> | null = null;
 
     schemaTemplateModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateModule> | null = null;
-    modelTemplateModule: mongoose.Model<schemaInterfaces.ISchemaTemplateModule> | null = null;
 
     schemaModule: mongoose.Schema<schemaInterfaces.ISchemaModule> | null = null;
     modelModule: mongoose.Model<schemaInterfaces.ISchemaModule> | null = null;
 
-    schemaTemplateDoc: mongoose.Schema<TTemplateDoc> | null = null;
-    modelTemplateDoc: mongoose.Model<TTemplateDoc> | null = null;
+    schemaTemplateDoc: mongoose.Schema<schemaInterfaces.ISchemaTemplateDoc> | null = null;
+    modelTemplateDoc: mongoose.Model<schemaInterfaces.ISchemaTemplateDoc> | null = null;
 
     schemaTemplateDocModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
-    modelTemplateDocModule: mongoose.Model<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
 
     schemaDocModuleValue: mongoose.Schema<schemaInterfaces.ISchemaDocModuleValue> | null = null;
-    modelDocModuleValue: mongoose.Model<schemaInterfaces.ISchemaDocModuleValue> | null = null;
 
     schemaTemplateDocRevision: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
     modelTemplateDocRevision: mongoose.Model<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
@@ -35,13 +32,14 @@ export class Schemas
     private createSchemas() 
     {
         this.schemaTemplateModule = new mongoose.Schema({
-            module: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
+            idModule: { type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true },
             isEssential: {type: Boolean, required: true},
             isEditable: {type: Boolean, required: true},
+        }, 
+        {
+            _id: false
         });
 
-        this.modelTemplateModule = mongoose.model("TemplateModule", this.schemaTemplateModule)
-        
         this.schemaTemplate = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateTemplateName, 'Please enter a valid template name']},
             templateModules: [this.schemaTemplateModule]
@@ -78,20 +76,22 @@ export class Schemas
         this.schemaDocModuleValue = new mongoose.Schema({
             key: {type: String, required: true},
             value: Schema.Types.Mixed
+        }, 
+        {
+            _id: false
         });
-
-        this.modelDocModuleValue = mongoose.model("DocModuleValue", this.schemaDocModuleValue)
 
         this.schemaTemplateDocModule = new mongoose.Schema({
-            module: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
+            idModule: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
             values: [this.schemaDocModuleValue]
+        }, 
+        {
+            _id: false
         });
-
-        this.modelTemplateDocModule = mongoose.model("TemplateDocModule", this.schemaTemplateDocModule);
 
         this.schemaTemplateDoc = new mongoose.Schema({
             idProject: { type: String, required: true },
-            template: { type: mongoose.Schema.Types.ObjectId, ref: "Template", required: true },
+            idTemplate: { type: mongoose.Schema.Types.ObjectId, ref: "Template", required: true },
             name: {type: String, required: true, validate: [this.validateTemplateDocName, 'Please enter a valid name']},
             docModules: [this.schemaTemplateDocModule],
         });
@@ -99,10 +99,10 @@ export class Schemas
         this.modelTemplateDoc = mongoose.model("TemplateDoc", this.schemaTemplateDoc);
 
         this.schemaTemplateDocRevision = new mongoose.Schema({
+            idTemplateDoc: { type: mongoose.Schema.Types.ObjectId, ref: "TemplateDoc", required: true },
             code: {type: String, required: true, validate: [this.validateRevisionCode, 'Please enter a valid revision code']},
             description: {type: String, validate: [this.validateRevisionDescription, 'Please enter a valid revision description']},
-            revisionType: {type: Number, required: true},
-            templateDoc: { type: mongoose.Schema.Types.ObjectId, ref: "TemplateDoc", required: true },
+            revisionType: {type: String, enum: RevisionType, required: true},
         });
 
         this.modelTemplateDocRevision = mongoose.model("TemplateDocRevision", this.schemaTemplateDocRevision);

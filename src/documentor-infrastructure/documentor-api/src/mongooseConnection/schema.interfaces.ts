@@ -1,12 +1,14 @@
-import { Module, Project, Template, TemplateDoc, TemplateDocModule, TemplateModule } from "../../../../documentor-core/documentor-core";
+import { ObjectId } from "mongodb";
+import { Module, Project, TDocModuleValue, Template, TemplateDoc, TemplateDocModule, TemplateModule, TModule, TTemplate, TTemplateDoc, TTemplateDocModule, TTemplateModule } from "../../../../documentor-core/documentor-core";
+import { RevisionType } from "../../../../documentor-core/domain/entities/enums";
 
 export interface ISchemaTemplateDocRevision
 {
     id: string;
+    idTemplateDoc: ObjectId;
     code: string;
-    templateDoc: TemplateDoc;
     description: string;
-    revisionType: number;
+    revisionType: RevisionType;
 }
 
 export interface ISchemaModule
@@ -20,7 +22,7 @@ export interface ISchemaModule
 export interface ISchemaTemplateModule
 {
     id: string;
-    module: Module;
+    idModule: ObjectId;
     isEssential: boolean;
     isEditable: boolean;
 }
@@ -29,16 +31,16 @@ export interface ISchemaTemplate
 {
     id: string;
     name: string;
-    templateModules: TemplateModule[];
+    templateModules: TTemplateModule[];
 }
 
 export interface ISchemaTemplateDoc
 {
     id: string;
     idProject: string;
-    template: Template;
+    idTemplate: ObjectId;
     name: string;
-    docModules: TemplateDocModule[];
+    docModules: TTemplateDocModule[];
 }
 
 export interface ISchemaDocModuleValue
@@ -51,6 +53,6 @@ export interface ISchemaDocModuleValue
 export interface ISchemaTemplateDocModule
 {
     id: string;
-    module: Module;
-    values: ISchemaDocModuleValue[];
+    idModule: ObjectId;
+    values: TDocModuleValue[];
 }

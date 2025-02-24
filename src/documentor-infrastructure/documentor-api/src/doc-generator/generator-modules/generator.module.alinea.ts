@@ -9,7 +9,9 @@ export class GeneratorModuleAlinea extends GeneratorModule
 {
     override async createFileChildren(): Promise<FileChild[]>
     {
-        let alineaTexts : GeneratorModuleText[] = this.templateDocModule.getValues<GeneratorModuleText>("alineaText");
+        const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
+
+        let alineaTexts : GeneratorModuleText[] = docModule.getValues<GeneratorModuleText>("alineaText");
 
         let textRuns : TextRun[] = [];
 

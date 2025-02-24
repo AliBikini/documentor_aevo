@@ -1,29 +1,61 @@
 import { Injectable } from '@nestjs/common';
-import { User, UserRole } from '../../../../documentor-core/documentor-core';
-import { DtoUserRegister, DtoUserUpdate, DtoUserDelete, DtoUserCredentials } from '../../../../documentor-core/documentor-core';
+import { TUser, TUserDelete, TUserRegister, TUserUpdate, UserRole } from '../../../../documentor-core/documentor-core';
 import { IUserService } from './iuser.service';
 
 @Injectable()
 export class UserServiceMemory implements IUserService
 {
-    users: User[] = [];
+    users: TUser[] = [];
 
     constructor()
     {
         this.users = 
         [
-            new User("0", "Ali", "Biyikli", UserRole.leader, undefined, { email: 'ali@mail.com', password: 'aliPassword' }),
-            new User("1", "Pietje", "Peter", UserRole.member, undefined, { email: 'pietje@mail.com', password: 'pietjePassword' }),
-            new User("2", "Admin", "Istrator", UserRole.admin, undefined, { email: 'admin@mail.com', password: 'adminPassword' }),
+            {
+                id: '0',
+                nameFirst: 'Ali',
+                nameLast: 'Biyikli',
+                role: UserRole.leader,
+                token: undefined,
+                credentials: 
+                {
+                    email: 'ali@mail.com',
+                    password: 'aliPassword'
+                }
+            },
+            {
+                id: '1',
+                nameFirst: 'Pietje',
+                nameLast: 'Peter',
+                role: UserRole.member,
+                token: undefined,
+                credentials: 
+                {
+                    email: 'pietje@mail.com',
+                    password: 'pietjePassword'
+                }
+            },
+            {
+                id: '2',
+                nameFirst: 'Admin',
+                nameLast: 'Istrator',
+                role: UserRole.admin,
+                token: undefined,
+                credentials: 
+                {
+                    email: 'admin@mail.com',
+                    password: 'adminPassword'
+                }
+            },
         ];
     }
 
-    async getAll(): Promise<User[]> {
+    async getAll(): Promise<TUser[]> {
         return this.users;
     }
     
-    async get(id: string): Promise<User | undefined> {
-        let userFound: User | undefined = undefined;
+    async get(id: string): Promise<TUser | undefined> {
+        let userFound: TUser | undefined = undefined;
 
         this.users.forEach(element => {
             if (element.id == id)
@@ -36,8 +68,8 @@ export class UserServiceMemory implements IUserService
         return userFound;
     }
 
-    async getByEmail(email: string): Promise<User | undefined> {
-        let userFound: User | undefined = undefined;
+    async getByEmail(email: string): Promise<TUser | undefined> {
+        let userFound: TUser | undefined = undefined;
 
         this.users.forEach(element => {
             if (element.credentials?.email == email)
@@ -50,8 +82,8 @@ export class UserServiceMemory implements IUserService
         return userFound;
     }
 
-    async create(user: DtoUserRegister): Promise<User  | undefined> {
-        let userNew : User = new User(this.getRandomId(), user.nameFirst, user.nameLast, user.role, undefined, { email: user.email, password: user.password });
+    async create(user: TUserRegister): Promise<TUser  | undefined> {
+        let userNew : TUser = { id: this.getRandomId(), ...user, token: undefined }
         this.users.push(userNew);
         return userNew;
     }
@@ -62,8 +94,8 @@ export class UserServiceMemory implements IUserService
         return rnd.toString();
     }
 
-    async update(user: DtoUserUpdate): Promise<User | undefined> {
-        let userToUpdate: User | undefined = await this.get(user.email);
+    async update(user: TUserUpdate): Promise<TUser | undefined> {
+        let userToUpdate: TUser | undefined = await this.get(user.email);
 
         if (userToUpdate == undefined)
         {
@@ -76,8 +108,8 @@ export class UserServiceMemory implements IUserService
         return userToUpdate;
     }
 
-    async delete(user: DtoUserDelete): Promise<boolean> {
-        let userToDelete: User | undefined = undefined;
+    async delete(user: TUserDelete): Promise<boolean> {
+        let userToDelete: TUser | undefined = undefined;
 
         this.users.forEach(element => {
             if (element.credentials?.email == user.emailUserToDelete)
@@ -92,7 +124,7 @@ export class UserServiceMemory implements IUserService
             return false;
         }
 
-        let userListNew: User[] = [];
+        let userListNew: TUser[] = [];
 
         this.users.forEach(element => {
             if (element.credentials?.email != user.emailUserToDelete)

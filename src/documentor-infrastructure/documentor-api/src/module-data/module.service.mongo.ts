@@ -1,5 +1,5 @@
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
-import { DtoModuleCreate, Module, DtoModuleUpdate } from "../../../../documentor-core/documentor-core";
+import { TModule, TModuleCreate, TModuleUpdate } from "../../../../documentor-core/documentor-core";
 import { IModuleService } from "./imodule.service";
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
 
@@ -7,7 +7,7 @@ export class ModuleServiceMongo implements IModuleService
 {
     constructor(@Inject()private conn: MongooseConnection){}
 
-    async create(moduleCreate: DtoModuleCreate): Promise<Module | undefined> {
+    async create(moduleCreate: TModuleCreate): Promise<TModule | undefined> {
         const moduleNew = new this.conn.schemas.modelModule!({
             ...moduleCreate
         })
@@ -25,18 +25,18 @@ export class ModuleServiceMongo implements IModuleService
         return await this.get(moduleNew.id);
     }
 
-    async getAll(): Promise<Module[]> {
+    async getAll(): Promise<TModule[]> {
         const result = await this.conn.schemas.modelModule.find().exec();
-        const resultModules : Module[] = [];
+        const resultTyped: TModule[] = [];
 
         result.forEach(element => {
-            resultModules.push(new Module(element.id, element.name, element.description, element.uid));
+            resultTyped.push({ id: element.id, description: element.description, name: element.name, uid: element.uid });
         });
 
-        return resultModules;
+        return resultTyped;
     }
 
-    async get(id: string): Promise<Module | undefined> {
+    async get(id: string): Promise<TModule | undefined> {
         const result = await this.conn.schemas.modelModule.findOne({ _id: id }).exec();
 
         if (!result)
@@ -44,10 +44,10 @@ export class ModuleServiceMongo implements IModuleService
             return undefined;
         }
 
-        return new Module(result.id, result.name, result.description, result.uid);
+        return { id: result.id, description: result.description, name: result.name, uid: result.uid };
     }
 
-    async update(moduleUpdate: DtoModuleUpdate): Promise<Module | undefined> {
+    async update(moduleUpdate: TModuleUpdate): Promise<TModule | undefined> {
         const moduleToUpdate = await this.conn.schemas.modelModule.findOne({ _id: moduleUpdate.idModule }).exec();
 
         if (!moduleToUpdate)

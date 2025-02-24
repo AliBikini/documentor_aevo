@@ -1,14 +1,13 @@
-import { User } from "../../../../documentor-core/documentor-core";
-import { DtoUserCredentials, DtoUserDelete, DtoUserRegister, DtoUserUpdate } from "../../../../documentor-core/documentor-core";
+import { TUser, TUserDelete, TUserRegister, TUserUpdate, User } from "../../../../documentor-core/documentor-core";
 
 export interface IUserService
 {
-    getAll(): Promise<User[]>
-    get(id: string): Promise<User | undefined>
-    getByEmail(email: string): Promise<User | undefined>
-    create(user: DtoUserRegister): Promise<User | undefined>
-    update(user: DtoUserUpdate): Promise<User | undefined>
-    delete(user: DtoUserDelete): Promise<boolean>;
+    getAll(): Promise<TUser[]>
+    get(id: string): Promise<TUser | undefined>
+    getByEmail(email: string): Promise<TUser | undefined>
+    create(user: TUserRegister): Promise<TUser | undefined>
+    update(user: TUserUpdate): Promise<TUser | undefined>
+    delete(user: TUserDelete): Promise<boolean>;
 }
 
 export const IUserService = Symbol("IUserService");

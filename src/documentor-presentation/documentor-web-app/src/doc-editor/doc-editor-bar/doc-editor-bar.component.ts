@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Project, Template, TemplateDoc } from '../../../../../documentor-core/documentor-core';
+import { TProject, TTemplate, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
 import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -16,9 +16,9 @@ import { TemplateService } from '../../services/template.service';
 export class DocEditorBarComponent implements OnInit
 {
   @Input()
-  public doc: TemplateDoc | undefined;
-  public project: Project | undefined;
-  public template: Template | undefined;
+  public doc: TTemplateDoc | undefined;
+  public project: TProject | undefined;
+  public template: TTemplate | undefined;
   private subProject: Subscription | undefined;
   private subTemplate: Subscription | undefined;
 
@@ -28,14 +28,14 @@ export class DocEditorBarComponent implements OnInit
   {
     if (this.doc)
     {
-      this.subProject = this.projectService.get(this.doc.idProject).subscribe((result : Project | undefined) => {
+      this.subProject = this.projectService.get(this.doc.idProject).subscribe((result : TProject | undefined) => {
         this.project = result;
         this.subProject?.unsubscribe();
       })
 
       console.log(this.doc.template.id);
 
-      this.subTemplate = this.templateService.get(this.doc.template.id).subscribe((result: Template | undefined) => {
+      this.subTemplate = this.templateService.get(this.doc.template.id).subscribe((result: TTemplate | undefined) => {
         this.template = result;
         this.subTemplate?.unsubscribe();
       })

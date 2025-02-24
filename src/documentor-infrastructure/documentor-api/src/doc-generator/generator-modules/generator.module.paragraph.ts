@@ -6,17 +6,13 @@ import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
-    constructor(templateDocModule: TemplateDocModule, templateDoc: TemplateDoc)
-    {
-        super(templateDocModule, templateDoc);
-    }
-
     override async createFileChildren(): Promise<FileChild[]>
     {
-        Logger.debug(typeof(this.templateDocModule));
-        let text : string | undefined = this.templateDocModule.getValue("text");
-        let headingNumber : number | undefined = this.templateDocModule.getValue("heading", 1);
-        let isPageBreak : boolean | undefined = this.templateDocModule.getValue("isPageBreak", false);
+        const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
+
+        let text : string | undefined = docModule.getValue("text");
+        let headingNumber : number | undefined = docModule.getValue("heading", 1);
+        let isPageBreak : boolean | undefined = docModule.getValue("isPageBreak", false);
         let headingCorrected : any = "Heading1";
 
         if (headingNumber != undefined)

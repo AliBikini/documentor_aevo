@@ -1,6 +1,6 @@
-import { Requirement } from "./requirement";
+import { Requirement, TRequirement } from "./requirement";
 
-export class Project
+export class Project implements TProject
 {
     private _id: string;
     private _name: string;
@@ -43,16 +43,24 @@ export class Project
     }
 }
 
-export type DtoProjectCreate = 
+export type TProject = 
 {
+    id: string;
     name: string;
     employer: string;
-    requirements: Requirement;
+    requirements: TRequirement[];
 }
 
-export type DtoProjectUpdate = 
+export type TProjectCreate = 
 {
     name: string;
     employer: string;
-    requirements: Requirement;
+    requirements: TRequirement;
+}
+
+export type TProjectUpdate = 
+{
+    name: string;
+    employer: string;
+    requirements: TRequirement;
 }

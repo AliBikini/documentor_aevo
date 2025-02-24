@@ -1,26 +1,38 @@
-import { Project } from "../../../../documentor-core/documentor-core";
 import { IProjectService } from "./iproject.service";
-import { DtoProjectCreate, DtoProjectUpdate } from "../../../../documentor-core/documentor-core";
+import { TProjectCreate, TProjectUpdate } from "../../../../documentor-core/documentor-core";
+import { TProject } from "../../../../documentor-core/domain/entities/project";
 
 export class ProjectServiceMemory implements IProjectService
 {
-    private projects: Project[];
+    private projects: TProject[];
 
     constructor()
     {
-        this.projects = [
-            new Project("0", "Project1", "An Employer", []),
-            new Project("1", "Project2", "A second Employer", []),
+        this.projects = 
+        [
+            {
+                id: "0",
+                name: "Project1",
+                employer: "Employer",
+                requirements: []
+            },
+            {
+                id: "1",
+                name: "Project2",
+                employer: "Another Employer",
+                requirements: []
+            }
         ];
     }
-    create(project: DtoProjectCreate): Promise<Project | undefined> {
+
+    create(project: TProjectCreate): Promise<TProject | undefined> {
         throw new Error("Method not implemented.");
     }
-    async getAll(): Promise<Project[]> {
+    async getAll(): Promise<TProject[]> {
         return this.projects;
     }
-    async get(id: string): Promise<Project | undefined> {
-        let result: Project | undefined;
+    async get(id: string): Promise<TProject | undefined> {
+        let result: TProject | undefined;
 
         this.projects.forEach(element => {
             if (element.id == id)
@@ -32,7 +44,7 @@ export class ProjectServiceMemory implements IProjectService
 
         return result;
     }
-    update(project: DtoProjectUpdate): Promise<Project | undefined> {
+    update(project: TProjectUpdate): Promise<TProject | undefined> {
         throw new Error("Method not implemented.");
     }
     delete(id: string): Promise<boolean> {

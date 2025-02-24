@@ -1,6 +1,6 @@
 import { Module, TModule } from "./module"
 
-export class TemplateModule
+export class TemplateModule implements TTemplateModule
 {
     private _module!: Module;
     private _isEssential: boolean = true;

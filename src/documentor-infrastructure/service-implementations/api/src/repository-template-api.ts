@@ -1,4 +1,4 @@
-import { DtoTemplateCreate, DtoTemplateUpdate, IRepositoryTemplate, Template } from "../../../../documentor-core/documentor-core";
+import { TTemplateCreate, TTemplateUpdate, IRepositoryTemplate, TTemplate } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryTemplateApi implements IRepositoryTemplate
@@ -14,18 +14,18 @@ export class RepositoryTemplateApi implements IRepositoryTemplate
         this.endpoint = "template/";
     }
 
-    async get(id: string): Promise<Template> {
+    async get(id: string): Promise<TTemplate> {
         const result: any = await this.httpService.get(this.endpoint + id, this.token);
-        const templateDocResult: Template = new Template(result._id, result._name, result._templateModules);
+        const templateDocResult: TTemplate = { ...result };
         return templateDocResult;
     }
-    getAll(): Promise<Template[]> {
+    getAll(): Promise<TTemplate[]> {
         throw new Error("Method not implemented.");
     }
-    create(templateCreate: DtoTemplateCreate): Promise<Template> {
+    create(templateCreate: TTemplateCreate): Promise<TTemplate> {
         throw new Error("Method not implemented.");
     }
-    update(templateUpdate: DtoTemplateUpdate): Promise<Template | undefined> {
+    update(templateUpdate: TTemplateUpdate): Promise<TTemplate | undefined> {
         throw new Error("Method not implemented.");
     }
     delete(id: string): Promise<boolean> {

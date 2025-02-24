@@ -1,6 +1,6 @@
 import { TemplateModule, TTemplateModule } from "./template-module";
 
-export class Template
+export class Template implements TTemplate
 {
     private _id: string = "";
     private _name: string = "defaultName";
@@ -39,12 +39,12 @@ export type TTemplate =
     templateModules: TTemplateModule[];
 }
 
-export type DtoTemplateCreate = {
+export type TTemplateCreate = {
     name: string;
-    templateModules: TemplateModule[];
+    templateModules: TTemplateModule[];
 }
 
-export type DtoTemplateUpdate = {
+export type TTemplateUpdate = {
     name: string;
-    templateModules: TemplateModule[];
+    templateModules: TTemplateModule[];
 }

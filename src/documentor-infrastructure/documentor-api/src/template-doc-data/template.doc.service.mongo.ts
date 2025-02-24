@@ -1,19 +1,29 @@
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
-import { DtoTemplateDocCreate, DtoTemplateDocUpdate, TemplateDoc, TTemplateDoc } from "../../../../documentor-core/documentor-core";
+import { TTemplateDocCreate, TTemplateDocUpdate, TTemplateDoc, TDocModuleValue, TTemplateDocModule, TModule, TTemplate } from "../../../../documentor-core/documentor-core";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 import { ITemplateDocService } from "./itemplate.doc.service";
 import mongoose from "mongoose";
+import { ITemplateService } from "src/template-data/itemplate.service";
 
 export class TemplateDocServiceMongo implements ITemplateDocService
 {
-    constructor(@Inject()private conn: MongooseConnection)
+    constructor(@Inject()private conn: MongooseConnection, @Inject('ITemplateService')private templateService: ITemplateService)
     {
 
     }
 
     async getAll(): Promise<TTemplateDoc[]> {
-        const result = await this.conn.schemas.modelTemplateDoc.find().populate(['docModules.module', 'template']).lean().exec();
-        return result as TTemplateDoc[];
+        const result = await this.conn.schemas.modelTemplateDoc.find().exec();
+        
+        const resultTyped: TTemplateDoc[] = [];
+
+        for (const templateDoc of result)
+        {
+            const templateTyped: TTemplate = await this.templateService.get(templateDoc.idTemplate.toString());
+            resultTyped.push({ id: templateDoc.id, docModules: templateDoc.docModules, idProject: templateDoc.idProject, name: templateDoc.name, template: templateTyped });
+        }
+        
+        return resultTyped;
     }
 
     async get(id: string): Promise<TTemplateDoc | undefined> {
@@ -27,20 +37,25 @@ export class TemplateDocServiceMongo implements ITemplateDocService
             throw new NotFoundException('Could not find templatedoc with id: ' + id);
         }
         
-        const result = await this.conn.schemas.modelTemplateDoc.findOne({ _id: id }).populate(['docModules.module', 'template']).lean().exec();
+        const result = await this.conn.schemas.modelTemplateDoc.findOne({ _id: id }).exec();
 
         if (!result)
         {
             throw new NotFoundException('Could not find templatedoc with id: ' + id);
         }
 
-        return result as TTemplateDoc;
-        
-        // const resultTemplateDoc = new TemplateDoc(result.id, result.idProject, result.template, result.name, result.docModules);
-        // return resultTemplateDoc;
+        const templateTyped: TTemplate = await this.templateService.get(result.idTemplate.toString());
+
+        return {
+            id: result.id,
+            docModules: result.docModules,
+            idProject: result.idProject,
+            name: result.name,
+            template: templateTyped
+        }
     }
 
-    async create(templateDocCreate: DtoTemplateDocCreate): Promise<TTemplateDoc | undefined> 
+    async create(templateDocCreate: TTemplateDocCreate): Promise<TTemplateDoc | undefined> 
     {
         const templateDocNew = new this.conn.schemas.modelTemplateDoc!({
             ...templateDocCreate
@@ -49,16 +64,15 @@ export class TemplateDocServiceMongo implements ITemplateDocService
         try
         {
             await templateDocNew.save();
+            return await this.get(templateDocNew.id);
         }
         catch(error:any)
         {
             throw new ConflictException(error._message, error.message);
         }
-
-        return templateDocNew.populate(["docModules", 'template']);
     }
 
-    async update(id: string, templateDocUpdate: DtoTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
+    async update(id: string, templateDocUpdate: TTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
         const templateDocToUpdate = await this.get(id);
 
         if (!templateDocToUpdate)

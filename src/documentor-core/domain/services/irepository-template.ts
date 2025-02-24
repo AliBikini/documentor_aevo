@@ -1,10 +1,10 @@
-import { DtoTemplateCreate, DtoTemplateUpdate, Template } from "../entities/template";
+import { TTemplateCreate, TTemplateUpdate, TTemplate } from "../entities/template";
 
 export interface IRepositoryTemplate
 {
-    get(id: string): Promise<Template>
-    getAll(): Promise<Template[]>
-    create(templateCreate: DtoTemplateCreate): Promise<Template>
-    update(templateUpdate: DtoTemplateUpdate): Promise<Template | undefined>
+    get(id: string): Promise<TTemplate>
+    getAll(): Promise<TTemplate[]>
+    create(templateCreate: TTemplateCreate): Promise<TTemplate>
+    update(templateUpdate: TTemplateUpdate): Promise<TTemplate | undefined>
     delete(id: string): Promise<boolean>
 }

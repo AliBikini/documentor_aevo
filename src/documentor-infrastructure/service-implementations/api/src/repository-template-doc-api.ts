@@ -1,4 +1,4 @@
-import { Project, DtoProjectCreate, DtoProjectUpdate, IRepositoryTemplateDoc, DtoTemplateDocCreate, DtoTemplateDocUpdate, TemplateDoc, Template, TTemplateDoc } from "../../../../documentor-core/documentor-core";
+import { Project, TProjectCreate, TProjectUpdate, IRepositoryTemplateDoc, TTemplateDocCreate, TTemplateDocUpdate, TemplateDoc, Template, TTemplateDoc } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
@@ -31,10 +31,10 @@ export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
 
         return result;
     }
-    create(templateDocCreate: DtoTemplateDocCreate): Promise<TTemplateDoc> {
+    create(templateDocCreate: TTemplateDocCreate): Promise<TTemplateDoc> {
         throw new Error("Method not implemented.");
     }
-    update(templateDocUpdate: DtoTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
+    update(templateDocUpdate: TTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
         throw new Error("Method not implemented.");
     }
     delete(id: string): Promise<boolean> {

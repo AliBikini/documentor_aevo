@@ -20,7 +20,7 @@ import { TemplateServiceMongo } from './template-data/template.service.mongo';
 import { Schemas } from './mongooseConnection/schemas';
 import { TemplateDocServiceMongo } from './template-doc-data/template.doc.service.mongo';
 import { ModuleServiceMongo } from './module-data/module.service.mongo';
-import { TemplateDocRevisionController } from './template-doc-revision-data/template.doc.controller';
+import { TemplateDocRevisionController } from './template-doc-revision-data/template.doc.revision.controller';
 import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/template.doc.revision.service.mongo';
 import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';

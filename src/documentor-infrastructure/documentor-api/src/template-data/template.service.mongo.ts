@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
-import { Template, DtoTemplateCreate, DtoTemplateUpdate } from "../../../../documentor-core/documentor-core";
+import { Template, TTemplate, TTemplateCreate, TTemplateUpdate } from "../../../../documentor-core/documentor-core";
 import { ITemplateService } from "./itemplate.service";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 
@@ -10,18 +10,20 @@ export class TemplateServiceMongo implements ITemplateService
 
     }
 
-    async getAll(): Promise<Template[]> {
+    async getAll(): Promise<TTemplate[]> 
+    {
         const result = await this.conn.schemas.modelTemplate.find().exec();
-        const resultTemplates : Template[] = [];
+        const resultTyped: TTemplate[] = [];
 
         result.forEach(element => {
-            resultTemplates.push(new Template(element.id, element.name, element.templateModules));
+            resultTyped.push({ id: element.id, name: element.name, templateModules: element.templateModules })
         });
 
-        return resultTemplates;
+        return resultTyped;
     }
 
-    async get(id: string): Promise<Template | undefined> {
+    async get(id: string): Promise<TTemplate | undefined> 
+    {
         const result = await this.conn.schemas.modelTemplate.findOne({ _id: id }).exec();
 
         if (!result)
@@ -29,11 +31,10 @@ export class TemplateServiceMongo implements ITemplateService
             return undefined;
         }
 
-        const resultTemplate = new Template(result.id, result.name, result.templateModules);
-        return resultTemplate;
+        return { id: result.id, name: result.name, templateModules: result.templateModules };
     }
 
-    async create(templateCreate: DtoTemplateCreate): Promise<Template | undefined> 
+    async create(templateCreate: TTemplateCreate): Promise<TTemplate | undefined> 
     {
         Logger.debug(templateCreate.templateModules);
 
@@ -44,16 +45,15 @@ export class TemplateServiceMongo implements ITemplateService
         try
         {
             await templateNew.save();
+            return await this.get(templateNew.id);
         }
         catch(error:any)
         {
             throw new ConflictException(error._message, error.message);
         }
-
-        return templateNew.populate(["templateModules"]);
     }
 
-    async update(id: string, templateUpdate: DtoTemplateUpdate): Promise<Template | undefined> {
+    async update(id: string, templateUpdate: TTemplateUpdate): Promise<TTemplate | undefined> {
         const templateToUpdate = await this.get(id);
 
         if (!templateToUpdate)

@@ -5,19 +5,20 @@ import { TemplateModule } from "./template-module"
 
 export class TemplateDocModule implements TTemplateDocModule
 {
-    private _templateDoc!: TemplateDoc;
-    private _module!: Module;
-    private _values!: DocModuleValue[];
+    private _templateDoc!: TTemplateDoc;
+    private _module!: TModule;
+    private _values!: TDocModuleValue[];
 
-    constructor (module: Module, values: DocModuleValue[])
+    constructor (tTemplateDocModule: TTemplateDocModule)
     {
-        this._module = module;
-        this._values = values;
+        this._templateDoc = tTemplateDocModule.templateDoc;
+        this._module = tTemplateDocModule.module;
+        this._values = tTemplateDocModule.values;
     }
 
     getValue<T>(key: string, defaultValue?: T) : T | undefined
     {
-        let docValue : DocModuleValue | undefined;
+        let docValue : TDocModuleValue | undefined;
 
         this._values.forEach(element => {
             if (element.key == key)
@@ -48,7 +49,7 @@ export class TemplateDocModule implements TTemplateDocModule
 
     getValues<T>(key: string) : T[] | undefined
     {
-        let docValues : DocModuleValue[] = [];
+        let docValues : TDocModuleValue[] = [];
 
         this._values.forEach(element => {
             if (element.key == key)
@@ -76,24 +77,24 @@ export class TemplateDocModule implements TTemplateDocModule
     }
 
     
-    public get templateDoc() : TemplateDoc {
+    public get templateDoc() : TTemplateDoc {
         return this._templateDoc;
     }
-    public set templateDoc(v : TemplateDoc) {
+    public set templateDoc(v : TTemplateDoc) {
         this._templateDoc = v;
     }
     
-    public get module() : Module {
+    public get module() : TModule {
         return this._module;
     }
-    public set module(v : Module) {
+    public set module(v : TModule) {
         this._module = v;
     }
 
-    public get values() : DocModuleValue[] {
+    public get values() : TDocModuleValue[] {
         return this._values;
     }
-    public set values(v : DocModuleValue[]) {
+    public set values(v : TDocModuleValue[]) {
         this._values = v;
     }
 }

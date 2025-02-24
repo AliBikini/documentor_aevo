@@ -24,13 +24,14 @@ public doc: TTemplateDoc | undefined;
     this.route.paramMap.pipe().subscribe((params) => {
       this.idParam = params.get('id');
 
-      if (this.idParam != null)
+      if (this.idParam != undefined)
       {
         this.templateDocService.get(this.idParam).subscribe((result : TTemplateDoc | undefined) => {
-        this.doc = result;
+          console.log('hode:');
+          console.log(result);
+          this.doc = result;
         });
       }
     });
   }
-
 }

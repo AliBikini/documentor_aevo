@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
 import * as fs from "fs";
 import axios from 'axios';
-import { TemplateDoc, TemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { TemplateDoc, TemplateDocModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
@@ -16,13 +16,12 @@ export class GeneratorService
         this.generatorModuleFactory = new GeneratorModuleFactory();
     }
 
-    public async createDoc(templateDoc : TemplateDoc)
+    public async createDoc(templateDoc : TTemplateDoc)
     {
         let fileChildren : FileChild[] = [];
         
         for (let val of templateDoc.docModules) 
         {
-            val = new TemplateDocModule(val.module, val.values);
             let generatorModule : GeneratorModule = this.getGeneratorModule(val, templateDoc);
 
             if (generatorModule == null)
@@ -213,7 +212,7 @@ export class GeneratorService
         });
     }
 
-    getGeneratorModule(templateDocModule: TemplateDocModule, templateDoc: TemplateDoc) : GeneratorModule
+    getGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule
     {
         return this.generatorModuleFactory.createGeneratorModule(templateDocModule, templateDoc);
     }

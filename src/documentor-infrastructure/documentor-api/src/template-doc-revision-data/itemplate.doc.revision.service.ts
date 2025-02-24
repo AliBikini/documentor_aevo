@@ -1,10 +1,10 @@
-import { TemplateDocRevision, DtoTemplateDocRevisionCreate, DtoTemplateDocRevisionUpdate  } from "../../../../documentor-core/documentor-core"
+import { TTemplateDocRevision, TTemplateDocRevisionCreate, TTemplateDocRevisionUpdate  } from "../../../../documentor-core/documentor-core"
 
 export interface ITemplateDocRevisionService
 {
-    getAll(): Promise<TemplateDocRevision[]>
-    get(id: string): Promise<TemplateDocRevision | undefined>
-    create(revisionCreate: DtoTemplateDocRevisionCreate): Promise<TemplateDocRevision | undefined>
-    update(id: string, revisionUpdate: DtoTemplateDocRevisionUpdate): Promise<TemplateDocRevision | undefined>
+    getAll(): Promise<TTemplateDocRevision[]>
+    get(id: string): Promise<TTemplateDocRevision | undefined>
+    create(revisionCreate: TTemplateDocRevisionCreate): Promise<TTemplateDocRevision | undefined>
+    update(id: string, revisionUpdate: TTemplateDocRevisionUpdate): Promise<TTemplateDocRevision | undefined>
     delete(id: string, ): Promise<boolean>;
 }

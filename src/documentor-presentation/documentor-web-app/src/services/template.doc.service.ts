@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { RepositoryTemplateDocApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryTemplateDoc, TemplateDoc, TTemplateDoc } from "../../../../documentor-core/documentor-core";
+import { IRepositoryTemplateDoc, TTemplateDoc } from "../../../../documentor-core/documentor-core";
 import { from, Observable } from "rxjs";
 
 @Injectable()

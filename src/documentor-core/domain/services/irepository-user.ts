@@ -1,11 +1,11 @@
-import { DtoUserLogin, DtoUserRegister, DtoUserUpdate, User } from "../entities/user"
+import { TUserLogin, TUserRegister, TUserUpdate, User } from "../entities/user"
 
 export interface IRepositoryUser
 {
     get(id: string): Promise<User>
     getAll(): Promise<User[]>
-    register(userRegister: DtoUserRegister): Promise<boolean>
-    login(userLogin: DtoUserLogin): Promise<string | undefined>
-    update(userUpdate: DtoUserUpdate): Promise<User | undefined>
+    register(userRegister: TUserRegister): Promise<boolean>
+    login(userLogin: TUserLogin): Promise<string | undefined>
+    update(userUpdate: TUserUpdate): Promise<User | undefined>
     delete(id: string): Promise<boolean>
 }

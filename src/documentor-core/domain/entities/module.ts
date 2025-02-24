@@ -1,4 +1,4 @@
-export class Module
+export class Module implements TModule
 {
     private _id : string = "";
     private _name : string = "defaultName";
@@ -46,13 +46,13 @@ export type TModule = {
     uid: string;
 }
 
-export type DtoModuleCreate = {
+export type TModuleCreate = {
     name: string;
     description: string;
     uid: string;
 }
 
-export type DtoModuleUpdate = {
+export type TModuleUpdate = {
     idModule: string;
     name: string;
     description: string;

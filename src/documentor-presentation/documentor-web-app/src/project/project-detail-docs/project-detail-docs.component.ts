@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Project, TemplateDoc, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
+import { TProject, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
 import { TemplateDocService } from '../../services/template.doc.service';
 import { RouterLink } from '@angular/router';
 import { NgFor, NgIf } from '@angular/common';
@@ -13,7 +13,7 @@ import { NgFor, NgIf } from '@angular/common';
 })
 export class ProjectDetailDocsComponent implements OnInit {
   @Input()
-  public project: Project | undefined;
+  public project: TProject | undefined;
   public docs: TTemplateDoc[];
 
   constructor(private templateDocService: TemplateDocService)

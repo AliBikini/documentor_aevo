@@ -1,11 +1,11 @@
 import { Module as ModuleNestjs } from "@nestjs/common";
-import { DtoModuleCreate, DtoModuleUpdate, Module } from "../../../../documentor-core/documentor-core";
+import { TModuleCreate, TModuleUpdate, TModule } from "../../../../documentor-core/documentor-core";
 
 export interface IModuleService
 {
-    create(moduleCreate: DtoModuleCreate ): Promise<Module | undefined>
-    getAll(): Promise<Module[]>
-    get(id: string): Promise<Module | undefined>
-    update(moduleUpdate: DtoModuleUpdate) : Promise<Module | undefined>
+    create(moduleCreate: TModuleCreate ): Promise<TModule | undefined>
+    getAll(): Promise<TModule[]>
+    get(id: string): Promise<TModule | undefined>
+    update(moduleUpdate: TModuleUpdate) : Promise<TModule | undefined>
     delete(id: string) : Promise<boolean>
 }

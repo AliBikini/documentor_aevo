@@ -5,12 +5,11 @@ import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { ITemplateDocService } from 'src/template-doc-data/itemplate.doc.service';
 import { ITemplateDocRevisionService } from 'src/template-doc-revision-data/itemplate.doc.revision.service';
 
-
+@UseGuards(AuthGuardIsValidLogin)
 @Controller('generator')
 export class GeneratorController {
   constructor(private readonly generatorService: GeneratorService, @Inject('ITemplateDocService')private templateDocService: ITemplateDocService, @Inject('ITemplateDocRevisionService')private revisionService: ITemplateDocRevisionService) {}
 
-  @UseGuards(AuthGuardIsValidLogin)
   @Post(":idTemplateDoc")
   async generateDoc(@Request() req: any, @Param('idTemplateDoc') idTemplateDoc: string) {
       // const revision: TemplateDocRevision = await this.revisionService.get(idRevision);

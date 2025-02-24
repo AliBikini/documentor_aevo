@@ -1,10 +1,10 @@
-import { DtoProjectCreate, DtoProjectUpdate, Project } from "../entities/project"
+import { TProjectCreate, TProjectUpdate, TProject } from "../entities/project"
 
 export interface IRepositoryProject
 {
-    get(id: string): Promise<Project | undefined>
-    getAll(): Promise<Project[]>
-    create(projectCreate: DtoProjectCreate): Promise<Project>
-    update(projectUpdate: DtoProjectUpdate): Promise<Project | undefined>
+    get(id: string): Promise<TProject | undefined>
+    getAll(): Promise<TProject[]>
+    create(projectCreate: TProjectCreate): Promise<TProject>
+    update(projectUpdate: TProjectUpdate): Promise<TProject | undefined>
     delete(id: string): Promise<boolean>
 }

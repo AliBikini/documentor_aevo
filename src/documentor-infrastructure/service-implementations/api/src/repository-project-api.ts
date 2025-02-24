@@ -1,4 +1,4 @@
-import { Project, DtoProjectCreate, DtoProjectUpdate } from "../../../../documentor-core/documentor-core";
+import { TProject, TProjectCreate, TProjectUpdate } from "../../../../documentor-core/documentor-core";
 import { IRepositoryProject } from "../../../../documentor-core/domain/services/irepository-project";
 import { ApiHttpService } from "./api.http.service";
 
@@ -18,30 +18,30 @@ export class RepositoryProjectApi implements IRepositoryProject
         this.token = token;
     }
 
-    async get(id: string): Promise<Project> {
+    async get(id: string): Promise<TProject> {
         const result: any = await this.httpService.get('project/' + id, this.token);
-        const projectResult: Project = new Project(result._id, result._name, result._employer, result._requirements);
+        const projectResult: TProject = { ...result };
         return projectResult;
     }
 
-    async getAll(): Promise<Project[]> {
+    async getAll(): Promise<TProject[]> {
         const result: any[] = await this.httpService.getAll('project', this.token);
 
-        const projectsResult: Project[] = [];
+        const projectsResult: TProject[] = [];
 
         result.forEach(element => {
-            const project : Project = new Project(element._id, element._name, element._employer, element._requirements);
+            const project : TProject = { ...element };
             projectsResult.push(project);
         });
 
         return projectsResult;
     }
 
-    create(projectCreate: DtoProjectCreate): Promise<Project> {
+    create(projectCreate: TProjectCreate): Promise<TProject> {
         throw new Error("Method not implemented.");
     }
 
-    update(projectUpdate: DtoProjectUpdate): Promise<Project | undefined> {
+    update(projectUpdate: TProjectUpdate): Promise<TProject | undefined> {
         throw new Error("Method not implemented.");
     }
 

@@ -1,7 +1,7 @@
 import { RevisionType } from "./enums";
-import { TemplateDoc } from "./template-doc";
+import { TemplateDoc, TTemplateDoc } from "./template-doc";
 
-export class TemplateDocRevision
+export class TemplateDocRevision implements TTemplateDocRevision
 {
     private _id: string = "";
     private _code: string;
@@ -51,15 +51,24 @@ export class TemplateDocRevision
     } 
 }
 
-export type DtoTemplateDocRevisionCreate = 
+export type TTemplateDocRevision = 
+{
+    id: string;
+    code: string;
+    templateDoc: TTemplateDoc;
+    description: string;
+    revisionType: RevisionType;
+}
+
+export type TTemplateDocRevisionCreate = 
 {
     code: string;
     description: string;
     revisionType: RevisionType;
-    templateDoc: TemplateDoc;
+    templateDoc: TTemplateDoc;
 }
 
-export type DtoTemplateDocRevisionUpdate = 
+export type TTemplateDocRevisionUpdate = 
 {
     code: string;
     description: string;

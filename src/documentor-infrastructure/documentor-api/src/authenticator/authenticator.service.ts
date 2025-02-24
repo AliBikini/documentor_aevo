@@ -1,6 +1,6 @@
 import { ConflictException, Get, Inject, Logger, Module as ModuleNestjs, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { IUserService } from "src/user-data/iuser.service";
-import { DtoUserLogin, DtoUserRegister } from "../../../../documentor-core/documentor-core";
+import { TUserLogin, TUserRegister } from "../../../../documentor-core/documentor-core";
 import { JwtService } from '@nestjs/jwt';
 
 export class AuthenticatorService
@@ -9,7 +9,7 @@ export class AuthenticatorService
     {
     }
 
-    async login(userLogin: DtoUserLogin): Promise<string> {
+    async login(userLogin: TUserLogin): Promise<string> {
         Logger.log('Login ' + userLogin.email);
 
         const userResult = await this.userService.getByEmail(userLogin.email);
@@ -27,13 +27,13 @@ export class AuthenticatorService
         return await this.jwtService.signAsync(payload);
     }
 
-    async register(userRegister: DtoUserRegister): Promise<string>
+    async register(userRegister: TUserRegister): Promise<string>
     {
         //TODO: check token of dto to see if it's valid (must be projectleader/admin role)
 
-        Logger.log('Register ' + userRegister.email);
+        Logger.log('Register ' + userRegister.credentials.email);
 
-        if (await this.userService.getByEmail(userRegister.email)) {
+        if (await this.userService.getByEmail(userRegister.credentials.email)) {
             Logger.warn('user with email already exists');
             throw new ConflictException('User with email already exists');
         }

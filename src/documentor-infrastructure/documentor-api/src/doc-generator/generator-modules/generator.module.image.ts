@@ -1,15 +1,18 @@
 import { FileChild, ImageRun, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import axios from "axios";
+import { TemplateDocModule } from "../../../../../documentor-core/documentor-core";
 
 export class GeneratorModuleImage extends GeneratorModule
 {
     override async createFileChildren(): Promise<FileChild[]> 
     {
-        let text : string = this.templateDocModule.getValue("text");
-        let imageUrl : string = this.templateDocModule.getValue("url", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s");
-        let width : number = this.templateDocModule.getValue("width", 250);
-        let height : number = this.templateDocModule.getValue("height", 250);
+        const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
+
+        let text : string = docModule.getValue("text");
+        let imageUrl : string = docModule.getValue("url", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s");
+        let width : number = docModule.getValue("width", 250);
+        let height : number = docModule.getValue("height", 250);
         let response = await axios(imageUrl, { responseType: 'arraybuffer' })
         let buffer = Buffer.from(response.data, 'utf-8');
 

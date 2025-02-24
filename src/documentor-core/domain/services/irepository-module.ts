@@ -1,10 +1,10 @@
-import { DtoModuleCreate, DtoModuleUpdate, Module } from "../entities/module"
+import { TModuleCreate, TModuleUpdate, Module } from "../entities/module"
 
 export interface IRepositoryModule
 {
     get(id: string): Promise<Module>
     getAll(): Promise<Module[]>
-    create(moduleCreate: DtoModuleCreate): Promise<Module>
-    update(moduleUpdate: DtoModuleUpdate): Promise<Module | undefined>
+    create(moduleCreate: TModuleCreate): Promise<Module>
+    update(moduleUpdate: TModuleUpdate): Promise<Module | undefined>
     delete(id: string): Promise<boolean>
 }

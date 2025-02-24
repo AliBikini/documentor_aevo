@@ -1,11 +1,11 @@
-import { Requirement, DtoRequirementCreate, DtoRequirementUpdate } from "../../../../documentor-core/documentor-core";
+import { TRequirement, TRequirementCreate, TRequirementUpdate } from "../../../../documentor-core/documentor-core";
 
 export interface IRequirementService
 {
-    create(requirementCreate: DtoRequirementCreate): Promise<Requirement | undefined>
-    getAll(): Promise<Requirement[]>
-    getAllFromProject(idProject: string): Promise<Requirement[]>
-    get(id: string): Promise<Requirement | undefined>
-    update(requirementUpdate: DtoRequirementUpdate) : Promise<Requirement | undefined>
+    create(requirementCreate: TRequirementCreate): Promise<TRequirement | undefined>
+    getAll(): Promise<TRequirement[]>
+    getAllFromProject(idProject: string): Promise<TRequirement[]>
+    get(id: string): Promise<TRequirement | undefined>
+    update(requirementUpdate: TRequirementUpdate) : Promise<TRequirement | undefined>
     delete(id: string) : Promise<boolean>
 }

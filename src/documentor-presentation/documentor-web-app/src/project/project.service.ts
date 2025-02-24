@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { IRepositoryProject, Project } from "../../../../documentor-core/documentor-core";
+import { IRepositoryProject, TProject } from "../../../../documentor-core/documentor-core";
 import { DependencyMappingService } from "../services/dependency.mapping.service";
 import { RepositoryProjectApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { Observable, from } from "rxjs";
@@ -15,12 +15,12 @@ export class ProjectService
         this.repo = new RepositoryProjectApi(tokenLocalStorage);
     }
 
-    public getAll(): Observable<Project[]>
+    public getAll(): Observable<TProject[]>
     {
         return from(this.repo.getAll());
     }
 
-    public get(id: string): Observable<Project | undefined>
+    public get(id: string): Observable<TProject | undefined>
     {
         return from(this.repo.get(id));
     }

@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { TemplateDoc, TemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { TemplateDoc, TemplateDocModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -14,7 +14,7 @@ export class GeneratorModuleFactory
 
     }
 
-    createGeneratorModule(templateDocModule: TemplateDocModule, templateDoc: TemplateDoc) : GeneratorModule
+    createGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule
     {
         Logger.debug(templateDocModule.module.uid);
         let module: GeneratorModule;
