@@ -1,10 +1,61 @@
 <div *ngIf="doc && project && template">
-    <div class="row">
-        <div class="col">
-            <a (click)="goBack()" class="btn btn-primary">Back</a>
+    <div class="container-fluid bg-light">
+        <div class="row">
+            <div class="col">
+                <div class="row">
+                    <div class="col-1">
+                        <a (click)="goBack()" class="btn btn-primary">Back</a>
+                    </div>
+                    <div class="col">
+                        <h3>{{doc.name}}: {{template.name}}</h3>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-auto">
+                        <p>[Document code]</p>
+                    </div>
+                    <div class="col-md-auto">
+                        <p>[Project naam]</p>
+                    </div>
+                    <div class="col-md-auto">
+                        <p>[Opdrachtgever naam]</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col">
+                <div class="row justify-content-end mb-2">
+                    <div class="col-3">
+                        <a class="d-flex btn btn-primary">Wijzig gegevens</a>
+                    </div>
+                    <div class="col-3">
+                        <a class="d-flex btn btn-primary">Project Eisen</a>
+                    </div>
+                    <div class="w-100 mb-2">
+                    </div>
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary">Sla Op</a>
+                    </div>
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary">Terug</a>
+                    </div>
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary">Vooruit</a>
+                    </div>
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary">Preview</a>
+                    </div>
+                    <div class="col-3">
+                        <a class="d-flex btn btn-primary">Revisies</a>
+                    </div>
+                </div>
+
+                <div class="row justify-content-end">
+                    
+                </div>
+            </div>
         </div>
-        <div class="col">
-            <h3>{{doc.name}}: {{template.name}}</h3>
-        </div>
+
     </div>
 </div>

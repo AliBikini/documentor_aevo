@@ -63,9 +63,9 @@ export type TTemplateDocRevision =
 export type TTemplateDocRevisionCreate = 
 {
     code: string;
+    templateDoc: TTemplateDoc;
     description: string;
     revisionType: RevisionType;
-    templateDoc: TTemplateDoc;
 }
 
 export type TTemplateDocRevisionUpdate = 
