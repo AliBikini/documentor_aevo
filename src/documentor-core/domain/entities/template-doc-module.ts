@@ -6,14 +6,16 @@ import { TemplateModule } from "./template-module"
 export class TemplateDocModule implements TTemplateDocModule
 {
     private _templateDoc!: TTemplateDoc;
-    private _module!: TModule;
+    private _idModule!: string;
     private _values!: TDocModuleValue[];
+    private _children: TTemplateDocModule[];
 
     constructor (tTemplateDocModule: TTemplateDocModule)
     {
         this._templateDoc = tTemplateDocModule.templateDoc;
-        this._module = tTemplateDocModule.module;
+        this._idModule = tTemplateDocModule.idModule;
         this._values = tTemplateDocModule.values;
+        this._children = tTemplateDocModule.children;
     }
 
     getValue<T>(key: string, defaultValue?: T) : T | undefined
@@ -84,11 +86,11 @@ export class TemplateDocModule implements TTemplateDocModule
         this._templateDoc = v;
     }
     
-    public get module() : TModule {
-        return this._module;
+    public get idModule() : string {
+        return this._idModule;
     }
-    public set module(v : TModule) {
-        this._module = v;
+    public set idModule(v : string) {
+        this._idModule = v;
     }
 
     public get values() : TDocModuleValue[] {
@@ -97,10 +99,18 @@ export class TemplateDocModule implements TTemplateDocModule
     public set values(v : TDocModuleValue[]) {
         this._values = v;
     }
+
+    public get children() : TTemplateDocModule[] {
+        return this._children;
+    }
+    public set children(v : TTemplateDocModule[]) {
+        this._children = v;
+    }
 }
 
 export type TTemplateDocModule = {
     templateDoc: TTemplateDoc;
-    module: TModule;
+    idModule: string;
     values: TDocModuleValue[];
+    children: TTemplateDocModule[];
 }

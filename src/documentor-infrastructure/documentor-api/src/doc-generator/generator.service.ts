@@ -1,48 +1,31 @@
 import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
 import * as fs from "fs";
 import axios from 'axios';
-import { TemplateDoc, TemplateDocModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { TemplateDoc, TemplateDocModule, TModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
-import { Logger } from "@nestjs/common";
+import { Inject, Logger } from "@nestjs/common";
+import { IModuleService } from "src/module-data/imodule.service";
 
 export class GeneratorService
 {
     generatorModuleFactory: GeneratorModuleFactory;
+    private modules: TModule[] = [];
 
-    constructor()
+    constructor(@Inject('IModuleService')private moduleService: IModuleService)
     {
         this.generatorModuleFactory = new GeneratorModuleFactory();
     }
 
     public async createDoc(templateDoc : TTemplateDoc)
     {
+        this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
         
         for (let val of templateDoc.docModules) 
         {
-            let generatorModule : GeneratorModule = this.getGeneratorModule(val, templateDoc);
-
-            if (generatorModule == null)
-            {
-                Logger.warn("Couldn't find GeneratorModule bound to uid: " + val.module.uid);
-                continue;
-            }
-
-            try
-            {
-                let fileChildrenModule : FileChild[] = await generatorModule.getFileChildren();
-
-                for (let val of fileChildrenModule) 
-                {
-                    fileChildren.push(val);
-                }
-            }
-            catch(e)
-            {
-                Logger.error(e.message);
-            }
+            await this.handleDocModule(val, templateDoc, fileChildren);
         }
 
         const doc = new Document({
@@ -212,8 +195,55 @@ export class GeneratorService
         });
     }
 
-    getGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule
+    async handleDocModule(docModule: TTemplateDocModule, templateDoc: TTemplateDoc, fileChildren : FileChild[])
     {
-        return this.generatorModuleFactory.createGeneratorModule(templateDocModule, templateDoc);
+        let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, templateDoc);
+
+        if (generatorModule == undefined)
+        {
+            return;
+        }
+
+        Logger.debug(generatorModule);
+
+        try
+        {
+            let fileChildrenModule : FileChild[] = await generatorModule.getFileChildren();
+
+            for (let val of fileChildrenModule) 
+            {
+                fileChildren.push(val);
+            }
+        }
+        catch(e)
+        {
+            Logger.error(e.message);
+        }
+
+        for (let child of docModule.children)
+        {
+            this.handleDocModule(child, templateDoc, fileChildren);
+        }
+    }
+
+    getGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule | undefined
+    {
+        let module : TModule | undefined = undefined;
+
+        this.modules.forEach(element => {
+            if (element.id == templateDocModule.idModule)
+            {
+                module = element;
+                return;
+            }
+        });
+
+        if (module == undefined)
+        {
+            Logger.warn("Couldn't find Module bound to id: " + templateDocModule.idModule);
+            return undefined;
+        }
+
+        return this.generatorModuleFactory.createGeneratorModule(templateDocModule, templateDoc, module);
     }
 }

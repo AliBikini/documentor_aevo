@@ -11,7 +11,7 @@ export class GeneratorModuleAlinea extends GeneratorModule
     {
         const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
 
-        let alineaTexts : GeneratorModuleText[] = docModule.getValues<GeneratorModuleText>("alineaText");
+        let alineaTexts : GeneratorModuleText[] = docModule.getValues<GeneratorModuleText>("text");
 
         let textRuns : TextRun[] = [];
 

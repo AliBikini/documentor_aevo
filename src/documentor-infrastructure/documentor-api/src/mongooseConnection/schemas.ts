@@ -34,11 +34,13 @@ export class Schemas
         this.schemaTemplateModule = new mongoose.Schema({
             idModule: { type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true },
             isEssential: {type: Boolean, required: true},
-            isEditable: {type: Boolean, required: true},
+            isEditable: {type: Boolean, required: true}
         }, 
         {
             _id: false
         });
+
+        this.schemaTemplateModule.add({ children: [ this.schemaTemplateModule ] })
 
         this.schemaTemplate = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateTemplateName, 'Please enter a valid template name']},
@@ -88,6 +90,8 @@ export class Schemas
         {
             _id: false
         });
+
+        this.schemaTemplateDocModule.add({ children: [ this.schemaTemplateDocModule ] })
 
         this.schemaTemplateDoc = new mongoose.Schema({
             idProject: { type: String, required: true },

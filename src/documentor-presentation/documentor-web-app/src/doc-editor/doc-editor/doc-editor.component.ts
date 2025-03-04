@@ -1,20 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { afterRender, Component, ElementRef, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TemplateDocService } from '../../services/template.doc.service';
 import { TemplateDoc, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
-import { NgIf } from '@angular/common';
+import { NgClass, NgIf } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
 
 @Component({
   selector: 'app-doc-editor',
-  imports: [NgIf, DocEditorBarComponent],
+  imports: [NgIf, DocEditorBarComponent, NgClass],
   providers: [TemplateDocService],
   templateUrl: './doc-editor.component.html',
   styleUrl: './doc-editor.component.css'
 })
 export class DocEditorComponent implements OnInit {
-private idParam: string | null = null;
-public doc: TTemplateDoc | undefined;
+  private idParam: string | null = null;
+  public doc: TTemplateDoc | undefined;
+  public isShowOffcanvas: boolean = false;
 
   constructor(private templateDocService: TemplateDocService, private route: ActivatedRoute)
   {}
@@ -33,5 +34,11 @@ public doc: TTemplateDoc | undefined;
         });
       }
     });
+  }
+
+  public toggleOffcanvas(): void
+  {
+    console.log("did it");
+    this.isShowOffcanvas = !this.isShowOffcanvas;
   }
 }

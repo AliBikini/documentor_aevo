@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { TemplateDoc, TemplateDocModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { TemplateDoc, TemplateDocModule, TModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -14,30 +14,29 @@ export class GeneratorModuleFactory
 
     }
 
-    createGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule
+    createGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc, module: TModule) : GeneratorModule
     {
-        Logger.debug(templateDocModule.module.uid);
-        let module: GeneratorModule;
+        let generatorModule: GeneratorModule;
 
-        switch (templateDocModule.module.uid)
+        switch (module.uid)
         {
             case 'paragraph':
-                module = new GeneratorModuleParagraph(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleParagraph(templateDocModule, templateDoc); 
                 break;
             case 'alinea':
-                module = new GeneratorModuleAlinea(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleAlinea(templateDocModule, templateDoc); 
                 break;
             case 'image':
-                module = new GeneratorModuleImage(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleImage(templateDocModule, templateDoc); 
                 break;
             case 'toc':
-                module = new GeneratorModuleTOC(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleTOC(templateDocModule, templateDoc); 
                 break;
             case 'cover':
-                module = new GeneratorModuleCover(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleCover(templateDocModule, templateDoc); 
                 break;
         }
 
-        return module;
+        return generatorModule;
     }
 }

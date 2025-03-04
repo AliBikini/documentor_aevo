@@ -1,4 +1,4 @@
-import { FileChild, Paragraph, TextRun } from "docx";
+import { FileChild, ImageRun, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { GeneratorModuleText } from "./generator.module.text";
 import { TemplateDoc, TemplateDocModule } from "../../../../../documentor-core/documentor-core";
@@ -29,7 +29,9 @@ export class GeneratorModuleParagraph extends GeneratorModule
             },
             pageBreakBefore: isPageBreak,
             children: [
-
+                new Paragraph({
+                    
+                })
             ]
         });
 

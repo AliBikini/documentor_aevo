@@ -25,6 +25,7 @@ export interface ISchemaTemplateModule
     idModule: ObjectId;
     isEssential: boolean;
     isEditable: boolean;
+    children: TTemplateModule[];
 }
 
 export interface ISchemaTemplate
@@ -55,4 +56,5 @@ export interface ISchemaTemplateDocModule
     id: string;
     idModule: ObjectId;
     values: TDocModuleValue[];
+    children: TTemplateDocModule[];
 }
