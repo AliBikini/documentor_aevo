@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
 import * as fs from "fs";
 import axios from 'axios';
-import { TemplateDoc, TemplateDocModule, TModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { DocplateModule, TModule, TDocplate, TDocplateModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
@@ -18,19 +18,19 @@ export class GeneratorService
         this.generatorModuleFactory = new GeneratorModuleFactory();
     }
 
-    public async createDoc(templateDoc : TTemplateDoc)
+    public async createDoc(docplate : TDocplate)
     {
         this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
         
-        for (let val of templateDoc.docModules) 
+        for (let val of docplate.docplateData.docplateModules) 
         {
-            await this.handleDocModule(val, templateDoc, fileChildren);
+            await this.handleDocModule(val, docplate, fileChildren);
         }
 
         const doc = new Document({
             creator: "Generator",
-            title: templateDoc.name,
+            title: "?",
             description: "This document was generated",
 
             styles: {
@@ -195,9 +195,9 @@ export class GeneratorService
         });
     }
 
-    async handleDocModule(docModule: TTemplateDocModule, templateDoc: TTemplateDoc, fileChildren : FileChild[])
+    async handleDocModule(docModule: TDocplateModule, docplate: TDocplate, fileChildren : FileChild[])
     {
-        let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, templateDoc);
+        let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, docplate);
 
         if (generatorModule == undefined)
         {
@@ -222,16 +222,16 @@ export class GeneratorService
 
         for (let child of docModule.children)
         {
-            this.handleDocModule(child, templateDoc, fileChildren);
+            this.handleDocModule(child, docplate, fileChildren);
         }
     }
 
-    getGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc) : GeneratorModule | undefined
+    getGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule | undefined
     {
         let module : TModule | undefined = undefined;
 
         this.modules.forEach(element => {
-            if (element.id == templateDocModule.idModule)
+            if (element.id == docplateModule.idModule)
             {
                 module = element;
                 return;
@@ -240,10 +240,10 @@ export class GeneratorService
 
         if (module == undefined)
         {
-            Logger.warn("Couldn't find Module bound to id: " + templateDocModule.idModule);
+            Logger.warn("Couldn't find Module bound to id: " + docplateModule.idModule);
             return undefined;
         }
 
-        return this.generatorModuleFactory.createGeneratorModule(templateDocModule, templateDoc, module);
+        return this.generatorModuleFactory.createGeneratorModule(docplateModule, docplate, module);
     }
 }

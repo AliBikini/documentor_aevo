@@ -1,3 +1,15 @@
 - De structuur van de core moet niet veranderen op basis van de keuzes in de infrastructuur laag.
 Door wat research lijkt het alsof veel mensen van mening zijn dat gebruik maken van functionaliteiten zoals mongoose populate
 niet handig is, omdat dat soort functionaliteiten de core van de solution zal beinvloeden.
+
+- Uitvogelen hoe templates en templateDocs interactie hebben met elkaar
+- Uitvogelen hoe de frontend template, templateDocs en modules presenteerd en de regels van de template volgt
+
+Editor is verantwoordelijk voor het tonen van de templateDoc en de validatie van de template die gekoppeld is aan die templateDoc.
+
+
+-- Laatst gedaan: was bezig met indexPosition en refactoring templateDoc naar docplate, en TemplateDocModule+TemplateModule naar DocplateModule.
+
+-- Ik heb het probleem dat dat ik '_id' niet kon omzetten naar 'id' opgelost door een klasse aan te maken die voor mij dat doet.
+   Alle mongo services gebruiken die klasse om de results van mongoose om te zetten naar de core domain klasses.
+   Ik pas het alleen nog niet overal toe, nu alleen bij Docplates en Modules.

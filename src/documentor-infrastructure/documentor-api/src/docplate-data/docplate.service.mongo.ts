@@ -1,0 +1,139 @@
+import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
+import { TDocplateCreate, TDocplateUpdate, TDocplate, TModuleDataValue, TDocplateModule, TModule, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevision } from "../../../../documentor-core/documentor-core";
+import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
+import { IDocplateService } from "./idocplate.service";
+import mongoose from "mongoose";
+import { ITemplateService } from "src/template-data/itemplate.service";
+import { ISchemaDocplate } from "src/mongooseConnection/schema.interfaces";
+import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
+
+export class DocplateServiceMongo implements IDocplateService
+{
+    constructor(@Inject()private conn: MongooseConnection, @Inject('ITemplateService')private templateService: ITemplateService)
+    {}
+
+    async revisionCreate(data: TDocplateRevisionCreate) : Promise<TDocplateRevision> {
+        const docplateResult = await this.conn.schemas.modelDocplate.findOne({ _id: data.idDocplate }).exec();
+
+        if (!docplateResult)
+        {
+            throw new NotFoundException('Could not find docplate with id: ' + data.idDocplate);
+        }
+
+        const docplateData: TDocplateData = this.conn.deserializer.getDocplateData(docplateResult.docplateData);
+        docplateResult.revisions.push({ id: new mongoose.Types.ObjectId(), code: data.code, description: data.description, revisionType: data.revisionType, docplateData: docplateResult.docplateData });
+
+        try
+        {
+            await docplateResult.save();
+            const revisionNew = docplateResult.revisions[docplateResult.revisions.length - 1];
+            const revisionNewTyped : TDocplateRevision = this.conn.deserializer.getDocplateRevision(revisionNew);
+            return revisionNewTyped;
+        }
+        catch(error)
+        {
+            Logger.error(error.message);
+            throw new ConflictException('Error while saving revision');
+        }
+    }
+
+    async createBasedOnTemplate(data: TDocplateCreateBasedOnTemplate): Promise<TDocplate | undefined> {
+        const template: TTemplate = await this.templateService.get(data.idTemplate);
+    
+        if (template == undefined)
+        {
+            throw new NotFoundException(`Could not find Template with id ${data.idTemplate} to create Docplate out of`)
+        }
+        
+        const docplateCreate : TDocplateCreate = {
+            docplateData: {
+                docplateModules: template.docplateModules,
+                metaData: data.metaData
+            },
+            idTemplate: template.id,
+            idProject: data.idProject,
+            name: data.name,
+        }
+
+        return await this.create(docplateCreate);
+    }
+
+    async getAll(): Promise<TDocplate[]> {
+        const result = await this.conn.schemas.modelDocplate.find().exec();
+        const docplatesTyped: TDocplate[] = [];
+
+        for (const docplateDocument of result)
+        {
+            docplatesTyped.push(this.conn.deserializer.getDocplate(docplateDocument));
+        }
+        
+        return docplatesTyped;
+    }
+
+    async get(id: string): Promise<TDocplate | undefined> {
+        try
+        {
+            const objectId = new mongoose.Types.ObjectId(id);
+        }
+        catch (e)
+        {
+            Logger.warn('Id is not a valid ObjectId: ' + id);
+            throw new NotFoundException('Could not find docplate with id: ' + id);
+        }
+        
+        const result = await this.conn.schemas.modelDocplate.findOne({ _id: id }).exec();
+
+        if (!result)
+        {
+            throw new NotFoundException('Could not find docplate with id: ' + id);
+        }
+
+        const docplateTyped : TDocplate = this.conn.deserializer.getDocplate(result);
+        return docplateTyped;
+    }
+
+    async create(data: TDocplateCreate): Promise<TDocplate | undefined> 
+    {
+        const docplateNew = new this.conn.schemas.modelDocplate!({
+            ...data,
+            revisions: [],
+        })
+
+        try
+        {
+            await docplateNew.save();
+            return await this.get(docplateNew.id);
+        }
+        catch(error:any)
+        {
+            throw new ConflictException(error._message, error.message);
+        }
+    }
+
+    async update(id: string, data: TDocplateUpdate): Promise<TDocplate | undefined> {
+        const docplateToUpdate = await this.get(id);
+
+        if (!docplateToUpdate)
+        {
+            throw new NotFoundException();
+        }
+
+        try
+        {
+            await this.conn.schemas.modelTemplate.updateOne({ _id : docplateToUpdate.id }, {
+                name: data.name,
+                docModules: data.docplateModules
+            })
+
+            return await this.get(id);
+        }
+        catch (error)
+        {
+            throw new ConflictException(error._message);
+        }
+    }
+    
+    delete(id: string): Promise<boolean> {
+        throw new Error("Method not implemented.");
+    }
+}

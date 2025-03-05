@@ -1,7 +1,7 @@
 import { afterRender, Component, ElementRef, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TemplateDocService } from '../../services/template.doc.service';
-import { TemplateDoc, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
+import { TemplateDoc, TDocplate } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
 
@@ -14,7 +14,7 @@ import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.componen
 })
 export class DocEditorComponent implements OnInit {
   private idParam: string | null = null;
-  public doc: TTemplateDoc | undefined;
+  public doc: TDocplate | undefined;
   public isShowOffcanvas: boolean = false;
 
   constructor(private templateDocService: TemplateDocService, private route: ActivatedRoute)
@@ -27,7 +27,7 @@ export class DocEditorComponent implements OnInit {
 
       if (this.idParam != undefined)
       {
-        this.templateDocService.get(this.idParam).subscribe((result : TTemplateDoc | undefined) => {
+        this.templateDocService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
           console.log('hode:');
           console.log(result);
           this.doc = result;

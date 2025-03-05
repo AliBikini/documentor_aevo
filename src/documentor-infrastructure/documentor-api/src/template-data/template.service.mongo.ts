@@ -1,7 +1,9 @@
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
-import { Template, TTemplate, TTemplateCreate, TTemplateUpdate } from "../../../../documentor-core/documentor-core";
+import { TDocplateModule, TTemplate, TTemplateCreate, TTemplateUpdate } from "../../../../documentor-core/documentor-core";
 import { ITemplateService } from "./itemplate.service";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
+import mongoose from "mongoose";
+import { ISchemaDocplate, ISchemaTemplate } from "src/mongooseConnection/schema.interfaces";
 
 export class TemplateServiceMongo implements ITemplateService
 {
@@ -13,13 +15,13 @@ export class TemplateServiceMongo implements ITemplateService
     async getAll(): Promise<TTemplate[]> 
     {
         const result = await this.conn.schemas.modelTemplate.find().exec();
-        const resultTyped: TTemplate[] = [];
+        const templatesTyped: TTemplate[] = [];
 
         result.forEach(element => {
-            resultTyped.push({ id: element.id, name: element.name, templateModules: element.templateModules })
+            templatesTyped.push(this.conn.deserializer.getTemplate(element));
         });
 
-        return resultTyped;
+        return templatesTyped;
     }
 
     async get(id: string): Promise<TTemplate | undefined> 
@@ -31,12 +33,33 @@ export class TemplateServiceMongo implements ITemplateService
             return undefined;
         }
 
-        return { id: result.id, name: result.name, templateModules: result.templateModules };
+        return this.conn.deserializer.getTemplate(result);
     }
+
+    // private getTemplateTyped(templateDocument: mongoose.Document<unknown, {}, ISchemaTemplate> & ISchemaTemplate) : TTemplate
+    // {
+    //     const docplateModulesTyped: TDocplateModule[] = [];
+
+    //     templateDocument.docplateModules.forEach(element => {
+    //         docplateModulesTyped.push({
+    //             idModule: element.idModule.toString(),
+    //             children: element.children,
+    //             indexPosition: element.indexPosition,
+    //             moduleData: element.moduleData,
+    //             moduleTemplateData: element.moduleTemplateData
+    //         })
+    //     });
+
+    //     return {
+    //         id: templateDocument.id,
+    //         name: templateDocument.name,
+    //         docplateModules: docplateModulesTyped
+    //     }
+    // }
 
     async create(templateCreate: TTemplateCreate): Promise<TTemplate | undefined> 
     {
-        Logger.debug(templateCreate.templateModules);
+        Logger.debug(templateCreate.docplateModules);
 
         const templateNew = new this.conn.schemas.modelTemplate!({
             ...templateCreate
@@ -65,7 +88,7 @@ export class TemplateServiceMongo implements ITemplateService
         {
             await this.conn.schemas.modelTemplate.updateOne({ _id : templateToUpdate.id }, {
                 name: templateUpdate.name,
-                templateModules: templateUpdate.templateModules
+                templateModules: templateUpdate.docplateModules
             })
 
             return await this.get(id);

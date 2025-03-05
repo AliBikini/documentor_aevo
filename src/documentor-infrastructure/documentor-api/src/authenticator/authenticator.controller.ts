@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Logger, Post, UseGuards, Request, Inject, UnauthorizedException } from '@nestjs/common';
-import { Module, Template, TemplateDoc, TUserLogin, TUserRegister, UserRole } from '../../../../documentor-core/documentor-core';
+import { TUserLogin, TUserRegister, UserRole } from '../../../../documentor-core/documentor-core';
 import { AuthenticatorService } from './authenticator.service'
 import { AuthGuardIsValidLogin } from './auth.guards';
 import { IUserService } from 'src/user-data/iuser.service';

@@ -1,4 +1,4 @@
-import { Project, TProjectCreate, TProjectUpdate, IRepositoryTemplateDoc, TTemplateDocCreate, TTemplateDocUpdate, TemplateDoc, Template, TTemplateDoc } from "../../../../documentor-core/documentor-core";
+import { Project, TProjectCreate, TProjectUpdate, IRepositoryTemplateDoc, TDocplateCreate, TDocplateUpdate,TDocplate } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
@@ -12,13 +12,13 @@ export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
         this.token = token;
     }
 
-    async get(id: string): Promise<TTemplateDoc> {
-        const result: TTemplateDoc = await this.httpService.get<TTemplateDoc>('templateDoc/' + id, this.token);
+    async get(id: string): Promise<TDocplate> {
+        const result: TDocplate = await this.httpService.get<TDocplate>('templateDoc/' + id, this.token);
         return result;
     }
     
-    async getAll(): Promise<TTemplateDoc[]> {
-        const result: TemplateDoc[] = await this.httpService.getAll<TemplateDoc>('templateDoc/', this.token);
+    async getAll(): Promise<TDocplate[]> {
+        const result: TDocplate[] = await this.httpService.getAll<TDocplate>('templateDoc/', this.token);
         console.log(result);
         // const templateDocsResult: TemplateDoc[] = [];
 
@@ -31,10 +31,10 @@ export class RepositoryTemplateDocApi implements IRepositoryTemplateDoc
 
         return result;
     }
-    create(templateDocCreate: TTemplateDocCreate): Promise<TTemplateDoc> {
+    create(templateDocCreate: TDocplateCreate): Promise<TDocplate> {
         throw new Error("Method not implemented.");
     }
-    update(templateDocUpdate: TTemplateDocUpdate): Promise<TTemplateDoc | undefined> {
+    update(templateDocUpdate: TDocplateUpdate): Promise<TDocplate | undefined> {
         throw new Error("Method not implemented.");
     }
     delete(id: string): Promise<boolean> {

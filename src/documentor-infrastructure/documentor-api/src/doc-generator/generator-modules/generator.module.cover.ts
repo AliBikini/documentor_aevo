@@ -5,7 +5,7 @@ export class GeneratorModuleCover extends GeneratorModule
 {
     protected override async createFileChildren(): Promise<FileChild[]> {
         let paragraph: Paragraph = new Paragraph({
-            text : this.templateDocModule.templateDoc.name,
+            text : "Temporary Title",
             heading: "Title",
             children: [
                 new PageBreak()

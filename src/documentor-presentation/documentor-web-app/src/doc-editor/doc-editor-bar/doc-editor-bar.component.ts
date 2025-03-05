@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { TProject, TTemplate, TTemplateDoc } from '../../../../../documentor-core/documentor-core';
+import { TProject, TTemplate, TDocplate } from '../../../../../documentor-core/documentor-core';
 import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -16,7 +16,7 @@ import { TemplateService } from '../../services/template.service';
 export class DocEditorBarComponent implements OnInit
 {
   @Input()
-  public doc: TTemplateDoc | undefined;
+  public doc: TDocplate | undefined;
   public project: TProject | undefined;
   public template: TTemplate | undefined;
   private subProject: Subscription | undefined;

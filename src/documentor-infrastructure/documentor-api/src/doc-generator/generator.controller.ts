@@ -1,17 +1,16 @@
 import { Request, Body, Controller, Get, Post, Param, UseGuards, Inject, NotFoundException, ConflictException, Logger } from '@nestjs/common';
-import { TemplateDoc, TemplateDocRevision, TTemplateDoc } from '../../../../documentor-core/documentor-core';
+import { TDocplate } from '../../../../documentor-core/documentor-core';
 import { GeneratorService } from './generator.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
-import { ITemplateDocService } from 'src/template-doc-data/itemplate.doc.service';
-import { ITemplateDocRevisionService } from 'src/template-doc-revision-data/itemplate.doc.revision.service';
+import { IDocplateService } from 'src/docplate-data/idocplate.service';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('generator')
 export class GeneratorController {
-  constructor(private readonly generatorService: GeneratorService, @Inject('ITemplateDocService')private templateDocService: ITemplateDocService, @Inject('ITemplateDocRevisionService')private revisionService: ITemplateDocRevisionService) {}
+  constructor(private readonly generatorService: GeneratorService, @Inject('IDocplateService')private docplateService: IDocplateService) {}
 
-  @Post(":idTemplateDoc")
-  async generateDoc(@Request() req: any, @Param('idTemplateDoc') idTemplateDoc: string) {
+  @Post(":idDocplate")
+  async generateDoc(@Request() req: any, @Param('idDocplate') idDocplate: string) {
       // const revision: TemplateDocRevision = await this.revisionService.get(idRevision);
 
       // if (revision == undefined)
@@ -27,13 +26,13 @@ export class GeneratorController {
       //   throw new ConflictException('Revision is not bound to a templatedocument');
       // }
 
-      const templateDoc: TTemplateDoc = await this.templateDocService.get(idTemplateDoc);
+      const docplate: TDocplate = await this.docplateService.get(idDocplate);
 
-      if (templateDoc == undefined)
+      if (docplate == undefined)
       {
-        throw new NotFoundException('Could not find templateDoc with given id');
+        throw new NotFoundException('Could not find docplate with given id');
       }
 
-      this.generatorService.createDoc(templateDoc);
+      this.generatorService.createDoc(docplate);
   }
 }

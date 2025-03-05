@@ -1,60 +1,78 @@
 import { ObjectId } from "mongodb";
-import { Module, Project, TDocModuleValue, Template, TemplateDoc, TemplateDocModule, TemplateModule, TModule, TTemplate, TTemplateDoc, TTemplateDocModule, TTemplateModule } from "../../../../documentor-core/documentor-core";
+import { TModuleDataValue, TDocplateModule, TDocplateRevision } from "../../../../documentor-core/documentor-core";
 import { RevisionType } from "../../../../documentor-core/domain/entities/enums";
-
-export interface ISchemaTemplateDocRevision
-{
-    id: string;
-    idTemplateDoc: ObjectId;
-    code: string;
-    description: string;
-    revisionType: RevisionType;
-}
+import { TDocplateData, TDocplateMetaData } from "../../../../documentor-core/domain/entities/docplate";
+import { TModuleData, TModuleTemplateData } from "../../../../documentor-core/domain/entities/module-data";
+import { Schema } from "mongoose";
 
 export interface ISchemaModule
 {
-    id: string;
+    id: ObjectId;
     name: string;
     description: string;
     uid: string;
 }
 
-export interface ISchemaTemplateModule
+export interface ISchemaModuleData
 {
-    id: string;
-    idModule: ObjectId;
+    values: ISchemaModuleDataValue[];
+}
+
+export interface ISchemaModuleTemplateData
+{
+    bindId: string;
     isEssential: boolean;
     isEditable: boolean;
-    children: TTemplateModule[];
+}
+
+export interface ISchemaDocplateModule
+{
+    idModule: ObjectId;
+    indexPosition: number;
+    moduleData: ISchemaModuleData | undefined;
+    moduleTemplateData: ISchemaModuleTemplateData | undefined;
+    children: ISchemaDocplateModule[];
 }
 
 export interface ISchemaTemplate
 {
-    id: string;
+    id: ObjectId;
     name: string;
-    templateModules: TTemplateModule[];
+    docplateModules: ISchemaDocplateModule[];
 }
 
-export interface ISchemaTemplateDoc
+export interface ISchemaDocplate
 {
-    id: string;
+    id: ObjectId;
     idProject: string;
     idTemplate: ObjectId;
     name: string;
-    docModules: TTemplateDocModule[];
+    revisions: ISchemaDocplateRevision[];
+    docplateData: ISchemaDocplateData;
 }
 
-export interface ISchemaDocModuleValue
+export interface ISchemaDocplateRevision
 {
-    id: string;
+    id: ObjectId;
+    code: string;
+    description: string;
+    revisionType: RevisionType;
+    docplateData: ISchemaDocplateData;
+}
+
+export interface ISchemaDocplateData
+{
+    metaData: ISchemaDocplateMetaData;
+    docplateModules: ISchemaDocplateModule[];
+}
+
+export interface ISchemaDocplateMetaData
+{
+    title: string;
+}
+
+export interface ISchemaModuleDataValue
+{
     key: string;
     value: any;
-}
-
-export interface ISchemaTemplateDocModule
-{
-    id: string;
-    idModule: ObjectId;
-    values: TDocModuleValue[];
-    children: TTemplateDocModule[];
 }

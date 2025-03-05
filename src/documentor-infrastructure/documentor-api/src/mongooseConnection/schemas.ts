@@ -2,27 +2,33 @@ import { Injectable } from "@nestjs/common";
 import mongoose, { Schema } from "mongoose";
 import * as schemaInterfaces from "./schema.interfaces";
 import { RevisionType } from "../../../../documentor-core/domain/entities/enums";
+import { TDocplate, TDocplateModule, TModule, TModuleDataValue, TTemplate } from "../../../../documentor-core/documentor-core";
+import { TModuleData, TModuleTemplateData } from "../../../../documentor-core/domain/entities/module-data";
+import { TDocplateData, TDocplateMetaData, TDocplateRevision } from "../../../../documentor-core/domain/entities/docplate";
+import { ISchemaDocplate, ISchemaDocplateData, ISchemaDocplateMetaData, ISchemaDocplateModule, ISchemaDocplateRevision, ISchemaModule, ISchemaModuleData, ISchemaModuleDataValue, ISchemaModuleTemplateData, ISchemaTemplate } from "./schema.interfaces";
+import { ObjectId } from "mongodb";
 
 @Injectable()
 export class Schemas
 {
-    schemaTemplate: mongoose.Schema<schemaInterfaces.ISchemaTemplate> | null = null;
-    modelTemplate: mongoose.Model<schemaInterfaces.ISchemaTemplate> | null = null;
+    schemaTemplate: mongoose.Schema<ISchemaTemplate> | null = null;
+    modelTemplate: mongoose.Model<ISchemaTemplate> | null = null;
 
-    schemaTemplateModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateModule> | null = null;
+    schemaDocplateModule: mongoose.Schema<ISchemaDocplateModule> | null = null;
+    schemaModuleDataValue: mongoose.Schema<ISchemaModuleDataValue> | null = null;
+    schemaModuleData: mongoose.Schema<ISchemaModuleData> | null = null;
+    schemaModuleTemplateData: mongoose.Schema<ISchemaModuleTemplateData> | null = null;
 
-    schemaModule: mongoose.Schema<schemaInterfaces.ISchemaModule> | null = null;
-    modelModule: mongoose.Model<schemaInterfaces.ISchemaModule> | null = null;
+    schemaModule: mongoose.Schema<ISchemaModule> | null = null;
+    modelModule: mongoose.Model<ISchemaModule> | null = null;
 
-    schemaTemplateDoc: mongoose.Schema<schemaInterfaces.ISchemaTemplateDoc> | null = null;
-    modelTemplateDoc: mongoose.Model<schemaInterfaces.ISchemaTemplateDoc> | null = null;
+    schemaDocplate: mongoose.Schema<ISchemaDocplate> | null = null;
+    modelDocplate: mongoose.Model<ISchemaDocplate> | null = null;
 
-    schemaTemplateDocModule: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocModule> | null = null;
-
-    schemaDocModuleValue: mongoose.Schema<schemaInterfaces.ISchemaDocModuleValue> | null = null;
-
-    schemaTemplateDocRevision: mongoose.Schema<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
-    modelTemplateDocRevision: mongoose.Model<schemaInterfaces.ISchemaTemplateDocRevision> | null = null;
+    schemaDocplateData: mongoose.Schema<ISchemaDocplateData> | null = null;
+    schemaDocplateMetaData: mongoose.Schema<ISchemaDocplateMetaData> | null = null;
+    schemaDocModuleValue: mongoose.Schema<ISchemaModuleDataValue> | null = null;
+    schemaDocplateRevision: mongoose.Schema<ISchemaDocplateRevision> | null = null;
 
     constructor()
     {
@@ -31,20 +37,42 @@ export class Schemas
 
     private createSchemas() 
     {
-        this.schemaTemplateModule = new mongoose.Schema({
-            idModule: { type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true },
-            isEssential: {type: Boolean, required: true},
-            isEditable: {type: Boolean, required: true}
+        this.schemaModuleDataValue = new mongoose.Schema({
+            key: {type: String, required: true},
+            value: Schema.Types.Mixed
         }, 
         {
             _id: false
         });
 
-        this.schemaTemplateModule.add({ children: [ this.schemaTemplateModule ] })
+        this.schemaModuleData = new mongoose.Schema({
+            values: [this.schemaModuleDataValue]
+        })
+
+        this.schemaModuleTemplateData = new mongoose.Schema({
+            bindId: { type: String, required: false },
+            isEssential: {type: Boolean, required: true},
+            isEditable: {type: Boolean, required: true},
+        },
+        {
+            _id: false
+        });
+
+        this.schemaDocplateModule = new mongoose.Schema({
+            idModule: { type: Schema.Types.ObjectId },
+            indexPosition: { type: Number, required: true },
+            moduleData: { type: this.schemaModuleData, required: false },
+            moduleTemplateData: { type: this.schemaModuleTemplateData, required: false }
+        }, 
+        {
+            _id: false
+        });
+
+        this.schemaDocplateModule.add({ children: [ this.schemaDocplateModule ] })
 
         this.schemaTemplate = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateTemplateName, 'Please enter a valid template name']},
-            templateModules: [this.schemaTemplateModule]
+            docplateModules: [this.schemaDocplateModule]
         });
 
         this.modelTemplate = mongoose.model("Template", this.schemaTemplate);
@@ -53,27 +81,15 @@ export class Schemas
             name: {type: String, required: true, validate: [this.validateModuleName, 'Please enter a valid module name']},
             description: {type: String, required: true, validate: [this.validateModuleDescription, 'Please enter a valid module description']},
             uid: {type: String, required: true, unique: true, validate: [this.validateModuleUid, 'Please enter a valid module uid']},
+        }, {
+            virtuals: {
+                id: {
+                    get() { return this._id.toString(); }
+                }
+            }
         });
 
         this.modelModule = mongoose.model("Module", this.schemaModule);
-
-        // this.schemaProject = new mongoose.Schema({
-        //     name: {type: String, required: true, validate: [this.validateProjectName, 'Please enter a valid project name']},
-        //     employer: {type: String, required: true, validate: [this.validateProjectName, 'Please enter a valid employer']},
-        //     requirements: [{ type: mongoose.Schema.Types.ObjectId, ref: "Requirement" }],
-        // });
-
-        // this.modelProject = mongoose.model<Project>("Project", this.schemaProject);
-
-        // this.schemaRequirement = new mongoose.Schema({
-        //     //project: {type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true, validate: [this.validateProjectName, 'Please enter a valid employer']},
-        //     //requirementParent: {type: mongoose.Schema.Types.ObjectId, ref: "Requirement", required: false},
-        //     code: {type: String, required: true, validate: [this.validateRequirementCode, 'Please enter a valid requirement code']},
-        //     title: {type: String, required: true, validate: [this.validateRequirementTitle, 'Please enter a valid requirement title']},
-        //     description: {type: String, required: false, validate: [this.validateProjectDescription, 'Please enter a valid requirement description']},
-        // });
-
-        // this.modelRequirement = mongoose.model<Requirement>("Requirement", this.schemaRequirement);
 
         this.schemaDocModuleValue = new mongoose.Schema({
             key: {type: String, required: true},
@@ -83,33 +99,37 @@ export class Schemas
             _id: false
         });
 
-        this.schemaTemplateDocModule = new mongoose.Schema({
-            idModule: { type: mongoose.Schema.Types.ObjectId, ref: "Module", required: true },
-            values: [this.schemaDocModuleValue]
-        }, 
+        this.schemaDocplateMetaData = new mongoose.Schema({
+            title: { type: String }
+        },
         {
             _id: false
         });
 
-        this.schemaTemplateDocModule.add({ children: [ this.schemaTemplateDocModule ] })
-
-        this.schemaTemplateDoc = new mongoose.Schema({
-            idProject: { type: String, required: true },
-            idTemplate: { type: mongoose.Schema.Types.ObjectId, ref: "Template", required: true },
-            name: {type: String, required: true, validate: [this.validateTemplateDocName, 'Please enter a valid name']},
-            docModules: [this.schemaTemplateDocModule],
+        this.schemaDocplateData = new mongoose.Schema({
+            docplateModules: [this.schemaDocplateModule],
+            metaData: { type: this.schemaDocplateMetaData, required: true }
+        },
+        {
+            _id: false
         });
 
-        this.modelTemplateDoc = mongoose.model("TemplateDoc", this.schemaTemplateDoc);
-
-        this.schemaTemplateDocRevision = new mongoose.Schema({
-            idTemplateDoc: { type: mongoose.Schema.Types.ObjectId, ref: "TemplateDoc", required: true },
+        this.schemaDocplateRevision = new mongoose.Schema({
             code: {type: String, required: true, validate: [this.validateRevisionCode, 'Please enter a valid revision code']},
             description: {type: String, validate: [this.validateRevisionDescription, 'Please enter a valid revision description']},
             revisionType: {type: String, enum: RevisionType, required: true},
+            docplateData: {type: this.schemaDocplateData}
         });
 
-        this.modelTemplateDocRevision = mongoose.model("TemplateDocRevision", this.schemaTemplateDocRevision);
+        this.schemaDocplate = new mongoose.Schema({
+            idProject: { type: String, required: true },
+            idTemplate: { type: Schema.Types.ObjectId, required: true },
+            name: {type: String, required: true, validate: [this.validateDocplateName, 'Please enter a valid name']},
+            revisions: [this.schemaDocplateRevision],
+            docplateData: { type: this.schemaDocplateData },
+        });
+
+        this.modelDocplate = mongoose.model("Docplate", this.schemaDocplate);
     }
 
     public validateRevisionDescription(description: string)
@@ -122,7 +142,7 @@ export class Schemas
         return true;
     }
 
-    public validateTemplateDocName(name: string): boolean
+    public validateDocplateName(name: string): boolean
     {
         return true;
     }

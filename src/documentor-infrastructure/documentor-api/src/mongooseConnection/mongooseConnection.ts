@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import mongoose, { Model } from "mongoose";
 import { ConfigService } from "@nestjs/config";
 import { Schemas } from "./schemas";
+import { MongoSchemaToCoreDeserializer } from "./mongo.schema.to.core.deserializer";
 
 @Injectable()
 export class MongooseConnection
@@ -9,10 +10,12 @@ export class MongooseConnection
     private connString: string | undefined;
     private db: mongoose.mongo.Db | null = null;
     private _schemas: Schemas;
+    private _deserializer: MongoSchemaToCoreDeserializer;
 
     constructor(private configService: ConfigService, _schemas: Schemas)
     {
         this._schemas = _schemas;
+        this._deserializer = new MongoSchemaToCoreDeserializer();
         this.connString = this.configService.get("DOCUMENTOR_MONGO_CONNSTRING")
         this.connectToDb();
     }
@@ -33,5 +36,9 @@ export class MongooseConnection
 
     public get schemas() : Schemas {
         return this._schemas;
+    }
+
+    public get deserializer() : MongoSchemaToCoreDeserializer {
+        return this._deserializer;
     }
 }

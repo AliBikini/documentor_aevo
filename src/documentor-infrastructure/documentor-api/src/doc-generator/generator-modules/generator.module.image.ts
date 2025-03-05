@@ -1,13 +1,13 @@
 import { FileChild, ImageRun, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import axios from "axios";
-import { TemplateDocModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule } from "../../../../../documentor-core/documentor-core";
 
 export class GeneratorModuleImage extends GeneratorModule
 {
     override async createFileChildren(): Promise<FileChild[]> 
     {
-        const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
+        const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
         let text : string = docModule.getValue("text");
         let imageUrl : string = docModule.getValue("url", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s");

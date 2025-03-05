@@ -28,9 +28,11 @@ export class ModuleServiceMongo implements IModuleService
     async getAll(): Promise<TModule[]> {
         const result = await this.conn.schemas.modelModule.find().exec();
         const resultTyped: TModule[] = [];
+        Logger.debug("Tadaa");
+        Logger.debug(this.conn.deserializer);
 
         result.forEach(element => {
-            resultTyped.push({ id: element.id, description: element.description, name: element.name, uid: element.uid });
+            resultTyped.push(this.conn.deserializer.getModule(element));
         });
 
         return resultTyped;

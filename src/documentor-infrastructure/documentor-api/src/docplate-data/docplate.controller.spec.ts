@@ -1,17 +1,17 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TemplateDocController } from './template.doc.controller';
-import { TemplateDocServiceMongo } from './template.doc.service.mongo';
+import { DocplateController } from './docplate.controller';
+import { DocplateServiceMongo } from './docplate.service.mongo';
 
 describe('AppController', () => {
-  let templateController: TemplateDocController;
+  let templateController: DocplateController;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
-      controllers: [TemplateDocController],
-      providers: [TemplateDocServiceMongo],
+      controllers: [DocplateController],
+      providers: [DocplateServiceMongo],
     }).compile();
 
-    templateController = app.get<TemplateDocController>(TemplateDocController);
+    templateController = app.get<DocplateController>(DocplateController);
   });
 
   describe('root', () => {

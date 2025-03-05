@@ -1,14 +1,12 @@
-import { FileChild, ImageRun, Paragraph, TextRun } from "docx";
+import { FileChild, Paragraph } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { GeneratorModuleText } from "./generator.module.text";
-import { TemplateDoc, TemplateDocModule } from "../../../../../documentor-core/documentor-core";
-import { Logger } from "@nestjs/common";
+import { DocplateModule } from "../../../../../documentor-core/documentor-core";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
     override async createFileChildren(): Promise<FileChild[]>
     {
-        const docModule: TemplateDocModule = new TemplateDocModule(this.templateDocModule);
+        const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
         let text : string | undefined = docModule.getValue("text");
         let headingNumber : number | undefined = docModule.getValue("heading", 1);
@@ -30,7 +28,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
             pageBreakBefore: isPageBreak,
             children: [
                 new Paragraph({
-                    
+
                 })
             ]
         });

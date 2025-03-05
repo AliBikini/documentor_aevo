@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { TemplateDoc, TemplateDocModule, TModule, TTemplateDoc, TTemplateDocModule } from "../../../../documentor-core/documentor-core";
+import { DocplateModule, TModule, TDocplate, TDocplateModule } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -14,26 +14,26 @@ export class GeneratorModuleFactory
 
     }
 
-    createGeneratorModule(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc, module: TModule) : GeneratorModule
+    createGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate, module: TModule) : GeneratorModule
     {
         let generatorModule: GeneratorModule;
 
         switch (module.uid)
         {
             case 'paragraph':
-                generatorModule = new GeneratorModuleParagraph(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleParagraph(docplateModule, docplate); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate); 
                 break;
             case 'image':
-                generatorModule = new GeneratorModuleImage(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleImage(docplateModule, docplate); 
                 break;
             case 'toc':
-                generatorModule = new GeneratorModuleTOC(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleTOC(docplateModule, docplate); 
                 break;
             case 'cover':
-                generatorModule = new GeneratorModuleCover(templateDocModule, templateDoc); 
+                generatorModule = new GeneratorModuleCover(docplateModule, docplate); 
                 break;
         }
 

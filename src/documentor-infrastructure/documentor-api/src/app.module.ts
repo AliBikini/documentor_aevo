@@ -4,7 +4,7 @@ import { GeneratorController } from './doc-generator/generator.controller';
 import { AppService } from './app.service';
 import { GeneratorService } from './doc-generator/generator.service';
 import { TemplateController } from './template-data/template.controller';
-import { TemplateDocController } from './template-doc-data/template.doc.controller';
+import { DocplateController } from './docplate-data/docplate.controller';
 import { ModuleController } from './module-data/module.controller';
 import { UserController } from './user-data/user.controller';
 import { UserServiceMemory } from './user-data/user.service.memory';
@@ -18,12 +18,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseConnection } from './mongooseConnection/mongooseConnection';
 import { TemplateServiceMongo } from './template-data/template.service.mongo';
 import { Schemas } from './mongooseConnection/schemas';
-import { TemplateDocServiceMongo } from './template-doc-data/template.doc.service.mongo';
+import { DocplateServiceMongo } from './docplate-data/docplate.service.mongo';
 import { ModuleServiceMongo } from './module-data/module.service.mongo';
-import { TemplateDocRevisionController } from './template-doc-revision-data/template.doc.revision.controller';
-import { TemplateDocRevisionServiceMongo } from './template-doc-revision-data/template.doc.revision.service.mongo';
 import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';
+import { MongoSchemaToCoreDeserializer } from './mongooseConnection/mongo.schema.to.core.deserializer';
 
 @Module({
   imports: [
@@ -43,12 +42,11 @@ import { ProjectServiceMemory } from './project-data/project.service.memory';
     AppController, 
     GeneratorController, 
     TemplateController, 
-    TemplateDocController, 
+    DocplateController, 
     ModuleController, 
     UserController,
     AuthenticatorController,
     RequirementController,
-    TemplateDocRevisionController,
     ProjectController
   ],
   providers: 
@@ -61,9 +59,8 @@ import { ProjectServiceMemory } from './project-data/project.service.memory';
     {provide: 'IUserService', useClass: UserServiceMemory},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},
-    {provide: 'ITemplateDocService', useClass: TemplateDocServiceMongo},
+    {provide: 'IDocplateService', useClass: DocplateServiceMongo},
     {provide: 'IModuleService', useClass: ModuleServiceMongo},
-    {provide: 'ITemplateDocRevisionService', useClass: TemplateDocRevisionServiceMongo},
     {provide: 'IProjectService', useClass: ProjectServiceMemory},
   ]
 })

@@ -1,10 +1,10 @@
-import { TTemplateDocCreate, TTemplateDocUpdate, TemplateDoc, TTemplateDoc } from "../entities/template-doc";
+import { TDocplateCreate, TDocplateUpdate, TDocplate } from "../entities/docplate";
 
 export interface IRepositoryTemplateDoc
 {
-    get(id: string): Promise<TTemplateDoc>
-    getAll(): Promise<TTemplateDoc[]>
-    create(templateDocCreate: TTemplateDocCreate): Promise<TTemplateDoc>
-    update(templateDocUpdate: TTemplateDocUpdate): Promise<TTemplateDoc | undefined>
+    get(id: string): Promise<TDocplate>
+    getAll(): Promise<TDocplate[]>
+    create(templateDocCreate: TDocplateCreate): Promise<TDocplate>
+    update(templateDocUpdate: TDocplateUpdate): Promise<TDocplate | undefined>
     delete(id: string): Promise<boolean>
 }

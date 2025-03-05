@@ -1,15 +1,15 @@
 import { FileChild } from "docx";
-import { TemplateDoc, TemplateDocModule, TTemplateDoc, TTemplateDocModule } from "../../../../../documentor-core/documentor-core";
+import { TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 
 export abstract class GeneratorModule
 {
-    protected templateDocModule: TTemplateDocModule;
-    protected templateDoc: TTemplateDoc
+    protected docplateModule: TDocplateModule;
+    protected docplate: TDocplate
 
-    constructor(templateDocModule: TTemplateDocModule, templateDoc: TTemplateDoc)
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate)
     {
-        this.templateDocModule = templateDocModule;
-        this.templateDoc = templateDoc;
+        this.docplateModule = docplateModule;
+        this.docplate = docplate;
     }
 
     async getFileChildren() : Promise<FileChild[]>
