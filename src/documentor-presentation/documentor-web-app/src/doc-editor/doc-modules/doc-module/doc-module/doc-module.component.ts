@@ -1,0 +1,39 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { TDocplateModule, TModule } from '../../../../../../../documentor-core/documentor-core';
+import { ModuleService } from '../../../../services/module.service';
+import { NgIf } from '@angular/common';
+import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap'
+
+@Component({
+  selector: 'app-doc-module',
+  providers: [ModuleService],
+  imports: [NgIf, NgbCollapseModule],
+  templateUrl: './doc-module.component.html',
+  styleUrl: './doc-module.component.css'
+})
+export class DocModuleComponent implements OnInit
+{
+  @Input()
+  public docModule: TDocplateModule | undefined;
+  public module: TModule | undefined;
+
+  public isCollapsed: boolean = true;
+
+  constructor(private moduleService: ModuleService)
+  {}
+
+  ngOnInit(): void {
+    if (this.docModule)
+    {
+      this.moduleService.get(this.docModule?.idModule).subscribe((result: TModule | undefined) => {
+        this.module = result;
+        console.log(this.module);
+      })
+    }
+  }
+
+  public toggleIsCollapsed(): void
+  {
+    this.isCollapsed = !this.isCollapsed;
+  }
+}

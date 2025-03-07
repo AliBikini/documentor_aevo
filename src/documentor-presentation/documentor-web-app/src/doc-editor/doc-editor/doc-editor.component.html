@@ -19,7 +19,9 @@
         </div>
 
         <div class="col">
-            <p>test</p>
+            <div *ngFor="let docModule of doc.docplateData.docplateModules">
+                <app-doc-module [docModule]="docModule"></app-doc-module>
+            </div>
         </div>
 
         <div class="col-1">

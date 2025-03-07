@@ -33,9 +33,7 @@ export class DocEditorBarComponent implements OnInit
         this.subProject?.unsubscribe();
       })
 
-      console.log(this.doc.template.id);
-
-      this.subTemplate = this.templateService.get(this.doc.template.id).subscribe((result: TTemplate | undefined) => {
+      this.subTemplate = this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
         this.template = result;
         this.subTemplate?.unsubscribe();
       })

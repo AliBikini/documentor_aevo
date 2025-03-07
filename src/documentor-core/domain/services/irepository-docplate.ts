@@ -1,6 +1,6 @@
 import { TDocplateCreate, TDocplateUpdate, TDocplate } from "../entities/docplate";
 
-export interface IRepositoryTemplateDoc
+export interface IRepositoryDocplate
 {
     get(id: string): Promise<TDocplate>
     getAll(): Promise<TDocplate[]>

@@ -1,14 +1,15 @@
 import { afterRender, Component, ElementRef, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TemplateDocService } from '../../services/template.doc.service';
-import { TemplateDoc, TDocplate } from '../../../../../documentor-core/documentor-core';
-import { NgClass, NgIf } from '@angular/common';
+import { DocplateService } from '../../services/docplate.service';
+import { TDocplate } from '../../../../../documentor-core/documentor-core';
+import { NgClass, NgFor, NgIf } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
+import { DocModuleComponent } from '../doc-modules/doc-module/doc-module/doc-module.component';
 
 @Component({
   selector: 'app-doc-editor',
-  imports: [NgIf, DocEditorBarComponent, NgClass],
-  providers: [TemplateDocService],
+  imports: [NgIf, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent],
+  providers: [DocplateService],
   templateUrl: './doc-editor.component.html',
   styleUrl: './doc-editor.component.css'
 })
@@ -17,7 +18,7 @@ export class DocEditorComponent implements OnInit {
   public doc: TDocplate | undefined;
   public isShowOffcanvas: boolean = false;
 
-  constructor(private templateDocService: TemplateDocService, private route: ActivatedRoute)
+  constructor(private templateDocService: DocplateService, private route: ActivatedRoute)
   {}
 
   ngOnInit(): void 

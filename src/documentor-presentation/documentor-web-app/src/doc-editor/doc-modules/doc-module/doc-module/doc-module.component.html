@@ -1,0 +1,39 @@
+<div class="container bg-light border" *ngIf="module">
+    <div class="row p-2">
+        <div class="col-auto">
+            <button
+            type="button"
+            class="btn btn-outline-primary"
+            (click)="toggleIsCollapsed()"
+            [attr.aria-expanded]="!isCollapsed"
+            aria-controls="collapseExample"
+            >
+                E
+            </button>
+        </div>
+        <div class="col">
+            <h5>{{module?.name}}</h5>
+        </div>
+
+        <div class="col-auto">
+            <div class="row">
+                <div class="col-auto p-1">
+                    <button class="btn btn-outline-dark">U</button>
+                </div>
+                <div class="col-auto p-1">
+                    <button class="btn btn-outline-dark">D</button>
+                </div>
+                <div class="col-auto p-1">
+                    <button class="btn btn-outline-dark">X</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="p-2">
+        <div class="card">
+            <div class="card-body">Content will come here</div>
+        </div>
+    </div>
+</div>
+

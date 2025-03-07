@@ -1,17 +1,17 @@
 import { Injectable } from "@angular/core";
-import { RepositoryTemplateDocApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryTemplateDoc, TDocplate } from "../../../../documentor-core/documentor-core";
+import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
+import { IRepositoryDocplate, TDocplate } from "../../../../documentor-core/documentor-core";
 import { from, Observable } from "rxjs";
 
 @Injectable()
-export class TemplateDocService
+export class DocplateService
 {
-    private repo: IRepositoryTemplateDoc;
+    private repo: IRepositoryDocplate;
 
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        this.repo = new RepositoryTemplateDocApi(tokenLocalStorage);
+        this.repo = new RepositoryDocplateApi(tokenLocalStorage);
     }
 
     public getAll(): Observable<TDocplate[]>
