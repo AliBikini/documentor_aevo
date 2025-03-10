@@ -31,11 +31,13 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
 
         return result;
     }
-    create(templateDocCreate: TDocplateCreate): Promise<TDocplate> {
+    create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
         throw new Error("Method not implemented.");
     }
-    update(templateDocUpdate: TDocplateUpdate): Promise<TDocplate | undefined> {
-        throw new Error("Method not implemented.");
+
+    async update(docplateUpdate: TDocplateUpdate): Promise<TDocplate | undefined> {
+        const result: TDocplate | undefined = await this.httpService.update<TDocplate>('docplate/' + docplateUpdate.idDocplate, this.token, docplateUpdate);
+        return result;
     }
     delete(id: string): Promise<boolean> {
         throw new Error("Method not implemented.");

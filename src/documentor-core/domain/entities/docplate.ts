@@ -27,6 +27,7 @@ export type TDocplateCreateBasedOnTemplate = {
 }
 
 export type TDocplateUpdate = {
+    idDocplate: string;
     name: string;
     docplateModules: TDocplateModule[];
 }

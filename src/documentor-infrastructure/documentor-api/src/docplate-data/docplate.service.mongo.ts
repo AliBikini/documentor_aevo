@@ -118,11 +118,13 @@ export class DocplateServiceMongo implements IDocplateService
             throw new NotFoundException();
         }
 
+        docplateToUpdate.docplateData.docplateModules = data.docplateModules;
+
         try
         {
-            await this.conn.schemas.modelTemplate.updateOne({ _id : docplateToUpdate.id }, {
+            await this.conn.schemas.modelDocplate.updateOne({ _id : docplateToUpdate.id }, {
                 name: data.name,
-                docModules: data.docplateModules
+                docplateData: docplateToUpdate.docplateData
             })
 
             return await this.get(id);

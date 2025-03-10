@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryDocplate, TDocplate } from "../../../../documentor-core/documentor-core";
+import { IRepositoryDocplate, TDocplate, TDocplateUpdate } from "../../../../documentor-core/documentor-core";
 import { from, Observable } from "rxjs";
 
 @Injectable()
@@ -22,5 +22,10 @@ export class DocplateService
     public get(idTemplateDoc: string): Observable<TDocplate>
     {
         return from(this.repo.get(idTemplateDoc));
+    }
+
+    public update(docplate: TDocplateUpdate): Observable<TDocplate | undefined>
+    {
+        return from(this.repo.update(docplate));
     }
 }

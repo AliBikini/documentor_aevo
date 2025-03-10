@@ -1,13 +1,14 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { TDocplateModule, TModule } from '../../../../../../../documentor-core/documentor-core';
-import { ModuleService } from '../../../../services/module.service';
+import { TDocplateModule, TModule } from '../../../../../../documentor-core/documentor-core';
+import { ModuleService } from '../../../services/module.service';
 import { NgIf } from '@angular/common';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap'
+import { DocModuleAlineaComponent } from '../doc-module-alinea/doc-module-alinea.component';
 
 @Component({
   selector: 'app-doc-module',
   providers: [ModuleService],
-  imports: [NgIf, NgbCollapseModule],
+  imports: [NgIf, NgbCollapseModule, DocModuleAlineaComponent],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'
 })

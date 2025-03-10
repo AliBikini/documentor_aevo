@@ -15,7 +15,7 @@
             <h5>{{module?.name}}</h5>
         </div>
 
-        <div class="col-auto">
+        <div class="col-auto" *ngIf="!docModule?.moduleTemplateData?.isEssential">
             <div class="row">
                 <div class="col-auto p-1">
                     <button class="btn btn-outline-dark">U</button>
@@ -30,10 +30,8 @@
         </div>
     </div>
 
-    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="p-2">
-        <div class="card">
-            <div class="card-body">Content will come here</div>
-        </div>
+    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="pb-3">
+        <app-doc-module-alinea [docModule]="docModule" *ngIf="module.uid == 'alinea'"></app-doc-module-alinea>
     </div>
 </div>
 

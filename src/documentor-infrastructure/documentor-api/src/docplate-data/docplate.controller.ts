@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Logger, NotFoundException, Param, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
 import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
@@ -39,7 +39,7 @@ export class DocplateController {
     return docplateNew;
   }
 
-  @Post(':idDocplate')
+  @Put(':idDocplate')
   async updateDocplate(@Request() req: any, @Param('idDocplate') id: string, @Body() data: TDocplateUpdate): Promise<TDocplate>
   {
     let docplateUpdated : TDocplate = await this.docplateService.update(id, data);

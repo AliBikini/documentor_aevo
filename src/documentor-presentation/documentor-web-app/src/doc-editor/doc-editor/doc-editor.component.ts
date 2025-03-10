@@ -4,7 +4,7 @@ import { DocplateService } from '../../services/docplate.service';
 import { TDocplate } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
-import { DocModuleComponent } from '../doc-modules/doc-module/doc-module/doc-module.component';
+import { DocModuleComponent } from '../doc-modules/doc-module/doc-module.component';
 
 @Component({
   selector: 'app-doc-editor',
@@ -18,7 +18,7 @@ export class DocEditorComponent implements OnInit {
   public doc: TDocplate | undefined;
   public isShowOffcanvas: boolean = false;
 
-  constructor(private templateDocService: DocplateService, private route: ActivatedRoute)
+  constructor(private docplateService: DocplateService, private route: ActivatedRoute)
   {}
 
   ngOnInit(): void 
@@ -28,7 +28,7 @@ export class DocEditorComponent implements OnInit {
 
       if (this.idParam != undefined)
       {
-        this.templateDocService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
+        this.docplateService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
           console.log('hode:');
           console.log(result);
           this.doc = result;
