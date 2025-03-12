@@ -1,0 +1,43 @@
+.dragDrop-handle {
+    color: #ccc;
+    cursor: move;
+    width: 24px;
+    height: 24px;
+  }
+
+.dragDrop-list {
+    display: block;
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .dragDrop-box {
+    box-sizing: border-box;
+    color: rgba(0, 0, 0, 0.87);
+    justify-content: center;
+    background: #fff;
+    position: relative;
+    z-index: 1;
+    transition: box-shadow 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  
+  .cdk-drag-preview {
+    box-shadow: 0px 0px 16px rgb(0, 0, 0, 0.25);
+  }
+  
+  .cdk-drag-placeholder {
+    opacity: 0;
+  }
+  
+  .cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  
+  // .dragDrop-box:last-child {
+  //   border: none;
+  // }
+  
+  .dragDrop-list.cdk-drop-list-dragging .dragDrop-box:not(.cdk-drag-placeholder) {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }

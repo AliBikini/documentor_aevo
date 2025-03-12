@@ -6,7 +6,7 @@ import { NavBarComponent } from '../shared/nav-bar/nav-bar.component';
   selector: 'app-root',
   imports: [RouterOutlet, NavBarComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrl: './app.component.scss'
 })
 export class AppComponent {
   title = 'documentor-web-app';

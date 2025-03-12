@@ -4,11 +4,13 @@ import { ModuleService } from '../../../services/module.service';
 import { NgIf } from '@angular/common';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap'
 import { DocModuleAlineaComponent } from '../doc-module-alinea/doc-module-alinea.component';
+import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-doc-module',
   providers: [ModuleService],
-  imports: [NgIf, NgbCollapseModule, DocModuleAlineaComponent],
+  imports: [NgIf, NgbCollapseModule, DocModuleAlineaComponent, CdkDragHandle, CdkDrag, MatButtonModule],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'
 })
