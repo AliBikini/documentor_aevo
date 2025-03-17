@@ -1,9 +1,9 @@
 import { FileChild, IRunOptions, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule } from "../../../../../documentor-core/documentor-core";
-import { GeneratorModuleText } from "./generator.module.text";
-
-
+import { TGeneratorModuleText } from "./generator.module.text";
+import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
+import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleAlinea extends GeneratorModule
 {
@@ -11,11 +11,14 @@ export class GeneratorModuleAlinea extends GeneratorModule
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
-        let alineaTexts : GeneratorModuleText[] = docModule.getValues<GeneratorModuleText>("text");
+        let text : string = docModule.getValue<string>("text");
+
+        const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
+        const moduleTexts = htmlToGeneratorModuleService.getGeneratorModuleTextsFromHTML(text);
 
         let textRuns : TextRun[] = [];
 
-        alineaTexts.forEach(element => {
+        moduleTexts.forEach(element => {
             textRuns.push(new TextRun({
                 text : element.text,
                 bold : element.isBold,

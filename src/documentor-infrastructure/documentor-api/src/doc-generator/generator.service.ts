@@ -30,7 +30,7 @@ export class GeneratorService
 
         const doc = new Document({
             creator: "Generator",
-            title: "?",
+            title: "Default Title",
             description: "This document was generated",
 
             styles: {
@@ -204,7 +204,8 @@ export class GeneratorService
             return;
         }
 
-        Logger.debug(generatorModule);
+        Logger.debug('generatorModule: ');
+        Logger.debug(typeof(generatorModule));
 
         try
         {

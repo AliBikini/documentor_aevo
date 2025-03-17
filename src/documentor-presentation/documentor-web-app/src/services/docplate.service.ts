@@ -1,15 +1,21 @@
 import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryDocplate, TDocplate, TDocplateUpdate } from "../../../../documentor-core/documentor-core";
-import { from, Observable } from "rxjs";
+import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TModule } from "../../../../documentor-core/documentor-core";
+import { from, Observable, Subscription } from "rxjs";
+import { IDocModuleComponent } from "../doc-editor/doc-modules/idoc-module";
+import { ModuleService } from "./module.service";
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class DocplateService
 {
+    private docplateEditing: TDocplate | undefined;
+    private docModuleComponentsEditing: IDocModuleComponent[];
     private repo: IRepositoryDocplate;
 
-    constructor()
+    constructor(private moduleService: ModuleService)
     {
+        this.docplateEditing = undefined;
+        this.docModuleComponentsEditing = [];
         const tokenLocalStorage = localStorage.getItem('token');
         this.repo = new RepositoryDocplateApi(tokenLocalStorage);
     }
@@ -27,5 +33,94 @@ export class DocplateService
     public update(docplate: TDocplateUpdate): Observable<TDocplate | undefined>
     {
         return from(this.repo.update(docplate));
+    }
+
+    public setDocplateEditing(docplate: TDocplate | undefined)
+    {
+        console.log('setDocplate:');
+        console.log(docplate);
+        this.docplateEditing = docplate;
+    }
+
+    public getDocplateEditing(): TDocplate | undefined
+    {
+        return this.docplateEditing;
+    }
+
+    public addDocModuleComponentEditing(docModuleComponent: IDocModuleComponent)
+    {
+        this.docModuleComponentsEditing.push(docModuleComponent);
+    }
+
+    public addModuleToDocplateEditing(uidModule: string): Subscription
+    {
+        return this.moduleService.getAll().subscribe((result) => {
+            let moduleFound: TModule | undefined = undefined;
+
+            for (let index = 0; index < result.length; index++) {
+                const module: TModule = result[index];
+                
+                if (module.uid == uidModule)
+                {
+                    moduleFound = module;
+                    break;
+                }
+            }
+
+            if (moduleFound)
+            {
+                this.docplateEditing?.docplateData.docplateModules.push(
+                    {
+                        idModule: moduleFound.id,
+                        children: [],
+                        indexPosition: 0,
+                        moduleData: {
+                            values: []
+                        },
+                        moduleTemplateData: undefined
+                    }
+                )
+            }
+        });
+    }
+
+    public saveDocplateEditing()
+    {
+        if (this.docplateEditing)
+        {
+            console.log(this.docModuleComponentsEditing.length);
+
+            for (let index = 0; index < this.docModuleComponentsEditing.length; index++) {
+                this.docModuleComponentsEditing[index].saveChanges();
+            }
+
+            const docplateUpdate: TDocplateUpdate = 
+            {
+              idDocplate: this.docplateEditing.id, 
+              name: this.docplateEditing.name, 
+              docplateModules: this.docplateEditing.docplateData.docplateModules
+            };
+      
+            console.log('hier:');
+            console.log(this.docplateEditing.docplateData.docplateModules);
+      
+            this.update(docplateUpdate).subscribe((result: TDocplate | undefined) => {
+                if (result == undefined)
+                {
+                    console.log("Error saving docplate");
+                }
+                else
+                {
+                    console.log("result:");
+                    console.log(result);
+                    this.docplateEditing = result;
+                }
+        
+                for (let index = 0; index < this.docModuleComponentsEditing.length; index++) 
+                {
+                    this.docModuleComponentsEditing[index].saveChanges();
+                }
+            });
+        }
     }
 }

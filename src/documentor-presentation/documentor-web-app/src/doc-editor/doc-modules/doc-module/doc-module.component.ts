@@ -6,11 +6,13 @@ import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap'
 import { DocModuleAlineaComponent } from '../doc-module-alinea/doc-module-alinea.component';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
+import { DocModuleImageComponent } from '../doc-module-image/doc-module-image.component';
+import { DocplateService } from '../../../services/docplate.service';
 
 @Component({
   selector: 'app-doc-module',
   providers: [ModuleService],
-  imports: [NgIf, NgbCollapseModule, DocModuleAlineaComponent, CdkDragHandle, CdkDrag, MatButtonModule],
+  imports: [NgIf, NgbCollapseModule, DocModuleAlineaComponent, DocModuleImageComponent, CdkDragHandle, CdkDrag, MatButtonModule],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'
 })
@@ -22,8 +24,10 @@ export class DocModuleComponent implements OnInit
 
   public isCollapsed: boolean = true;
 
-  constructor(private moduleService: ModuleService)
-  {}
+  constructor(private moduleService: ModuleService, private docplateService: DocplateService)
+  {
+    console.log(docplateService.getDocplateEditing());
+  }
 
   ngOnInit(): void {
     if (this.docModule)

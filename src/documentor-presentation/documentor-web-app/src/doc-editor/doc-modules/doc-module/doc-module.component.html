@@ -22,8 +22,11 @@
     </div>
 
 
-    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="pb-2">
-        <app-doc-module-alinea [docModule]="docModule" *ngIf="module.uid == 'alinea'"></app-doc-module-alinea>
+    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="">
+        <div class="p-3">
+            <app-doc-module-alinea [docModule]="docModule" *ngIf="module.uid == 'alinea'"></app-doc-module-alinea>
+            <app-doc-module-image [docModule]="docModule" *ngIf="module.uid == 'image'"></app-doc-module-image>
+        </div>
     </div>
 </div>
 

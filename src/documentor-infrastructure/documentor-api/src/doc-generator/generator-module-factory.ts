@@ -21,7 +21,7 @@ export class GeneratorModuleFactory
         switch (module.uid)
         {
             case 'paragraph':
-                generatorModule = new GeneratorModuleParagraph(docplateModule, docplate); 
+                //generatorModule = new GeneratorModuleParagraph(docplateModule, docplate); 
                 break;
             case 'alinea':
                 generatorModule = new GeneratorModuleAlinea(docplateModule, docplate); 

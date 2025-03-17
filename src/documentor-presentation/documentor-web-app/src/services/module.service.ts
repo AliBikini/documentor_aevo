@@ -3,7 +3,7 @@ import { RepositoryModuleApi } from "../../../../documentor-infrastructure/docum
 import { IRepositoryModule, TModule } from "../../../../documentor-core/documentor-core";
 import { from, Observable } from "rxjs";
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ModuleService
 {
     private repo: IRepositoryModule;

@@ -1,4 +1,4 @@
-export class GeneratorModuleText
+export type TGeneratorModuleText = 
 {
     text?: string;
     isBold?: boolean;

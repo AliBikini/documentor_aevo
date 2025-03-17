@@ -9,7 +9,7 @@ export class GeneratorModuleImage extends GeneratorModule
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
-        let text : string = docModule.getValue("text");
+        let text : string = docModule.getValue("subText");
         let imageUrl : string = docModule.getValue("url", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s");
         let width : number = docModule.getValue("width", 250);
         let height : number = docModule.getValue("height", 250);

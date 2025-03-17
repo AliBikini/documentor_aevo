@@ -2,6 +2,7 @@ import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/cor
 import { TextAreaComponent } from '../text-area/text-area.component';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { IDocModuleComponent } from '../idoc-module';
+import { DocplateService } from '../../../services/docplate.service';
 
 @Component({
   selector: 'app-doc-module-alinea',
@@ -16,6 +17,11 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
   public htmlContent: string | undefined;
   public textValue: TModuleDataValue | undefined;
   private keyTextValue: string = 'text';
+
+  constructor(private docplateService: DocplateService)
+  {
+    docplateService.addDocModuleComponentEditing(this);
+  }
 
   ngOnInit(): void 
   {
@@ -58,10 +64,12 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
   onUpdateEditorContent(editorContent: string)
   {
     this.htmlContent = editorContent;
-    this.updateDocModule();
+    //this.saveChanges();
   }
 
-  updateDocModule(): void {
+  saveChanges(): void {
+    console.log("saveAlineaData");
+
     if (this.textValue)
     {
       this.textValue.value = this.htmlContent;

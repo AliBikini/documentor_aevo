@@ -54,7 +54,14 @@ export class MongoSchemaToCoreDeserializer
             docplateModuleChildren.push(this.getDocplateModule(docplateModule));
         }
 
-        return { idModule: schema.idModule.toString(), children: docplateModuleChildren, indexPosition: schema.indexPosition, moduleData: this.getModuleData(schema.moduleData), moduleTemplateData: this.getModuleTemplateData(schema.moduleTemplateData) };
+        let moduleTemplateData: TModuleTemplateData | undefined = undefined;
+
+        if (schema.moduleTemplateData)
+        {
+            moduleTemplateData = this.getModuleTemplateData(schema.moduleTemplateData) 
+        }
+
+        return { idModule: schema.idModule.toString(), children: docplateModuleChildren, indexPosition: schema.indexPosition, moduleData: this.getModuleData(schema.moduleData), moduleTemplateData: moduleTemplateData };
     }
 
     public getDocplateData(schema: ISchemaDocplateData) : TDocplateData
