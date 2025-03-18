@@ -43,4 +43,22 @@ export class DocModuleComponent implements OnInit
   {
     this.isCollapsed = !this.isCollapsed;
   }
+
+  public deleteThisModule()
+  {
+    const docplateModules = this.docplateService.getDocplateEditing()?.docplateData.docplateModules;
+
+    if (docplateModules)
+    {
+      for (let index = 0; index < docplateModules.length; index++) {
+        const element = docplateModules[index];
+        
+        if (element == this.docModule)
+        {
+          docplateModules.splice(index, 1);
+          break;
+        }
+      }
+    }
+  }
 }

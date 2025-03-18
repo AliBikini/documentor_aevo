@@ -38,13 +38,13 @@
                         <a class="d-flex btn btn-primary" (click)="saveDocplate()">Sla Op</a>
                     </div>
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary">Terug</a>
+                        <a class="d-flex btn btn-primary " (click)="undoDocplate()" [ngClass]="docplateModuleSnapshots.length > 0 ? '' : 'disabled'">Terug</a>
                     </div>
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary">Vooruit</a>
                     </div>
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary">Preview</a>
+                        <a class="d-flex btn btn-primary" (click)="createPreview()">Preview</a>
                     </div>
                     <div class="col-3">
                         <a class="d-flex btn btn-primary">Revisies</a>

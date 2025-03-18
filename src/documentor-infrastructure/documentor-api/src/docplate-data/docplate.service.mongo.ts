@@ -94,6 +94,8 @@ export class DocplateServiceMongo implements IDocplateService
 
     async create(data: TDocplateCreate): Promise<TDocplate | undefined> 
     {
+        this.removeUndefinedDocplateModules(data.docplateData.docplateModules);
+
         const docplateNew = new this.conn.schemas.modelDocplate!({
             ...data,
             revisions: [],
@@ -119,6 +121,7 @@ export class DocplateServiceMongo implements IDocplateService
         }
 
         docplateToUpdate.docplateData.docplateModules = data.docplateModules;
+        this.removeUndefinedDocplateModules(docplateToUpdate.docplateData.docplateModules);
 
         try
         {
@@ -137,5 +140,17 @@ export class DocplateServiceMongo implements IDocplateService
     
     delete(id: string): Promise<boolean> {
         throw new Error("Method not implemented.");
+    }
+
+    private removeUndefinedDocplateModules(docplateModules: TDocplateModule[])
+    {
+        for (let index = 0; index < docplateModules.length; index++) {
+            const docplatModule = docplateModules[index];
+            
+            if (!docplatModule)
+            {
+                docplateModules.splice(index, 1);
+            }
+        }
     }
 }

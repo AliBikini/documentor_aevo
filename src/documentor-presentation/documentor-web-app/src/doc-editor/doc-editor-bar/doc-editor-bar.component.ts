@@ -1,16 +1,17 @@
 import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
-import { TProject, TTemplate, TDocplate, TDocplateUpdate } from '../../../../../documentor-core/documentor-core';
-import { NgIf } from '@angular/common';
+import { TProject, TTemplate, TDocplate, TDocplateUpdate, TDocplateModule } from '../../../../../documentor-core/documentor-core';
+import { NgClass, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ProjectService } from '../../project/project.service';
 import { TemplateService } from '../../services/template.service';
 import { DocplateService } from '../../services/docplate.service';
+import { GeneratorService } from '../../services/generator.service';
 
 @Component({
   selector: 'app-doc-editor-bar',
-  imports: [NgIf],
-  providers: [ProjectService, TemplateService],
+  imports: [NgIf, NgClass],
+  providers: [ProjectService, TemplateService, GeneratorService],
   templateUrl: './doc-editor-bar.component.html',
   styleUrl: './doc-editor-bar.component.css'
 })
@@ -22,8 +23,9 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   public template: TTemplate | undefined;
   private subProject: Subscription | undefined;
   private subTemplate: Subscription | undefined;
+  public docplateModuleSnapshots: TDocplateModule[][] = [];
 
-  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService)
+  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService)
   {
   }
 
@@ -39,10 +41,22 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
         this.template = result;
         this.subTemplate?.unsubscribe();
       })
+
+      this.docplateModuleSnapshots = this.docplateService.getSnapshots();
     }
   }
 
   ngOnInit(): void 
+  {
+
+  }
+
+  public undoDocplate(): void
+  {
+    this.docplateService.goBackOneSnapshot();
+  }
+
+  public redoDocplate(): void
   {
 
   }
@@ -59,6 +73,6 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   public createPreview()
   {
-    
+    this.generatorService.downloadDocplate(this.doc!);
   }
 }

@@ -76,7 +76,17 @@ export class DocEditorComponent implements OnInit {
   }
 
   drop(event: CdkDragDrop<string[]>) {
-    moveItemInArray(this.doc!.docplateData.docplateModules, event.previousIndex, event.currentIndex);
+    this.docplateService.saveSnapshotCurrent();
+
+    console.log(structuredClone(this.doc));
+    console.log(structuredClone(this.docplateService.getDocplateEditing()));
+
+    const docplateModuleTemp = this.doc!.docplateData.docplateModules[event.previousIndex]!;
+    this.doc!.docplateData.docplateModules[event.previousIndex] = this.doc!.docplateData.docplateModules[event.currentIndex]!;
+    this.doc!.docplateData.docplateModules[event.currentIndex] = docplateModuleTemp;
+
+    console.log(structuredClone(this.doc));
+    console.log(structuredClone(this.docplateService.getDocplateEditing()));
   }
 
   public toggleOffcanvas(): void

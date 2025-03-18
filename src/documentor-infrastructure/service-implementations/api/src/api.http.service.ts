@@ -23,13 +23,13 @@ export class ApiHttpService
         return result.data as T[];
     }
 
-    public async get<T>(endPoint: string, token?: string | null): Promise<T> {
+    public async get<T>(endPoint: string, token?: string | null, contentType: string = 'application/json'): Promise<T> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
         console.log(`list ${endPoint}`);
 
         const result: AxiosResponse = await axios.get(endPointTotal, {
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': contentType,
                 'Authorization': 'Bearer ' + token,
             },
         });

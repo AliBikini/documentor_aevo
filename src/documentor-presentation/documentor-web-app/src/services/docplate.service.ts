@@ -4,17 +4,22 @@ import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TModu
 import { from, Observable, Subscription } from "rxjs";
 import { IDocModuleComponent } from "../doc-editor/doc-modules/idoc-module";
 import { ModuleService } from "./module.service";
+import { ApiHttpService } from "../../../../documentor-infrastructure/service-implementations/api/src/api.http.service";
+import axios, { AxiosResponse } from "axios";
+import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
 
 @Injectable({providedIn: 'root'})
 export class DocplateService
 {
     private docplateEditing: TDocplate | undefined;
+    private docplateModulesSnapshots: TDocplateModule[][] = [];
     private docModuleComponentsEditing: IDocModuleComponent[];
     private repo: IRepositoryDocplate;
 
     constructor(private moduleService: ModuleService)
     {
         this.docplateEditing = undefined;
+        this.docplateModulesSnapshots = [];
         this.docModuleComponentsEditing = [];
         const tokenLocalStorage = localStorage.getItem('token');
         this.repo = new RepositoryDocplateApi(tokenLocalStorage);
@@ -40,6 +45,7 @@ export class DocplateService
         console.log('setDocplate:');
         console.log(docplate);
         this.docplateEditing = docplate;
+        this.docplateModulesSnapshots = [];
     }
 
     public getDocplateEditing(): TDocplate | undefined
@@ -122,5 +128,39 @@ export class DocplateService
                 }
             });
         }
+    }
+
+    public saveSnapshotCurrent()
+    {
+        console.log("saveSnapshotcurrent");
+        const duplicate: TDocplateModule[] = structuredClone(this.docplateEditing!.docplateData.docplateModules);
+        this.docplateModulesSnapshots.push(duplicate);
+    }
+
+    public goBackOneSnapshot()
+    {
+        if (this.docplateEditing)
+        {
+            if (this.docplateModulesSnapshots.length > 0)
+            {
+                console.log("goBackOneSnapshot");
+                const docplateModulesSnapshot: TDocplateModule[] = this.docplateModulesSnapshots[this.docplateModulesSnapshots.length - 1];
+
+                console.log(structuredClone(this.docplateEditing!));
+                console.log(structuredClone(this.docplateEditing!.docplateData.docplateModules));
+
+                this.docplateEditing.docplateData.docplateModules = docplateModulesSnapshot;
+
+                console.log(structuredClone(this.docplateEditing!));
+                console.log(structuredClone(this.docplateEditing!.docplateData.docplateModules));
+
+                this.docplateModulesSnapshots.pop();
+            }
+        }
+    }
+
+    public getSnapshots(): TDocplateModule[][]
+    {
+        return this.docplateModulesSnapshots;
     }
 }

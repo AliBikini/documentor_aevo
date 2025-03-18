@@ -25,7 +25,6 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
 
   ngOnInit(): void 
   {
-
   }
 
   ngAfterViewInit(): void {
@@ -63,11 +62,19 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
 
   onUpdateEditorContent(editorContent: string)
   {
+    //this.docplateService.saveSnapshotCurrent();
     this.htmlContent = editorContent;
-    //this.saveChanges();
+    //this.saveChanges();    
   }
 
-  saveChanges(): void {
+  saveTextbox()
+  {
+    this.docplateService.saveSnapshotCurrent();
+    this.saveChanges();  
+  }
+
+  saveChanges(): void 
+  {
     console.log("saveAlineaData");
 
     if (this.textValue)
@@ -76,9 +83,7 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
     }
     else
     {
-      console.log("No text value");
+      
     }
-
-    console.log(this.textValue);
   }
 }

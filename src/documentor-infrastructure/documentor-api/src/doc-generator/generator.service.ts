@@ -18,7 +18,7 @@ export class GeneratorService
         this.generatorModuleFactory = new GeneratorModuleFactory();
     }
 
-    public async createDoc(docplate : TDocplate)
+    public async createDoc(docplate : TDocplate) : Promise<Buffer>
     {
         this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
@@ -190,9 +190,12 @@ export class GeneratorService
         // let docBuffer = Buffer.from(base64StrDoc, 'base64');
         // fs.writeFileSync(folderName + "/My Document.docx", docBuffer);
 
-        Packer.toBuffer(doc).then((buffer) => {
+        await Packer.toBuffer(doc).then((buffer) => {
             fs.writeFileSync(folderName + "/My Document.docx", buffer);
         });
+
+        const buffer: Buffer = await Packer.toBuffer(doc);
+        return buffer;
     }
 
     async handleDocModule(docModule: TDocplateModule, docplate: TDocplate, fileChildren : FileChild[])
