@@ -15,7 +15,7 @@ export class TextAreaComponent implements OnInit, OnDestroy {
   public html: string = 'Default';
 
   @Output() 
-  public editorContentUpdated = new EventEmitter<string>();
+  public editorContentUpdated = new EventEmitter<TextAreaComponent>();
 
   private subUpdate: Subscription | undefined;
 
@@ -24,7 +24,7 @@ export class TextAreaComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.editor = new Editor();
     this.subUpdate = this.editor.valueChanges.pipe(delay(1)).subscribe((result) => {
-      this.editorContentUpdated.emit(this.html);
+      this.editorContentUpdated.emit(this);
     })
   }
 

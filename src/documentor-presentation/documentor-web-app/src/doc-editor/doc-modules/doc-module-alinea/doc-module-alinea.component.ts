@@ -3,10 +3,11 @@ import { TextAreaComponent } from '../text-area/text-area.component';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { IDocModuleComponent } from '../idoc-module';
 import { DocplateService } from '../../../services/docplate.service';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-doc-module-alinea',
-  imports: [TextAreaComponent],
+  imports: [TextAreaComponent, NgClass],
   templateUrl: './doc-module-alinea.component.html',
   styleUrl: './doc-module-alinea.component.css'
 })
@@ -17,17 +18,20 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
   public htmlContent: string | undefined;
   public textValue: TModuleDataValue | undefined;
   private keyTextValue: string = 'text';
+  public isUnsavedChanges: boolean = false;
+  private textAreaComponent: TextAreaComponent | undefined;
 
   constructor(private docplateService: DocplateService)
   {
-    docplateService.addDocModuleComponentEditing(this);
   }
 
   ngOnInit(): void 
   {
+    this.docplateService.registerDocModuleComponentEditing(this);
   }
 
-  ngAfterViewInit(): void {
+  ngAfterViewInit(): void 
+  {
     if (this.docModule)
       {
         if (this.docModule.moduleData == undefined)
@@ -55,35 +59,43 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
         }
 
         this.htmlContent = this.textValue.value;
-  
-        console.log(this.textValue);
       }
   }
 
-  onUpdateEditorContent(editorContent: string)
+  onUpdateEditorContent(textAreaComponent: TextAreaComponent)
   {
-    //this.docplateService.saveSnapshotCurrent();
-    this.htmlContent = editorContent;
-    //this.saveChanges();    
-  }
+    this.textAreaComponent = textAreaComponent;
+    this.htmlContent = textAreaComponent.getContent();
 
-  saveTextbox()
-  {
-    this.docplateService.saveSnapshotCurrent();
-    this.saveChanges();  
+    if (this.htmlContent != this.textValue?.value)
+    {
+      this.isUnsavedChanges = true;
+    }
   }
 
   saveChanges(): void 
   {
-    console.log("saveAlineaData");
-
-    if (this.textValue)
+    if (this.isUnsavedChanges)
     {
-      this.textValue.value = this.htmlContent;
+      if (this.textValue)
+        {
+          if (this.textValue.value != this.htmlContent)
+          {
+            this.docplateService.saveSnapshotCurrent();
+            this.textValue.value = this.htmlContent;
+            this.isUnsavedChanges = false;
+          }
+        }
     }
-    else
+  }
+
+  undoChanges(): void 
+  {
+    if (this.isUnsavedChanges)
     {
-      
+      this.htmlContent = this.textValue?.value;
+      this.textAreaComponent?.setContent(this.htmlContent!);
+      this.isUnsavedChanges = false;
     }
   }
 }

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { IDocModuleComponent } from '../idoc-module';
@@ -10,7 +10,7 @@ import { DocplateService } from '../../../services/docplate.service';
   templateUrl: './doc-module-image.component.html',
   styleUrl: './doc-module-image.component.scss'
 })
-export class DocModuleImageComponent implements IDocModuleComponent, AfterViewInit {
+export class DocModuleImageComponent implements IDocModuleComponent, AfterViewInit, OnInit {
   @Input()
   public docModule: TDocplateModule | undefined;
 
@@ -19,13 +19,17 @@ export class DocModuleImageComponent implements IDocModuleComponent, AfterViewIn
     
   public url: FormControl = new FormControl();
   public subText: FormControl = new FormControl();
+  public isUnsavedChanges: boolean = false;
 
   private keyUrl: string = 'url';
   private keySubtext: string = 'subText';
 
   constructor(private docplateService: DocplateService)
   {
-    docplateService.addDocModuleComponentEditing(this);
+  }
+
+  ngOnInit(): void {
+    this.docplateService.registerDocModuleComponentEditing(this);
   }
 
   ngAfterViewInit(): void {
@@ -72,14 +76,35 @@ export class DocModuleImageComponent implements IDocModuleComponent, AfterViewIn
 
       this.url.setValue(this.urlValue.value);
       this.subText.setValue(this.subTextValue.value);
+
+      this.url.valueChanges.subscribe((sub) => {
+        this.isUnsavedChanges = true;
+      });
+
+      this.subText.valueChanges.subscribe((sub) => {
+        this.isUnsavedChanges = true;
+      });
     }
   }
 
   saveChanges(): void {
-    if (this.docModule && this.urlValue && this.subTextValue)
+    if (this.isUnsavedChanges)
     {
-      this.urlValue.value = this.url.value;
-      this.subTextValue.value = this.subText.value;
+      if (this.docModule && this.urlValue && this.subTextValue)
+      {
+        this.urlValue.value = this.url.value;
+        this.subTextValue.value = this.subText.value;
+        this.isUnsavedChanges = false;
+      }
+    }
+  }
+
+  undoChanges(): void {
+    if (this.isUnsavedChanges)
+    {
+      this.url.setValue(this.urlValue?.value);
+      this.subText.setValue(this.subTextValue?.value);
+      this.isUnsavedChanges = false;
     }
   }
 }
