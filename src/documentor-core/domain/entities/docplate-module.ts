@@ -2,19 +2,21 @@ import { TModuleData, TModuleDataValue, TModuleTemplateData } from "./module-dat
 
 export class DocplateModule implements TDocplateModule
 {
-    private _idModule!: string;
-    private _indexPosition: number;
+    private _uid: number;
+    private _uidParent: number | undefined;
+    private _idModule: string;
+    private _position: number;
     private _moduleData: TModuleData | undefined;
     private _moduleTemplateData: TModuleTemplateData | undefined;
-    private _children: TDocplateModule[];
 
     constructor (tDocplateModule: TDocplateModule)
     {
+        this._uid = tDocplateModule.uid;
+        this._uidParent = tDocplateModule.uidParent;
         this._idModule = tDocplateModule.idModule;
-        this._indexPosition = tDocplateModule.indexPosition;
+        this._position = tDocplateModule.position;
         this._moduleData = tDocplateModule.moduleData;
         this._moduleTemplateData = tDocplateModule.moduleTemplateData;
-        this._children = tDocplateModule.children;
     }
 
     getValue<T>(key: string, defaultValue?: T) : T | undefined
@@ -77,6 +79,14 @@ export class DocplateModule implements TDocplateModule
         return valuesToReturn;
     }
 
+    public get uid() : number {
+        return this._uid;
+    }
+
+    public get uidParent() : number | undefined {
+        return this._uidParent;
+    }
+
     public get idModule() : string {
         return this._idModule;
     }
@@ -84,11 +94,11 @@ export class DocplateModule implements TDocplateModule
         this._idModule = v;
     }
 
-    public get indexPosition() : number {
-        return this._indexPosition;
+    public get position() : number {
+        return this._position;
     }
-    public set indexPosition(v : number) {
-        this._indexPosition = v;
+    public set position(v : number) {
+        this._position = v;
     }
     
     public get moduleTemplateData() : TModuleTemplateData | undefined {
@@ -104,19 +114,13 @@ export class DocplateModule implements TDocplateModule
     public set moduleData(v : TModuleData | undefined) {
         this._moduleData = v;
     }
-
-    public get children() : TDocplateModule[] {
-        return this._children;
-    }
-    public set children(v : TDocplateModule[]) {
-        this._children = v;
-    }
 }
 
 export type TDocplateModule = {
+    uid: number;
+    uidParent: number | undefined;
     idModule: string;
-    indexPosition: number;
+    position: number;
     moduleData: TModuleData | undefined;
     moduleTemplateData: TModuleTemplateData | undefined;
-    children: TDocplateModule[];
 }

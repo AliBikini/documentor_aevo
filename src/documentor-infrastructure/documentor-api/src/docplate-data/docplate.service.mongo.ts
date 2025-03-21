@@ -121,6 +121,7 @@ export class DocplateServiceMongo implements IDocplateService
         }
 
         docplateToUpdate.docplateData.docplateModules = data.docplateModules;
+        Logger.debug(docplateToUpdate.docplateData.docplateModules);
         this.removeUndefinedDocplateModules(docplateToUpdate.docplateData.docplateModules);
 
         try
@@ -128,7 +129,7 @@ export class DocplateServiceMongo implements IDocplateService
             await this.conn.schemas.modelDocplate.updateOne({ _id : docplateToUpdate.id }, {
                 name: data.name,
                 docplateData: docplateToUpdate.docplateData
-            })
+            });
 
             return await this.get(id);
         }

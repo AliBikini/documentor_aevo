@@ -7,7 +7,76 @@
             <button type="button" class="btn-close" (click)="toggleOffcanvas()" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body">
-            <p>Try scrolling the rest of the page to see this option in action.</p>
+            
+
+            <div class="container mt-5">
+                <h1 class="mb-4">Bootstrap Tree</h1>
+                <ul class="tree">
+                    <li>
+                        <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                        Root
+                        <ul>
+                            <li>
+                                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                                Branch 1
+                                <ul>
+                                    <li>Leaf 1.1</li>
+                                    <li>Leaf 1.2</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                                Branch 2
+                                <ul>
+                                    <li>Leaf 2.1</li>
+                                    <li>
+                                        <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                                        Branch 2.2
+                                        <ul>
+                                            <li>Leaf 2.2.1</li>
+                                            <li>Leaf 2.2.2</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li>Leaf 3</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="container mt-5">
+                <h1 class="mb-4">Bootstrap Tree</h1>
+                <ul class="tree">
+                    <div *ngFor="let docModule of docModulesEditor">
+                        <li>
+                            <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                            
+                        </li>
+                    </div>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- <div class="row justify-content-center mb-2">
+        <div class="col-auto">
+            <a class="d-flex btn btn-primary me-2" (click)="addModule('alinea')">Klap open</a>
+        </div>
+        <div class="col-auto">
+            <a class="d-flex btn btn-primary me-2" (click)="addModule('alinea')">Klap dicht</a>
+        </div>
+    </div> -->
+
+    <div class="container bg-light mb-4 border p-2">
+        <div class="row">
+            <div class="col-auto">
+                <a class="d-flex btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()"><-</a>
+            </div>
+            <div class="col-auto">
+                <p class="">{{pathModules}}</p>
+            </div>
         </div>
     </div>
 
@@ -20,15 +89,15 @@
 
         <div class="col">
             <div cdkDropList class="dragDrop-list" (cdkDropListDropped)="drop($event)">
-                <div *ngFor="let docModule of doc.docplateData.docplateModules">
-                    <div cdkDrag cdkDragLockAxis="y" class="docModule dragDrop-box container bg-light mb-2">
-                        <app-doc-module [docModule]="docModule"></app-doc-module>
+                <div *ngFor="let docModuleEditor of docModulesEditor">
+                    <div>
+                        <app-doc-module [docModuleEditor]="docModuleEditor"></app-doc-module>
                     </div>
                 </div>
             </div>
 
             <div class="d-flex justify-content-center pt-4">
-                <button class="btn btn-lg btn-outline-primary" (click)="open(content)">Launch demo modal</button>
+                <button class="btn btn-lg btn-outline-primary" (click)="open(content)">Voeg module toe</button>
             </div>
         </div>
 
@@ -47,6 +116,7 @@
         <div class="">
             <button class="btn btn-primary me-2" (click)="addModule('alinea')">Alinea</button>
             <button class="btn btn-primary me-2" (click)="addModule('image')">Afbeelding</button>
+            <button class="btn btn-primary me-2" (click)="addModule('paragraph')">Paragraaf</button>
         </div>
 	</div>
 	<div class="modal-footer">

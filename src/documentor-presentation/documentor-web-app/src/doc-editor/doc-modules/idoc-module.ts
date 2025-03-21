@@ -1,9 +1,10 @@
-import { TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { TDocplateModule, TModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModuleEditor } from "../docplate.module.editor";
 
 export interface IDocModuleComponent
 {
     isUnsavedChanges: boolean;
-    docModule: TDocplateModule | undefined;
+    docModuleEditor: DocplateModuleEditor | undefined;
 
     undoChanges(): void
     saveChanges(): void

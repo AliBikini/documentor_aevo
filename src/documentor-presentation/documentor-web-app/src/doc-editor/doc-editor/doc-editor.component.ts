@@ -2,18 +2,20 @@ import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnIni
 import { ActivatedRoute } from '@angular/router';
 import { DocplateService } from '../../services/docplate.service';
 import { TDocplate, TDocplateModule, TModule } from '../../../../../documentor-core/documentor-core';
-import { NgClass, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass, NgFor, NgIf } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
 import { DocModuleComponent } from '../doc-modules/doc-module/doc-module.component';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import {CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray, DragDropModule, CdkDragHandle} from '@angular/cdk/drag-drop';
 import {MatButtonModule} from '@angular/material/button'
-import { ModalDismissReasons, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModuleService } from '../../services/module.service';
+import { lastValueFrom, Observable } from 'rxjs';
+import { DocplateModuleEditor } from '../docplate.module.editor';
 
 @Component({
   selector: 'app-doc-editor',
-  imports: [NgIf, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle],
+  imports: [NgIf, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe],
   providers: [],
   templateUrl: './doc-editor.component.html',
   styleUrl: './doc-editor.component.css'
@@ -22,7 +24,12 @@ export class DocEditorComponent implements OnInit {
   private idParam: string | null = null;
   @Input()
   public doc: TDocplate | undefined;
+
+  public docModulesEditor: DocplateModuleEditor[] | undefined;
+  public docModuleEditorCurrent: DocplateModuleEditor | undefined;
   public isShowOffcanvas: boolean = false;
+
+  public pathModules: string = '';
 
   private modalService = inject(NgbModal);
   closeResult: WritableSignal<string> = signal('');
@@ -41,52 +48,142 @@ export class DocEditorComponent implements OnInit {
         this.docplateService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
           if (result)
           {
-            //this.sortDocModules(result.docplateData.docplateModules);
-            this.docplateService.setDocplateEditing(result);
             this.doc = result;
+
+            this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
+              this.updateDocModulesToShow();
+            });
+
+            this.docplateService.docplateEditingEdited$.subscribe((docplate: TDocplate) => {
+              this.updateDocModulesToShow();
+            });
+
+            this.docplateService.docModuleEditorCurrent$.subscribe((docModule: DocplateModuleEditor | undefined) => {
+              this.docModuleEditorCurrent = docModule;
+              this.updateDocModulesToShow();
+            });
+
+            this.docplateService.setDocplateEditing(result);
           }
         });
       }
     });
   }
 
-  private sortDocModules(docModules: TDocplateModule[])
+  private async updateDocModulesPath()
   {
+    if (!this.docModuleEditorCurrent)
+    {
+      this.pathModules = ''
+      return;
+    }
+
+    let docModuleCurrent: DocplateModuleEditor | undefined = this.docModuleEditorCurrent;
+    let path: string = '';
+
+    while (docModuleCurrent)
+    {
+      path += '/';
+      path += docModuleCurrent.module.name;
+
+      docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
+    }
+    
+    this.pathModules = path;
+  }
+
+  private updateDocModulesToShow()
+  {
+    let docModules: DocplateModuleEditor[];
+
+    if (this.docModuleEditorCurrent)
+    {
+      console.log('parent:');
+      console.log(this.docModuleEditorCurrent);
+      docModules = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
+      console.log(docModules);
+    }
+    else
+    {
+      docModules = this.docplateService.getDocModulesWithParent(undefined);
+    }
+
+    this.docModulesEditor = this.getSortedDocModulesEditor(docModules);
+    this.updateDocModulesPath();
+  }
+
+  private getSortedDocModulesEditor(docModules: DocplateModuleEditor[]) : DocplateModuleEditor[]
+  {
+    const docModulesEditorSorted: DocplateModuleEditor[] = [];
+
+    for (let index = 0; index < docModules.length; index++) {
+      docModulesEditorSorted.push(docModules[index]);
+    }
+
     let isSorted = false;
 
     while (!isSorted)
     {
       isSorted = true;
 
-      for (let i = 0; i < docModules.length; i++) {
-        if (i + 1 >= docModules.length)
+      for (let i = 0; i < docModulesEditorSorted.length; i++) {
+        if (i + 1 >= docModulesEditorSorted.length)
         {
           break;
         }
   
-        if (docModules[i + 1].indexPosition < docModules[i].indexPosition)
+        if (docModulesEditorSorted[i + 1].docplateModule.position < docModulesEditorSorted[i].docplateModule.position)
         {
-          const docModuleTemp = docModules[i];
-          docModules[i] = docModules[i + 1];
-          docModules[i + 1] = docModuleTemp;
+          const docModuleTemp = docModulesEditorSorted[i];
+          docModulesEditorSorted[i] = docModulesEditorSorted[i + 1];
+          docModulesEditorSorted[i + 1] = docModuleTemp;
           isSorted = false;
         }
       }
     }
+
+    return docModulesEditorSorted;
   }
 
   drop(event: CdkDragDrop<string[]>) {
     this.docplateService.saveSnapshotCurrent();
 
-    console.log(structuredClone(this.doc));
-    console.log(structuredClone(this.docplateService.getDocplateEditing()));
+    moveItemInArray(this.docModulesEditor!, event.previousIndex, event.currentIndex);
+    const indexesNonSortedDone: number[] = [];
 
-    const docplateModuleTemp = this.doc!.docplateData.docplateModules[event.previousIndex]!;
-    this.doc!.docplateData.docplateModules[event.previousIndex] = this.doc!.docplateData.docplateModules[event.currentIndex]!;
-    this.doc!.docplateData.docplateModules[event.currentIndex] = docplateModuleTemp;
+    const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
 
-    console.log(structuredClone(this.doc));
-    console.log(structuredClone(this.docplateService.getDocplateEditing()));
+    for (let index = 0; index < this.docModulesEditor!.length; index++) {
+      const element = this.docModulesEditor![index];
+
+      let indexNonSorted = -1;
+
+      for (let index2 = 0; index2 < docModulesNonSorted!.length; index2++) {
+        const elementNonSortedLoop = docModulesNonSorted![index2];
+
+        if (indexesNonSortedDone.includes(index2))
+        {
+          continue;
+        }
+
+        if (elementNonSortedLoop.docplateModule.position == element.docplateModule.position)
+        {
+          indexNonSorted = index2;
+          break;
+        }
+      }
+
+      if (indexNonSorted == -1)
+      {
+        console.error("Could not find non sorted docModule with index " + element.docplateModule.position);
+        continue;
+      }
+
+      docModulesNonSorted![indexNonSorted].docplateModule.position = index;
+      indexesNonSortedDone.push(indexNonSorted);
+    }
+
+    this.updateDocModulesToShow();
   }
 
   public toggleOffcanvas(): void
@@ -135,18 +232,54 @@ export class DocEditorComponent implements OnInit {
 
         if (moduleFound)
         {
-            this.docplateService.getDocplateEditing()?.docplateData.docplateModules.push(
-                {
-                    idModule: moduleFound.id,
-                    children: [],
-                    indexPosition: 0,
-                    moduleData: {
-                        values: []
-                    },
-                    moduleTemplateData: undefined
-                }
-            )
+            let positionHighest = -1;
+            let uidHighest = -1;
+
+            this.docModulesEditor!.forEach(element => {
+              if (element.docplateModule.position > positionHighest)
+              {
+                positionHighest = element.docplateModule.position;
+              }
+            });
+
+            this.doc!.docplateData.docplateModules.forEach(element => {
+              if (element.uid > uidHighest)
+              {
+                uidHighest = element.uid;
+              }
+            });
+
+            this.docplateService.saveSnapshotCurrent();
+
+            const docplateModuleNew: TDocplateModule = {
+              uid: uidHighest + 1,
+              uidParent: this.docModuleEditorCurrent?.docplateModule.uid,
+              idModule: moduleFound.id,
+              position: positionHighest + 1,
+              moduleData: {
+                  values: []
+              },
+              moduleTemplateData: undefined
+            }
+
+            this.docplateService.getDocplateEditing()!.docplateData.docplateModules.push(docplateModuleNew);
+            this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
+
+            this.updateDocModulesToShow();
         }
     });
+  }
+
+  public goToParent()
+  {
+    if (this.docModuleEditorCurrent)
+    {
+      this.docplateService.setDocModuleCurrent(this.docModuleEditorCurrent.docplateModule.uidParent);
+    }
+  }
+
+  public getModule(idModule: string) : Promise<TModule | undefined>
+  {
+    return lastValueFrom(this.moduleService.get(idModule));
   }
 }

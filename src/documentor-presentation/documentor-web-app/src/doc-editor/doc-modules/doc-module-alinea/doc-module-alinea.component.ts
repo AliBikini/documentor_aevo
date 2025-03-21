@@ -4,6 +4,7 @@ import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-
 import { IDocModuleComponent } from '../idoc-module';
 import { DocplateService } from '../../../services/docplate.service';
 import { NgClass } from '@angular/common';
+import { DocplateModuleEditor } from '../../docplate.module.editor';
 
 @Component({
   selector: 'app-doc-module-alinea',
@@ -14,7 +15,7 @@ import { NgClass } from '@angular/common';
 export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModuleComponent
 {
   @Input()
-  public docModule: TDocplateModule | undefined;
+  public docModuleEditor: DocplateModuleEditor | undefined;
   public htmlContent: string | undefined;
   public textValue: TModuleDataValue | undefined;
   private keyTextValue: string = 'text';
@@ -32,16 +33,16 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
 
   ngAfterViewInit(): void 
   {
-    if (this.docModule)
+    if (this.docModuleEditor)
       {
-        if (this.docModule.moduleData == undefined)
+        if (this.docModuleEditor.docplateModule.moduleData == undefined)
         {
-          this.docModule.moduleData = {
+          this.docModuleEditor.docplateModule.moduleData = {
             values: []
           }
         }
   
-        this.docModule.moduleData?.values.forEach(element => {
+        this.docModuleEditor.docplateModule.moduleData?.values.forEach(element => {
           if (element.key == this.keyTextValue)
           {
             this.textValue = element;
@@ -50,12 +51,12 @@ export class DocModuleAlineaComponent implements OnInit, AfterViewInit, IDocModu
   
         if (this.textValue == undefined)
         {
-          this.docModule.moduleData.values.push({
+          this.docModuleEditor.docplateModule.moduleData.values.push({
             key: this.keyTextValue,
             value: ''
           });
   
-          this.textValue = this.docModule.moduleData.values[0];
+          this.textValue = this.docModuleEditor.docplateModule.moduleData.values[0];
         }
 
         this.htmlContent = this.textValue.value;

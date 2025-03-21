@@ -75,4 +75,9 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   {
     this.generatorService.downloadDocplate(this.doc!);
   }
+
+  public collapseAllModules()
+  {
+    
+  }
 }

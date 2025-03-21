@@ -27,11 +27,12 @@ export interface ISchemaModuleTemplateData
 
 export interface ISchemaDocplateModule
 {
+    uid: number;
+    uidParent: number | undefined;
     idModule: ObjectId;
-    indexPosition: number;
+    position: number;
     moduleData: ISchemaModuleData | undefined;
     moduleTemplateData: ISchemaModuleTemplateData | undefined;
-    children: ISchemaDocplateModule[];
 }
 
 export interface ISchemaTemplate

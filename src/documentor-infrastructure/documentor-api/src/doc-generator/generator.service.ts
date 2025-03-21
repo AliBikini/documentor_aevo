@@ -22,6 +22,10 @@ export class GeneratorService
     {
         this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
+
+        this.sortDocModules(docplate.docplateData.docplateModules);
+
+        Logger.log(docplate.docplateData.docplateModules);
         
         for (let val of docplate.docplateData.docplateModules) 
         {
@@ -198,6 +202,32 @@ export class GeneratorService
         return buffer;
     }
 
+
+    private sortDocModules(docModules: TDocplateModule[])
+    {
+      let isSorted = false;
+  
+      while (!isSorted)
+      {
+        isSorted = true;
+  
+        for (let i = 0; i < docModules.length; i++) {
+          if (i + 1 >= docModules.length)
+          {
+            break;
+          }
+    
+          if (docModules[i + 1].position < docModules[i].position)
+          {
+            const docModuleTemp = docModules[i];
+            docModules[i] = docModules[i + 1];
+            docModules[i + 1] = docModuleTemp;
+            isSorted = false;
+          }
+        }
+      }
+    }
+
     async handleDocModule(docModule: TDocplateModule, docplate: TDocplate, fileChildren : FileChild[])
     {
         let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, docplate);
@@ -222,11 +252,6 @@ export class GeneratorService
         catch(e)
         {
             Logger.error(e.message);
-        }
-
-        for (let child of docModule.children)
-        {
-            this.handleDocModule(child, docplate, fileChildren);
         }
     }
 

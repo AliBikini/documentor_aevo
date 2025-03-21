@@ -3,9 +3,15 @@ import { ISchemaDocplate, ISchemaDocplateData, ISchemaDocplateMetaData, ISchemaD
 import { TDocplateModule, TModule, TModuleDataValue, TTemplate } from "../../../../documentor-core/documentor-core";
 import { TDocplate, TDocplateData, TDocplateMetaData, TDocplateRevision } from "../../../../documentor-core/domain/entities/docplate";
 import { TModuleData, TModuleTemplateData } from "../../../../documentor-core/domain/entities/module-data";
+import { MongooseConnection } from "./mongooseConnection";
 
 export class MongoSchemaToCoreDeserializer
 {
+    constructor(private conn: MongooseConnection)
+    {
+
+    }
+
     public getModule(schema: ISchemaModule): TModule
     {
         return { id: schema.id.toString(), description: schema.description, name: schema.name, uid: schema.uid };
@@ -47,13 +53,6 @@ export class MongoSchemaToCoreDeserializer
 
     public getDocplateModule(schema: ISchemaDocplateModule): TDocplateModule
     {
-        const docplateModuleChildren: TDocplateModule[] = [];
-
-        for (const docplateModule of schema.children)
-        {
-            docplateModuleChildren.push(this.getDocplateModule(docplateModule));
-        }
-
         let moduleTemplateData: TModuleTemplateData | undefined = undefined;
 
         if (schema.moduleTemplateData)
@@ -61,7 +60,7 @@ export class MongoSchemaToCoreDeserializer
             moduleTemplateData = this.getModuleTemplateData(schema.moduleTemplateData) 
         }
 
-        return { idModule: schema.idModule.toString(), children: docplateModuleChildren, indexPosition: schema.indexPosition, moduleData: this.getModuleData(schema.moduleData), moduleTemplateData: moduleTemplateData };
+        return { uid: schema.uid, uidParent: schema.uidParent, idModule: schema.idModule.toString(), position: schema.position, moduleData: this.getModuleData(schema.moduleData), moduleTemplateData: moduleTemplateData };
     }
 
     public getDocplateData(schema: ISchemaDocplateData) : TDocplateData

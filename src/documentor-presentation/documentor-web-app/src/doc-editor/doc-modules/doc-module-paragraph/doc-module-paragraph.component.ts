@@ -3,6 +3,7 @@ import { IDocModuleComponent } from '../idoc-module';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { DocplateService } from '../../../services/docplate.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { DocplateModuleEditor } from '../../docplate.module.editor';
 
 @Component({
   selector: 'app-doc-module-paragraph',
@@ -13,7 +14,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
 {
   @Input()
-  docModule: TDocplateModule | undefined;
+  docModuleEditor: DocplateModuleEditor | undefined;
   isUnsavedChanges: boolean = false;
   
   public header: FormControl = new FormControl();
@@ -30,16 +31,16 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
   }
 
   ngAfterViewInit(): void {
-    if (this.docModule)
+    if (this.docModuleEditor)
     {
-      if (this.docModule.moduleData == undefined)
+      if (this.docModuleEditor.docplateModule.moduleData == undefined)
       {
-        this.docModule.moduleData = {
+        this.docModuleEditor.docplateModule.moduleData = {
           values: []
         }
       }
 
-      this.docModule.moduleData?.values.forEach(element => {
+      this.docModuleEditor.docplateModule.moduleData?.values.forEach(element => {
         if (element.key == this.keyHeader)
         {
           this.headerValue = element;
@@ -48,12 +49,12 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
 
       if (this.headerValue == undefined)
       {
-        this.docModule.moduleData.values.push({
+        this.docModuleEditor.docplateModule.moduleData.values.push({
           key: this.keyHeader,
           value: ''
         });
 
-        this.headerValue = this.docModule.moduleData.values[0];
+        this.headerValue = this.docModuleEditor.docplateModule.moduleData.values[0];
       }
 
       this.header.setValue(this.headerValue.value);
@@ -66,7 +67,7 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
 
   public openModule()
   {
-    this.docplateService.setDocModuleCurrent(this.docModule!);
+    this.docplateService.setDocModuleCurrent(this.docModuleEditor!.docplateModule.uid);
   }
 
   undoChanges(): void 

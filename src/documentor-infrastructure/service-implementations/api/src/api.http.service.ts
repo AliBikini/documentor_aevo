@@ -11,7 +11,6 @@ export class ApiHttpService
 
     public async getAll<T>(endPoint: string, token?: string | null): Promise<T[]> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
-        console.log(`list ${endPoint}`);
 
         const result: AxiosResponse = await axios.get(endPointTotal, {
             headers: {
@@ -25,7 +24,6 @@ export class ApiHttpService
 
     public async get<T>(endPoint: string, token?: string | null, contentType: string = 'application/json'): Promise<T> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
-        console.log(`list ${endPoint}`);
 
         const result: AxiosResponse = await axios.get(endPointTotal, {
             headers: {
@@ -39,8 +37,6 @@ export class ApiHttpService
 
     public async update<T>(endPoint: string, token?: string | null, data?: any): Promise<T> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
-        console.log(`put ${endPoint}`);
-        console.log(`token: ${token}`);
 
         const result: AxiosResponse = await axios.put(endPointTotal, data, {
             headers: {

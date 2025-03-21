@@ -3,6 +3,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { IDocModuleComponent } from '../idoc-module';
 import { DocplateService } from '../../../services/docplate.service';
+import { DocplateModuleEditor } from '../../docplate.module.editor';
 
 @Component({
   selector: 'app-doc-module-image',
@@ -12,7 +13,7 @@ import { DocplateService } from '../../../services/docplate.service';
 })
 export class DocModuleImageComponent implements IDocModuleComponent, AfterViewInit, OnInit {
   @Input()
-  public docModule: TDocplateModule | undefined;
+  public docModuleEditor: DocplateModuleEditor | undefined;
 
   public urlValue: TModuleDataValue | undefined;
   public subTextValue: TModuleDataValue | undefined;
@@ -33,16 +34,16 @@ export class DocModuleImageComponent implements IDocModuleComponent, AfterViewIn
   }
 
   ngAfterViewInit(): void {
-    if (this.docModule)
+    if (this.docModuleEditor)
     {
-      if (this.docModule.moduleData == undefined)
+      if (this.docModuleEditor.docplateModule.moduleData == undefined)
       {
-        this.docModule.moduleData = {
+        this.docModuleEditor.docplateModule.moduleData = {
           values: []
         }
       }
 
-      this.docModule.moduleData?.values.forEach(element => {
+      this.docModuleEditor.docplateModule.moduleData?.values.forEach(element => {
         if (element.key == this.keyUrl)
         {
           this.urlValue = element;
@@ -56,22 +57,22 @@ export class DocModuleImageComponent implements IDocModuleComponent, AfterViewIn
 
       if (this.urlValue == undefined)
       {
-        this.docModule.moduleData.values.push({
+        this.docModuleEditor.docplateModule.moduleData.values.push({
           key: this.keyUrl,
           value: ''
         });
 
-        this.urlValue = this.docModule.moduleData.values[0];
+        this.urlValue = this.docModuleEditor.docplateModule.moduleData.values[0];
       }
 
       if (this.subTextValue == undefined)
       {
-        this.docModule.moduleData.values.push({
+        this.docModuleEditor.docplateModule.moduleData.values.push({
           key: this.keySubtext,
           value: ''
         });
 
-        this.subTextValue = this.docModule.moduleData.values[1];
+        this.subTextValue = this.docModuleEditor.docplateModule.moduleData.values[1];
       }
 
       this.url.setValue(this.urlValue.value);
@@ -90,7 +91,7 @@ export class DocModuleImageComponent implements IDocModuleComponent, AfterViewIn
   saveChanges(): void {
     if (this.isUnsavedChanges)
     {
-      if (this.docModule && this.urlValue && this.subTextValue)
+      if (this.docModuleEditor && this.urlValue && this.subTextValue)
       {
         this.urlValue.value = this.url.value;
         this.subTextValue.value = this.subText.value;

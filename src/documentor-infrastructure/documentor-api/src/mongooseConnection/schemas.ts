@@ -59,16 +59,18 @@ export class Schemas
         });
 
         this.schemaDocplateModule = new mongoose.Schema({
+            uid: { type: Number },
+            uidParent: { type: Number },
             idModule: { type: Schema.Types.ObjectId },
-            indexPosition: { type: Number, required: true },
+            position: { type: Number, required: true },
             moduleData: { type: this.schemaModuleData, required: false },
-            moduleTemplateData: { type: this.schemaModuleTemplateData, required: false }
+            moduleTemplateData: { type: this.schemaModuleTemplateData, required: false },
         }, 
         {
-            _id: false
+            //_id: false
         });
 
-        this.schemaDocplateModule.add({ children: [ this.schemaDocplateModule ] })
+        //this.schemaDocplateModule.add({ parent: { type: this.schemaDocplateModule } })
 
         this.schemaTemplate = new mongoose.Schema({
             name: {type: String, required: true, validate: [this.validateTemplateName, 'Please enter a valid template name']},

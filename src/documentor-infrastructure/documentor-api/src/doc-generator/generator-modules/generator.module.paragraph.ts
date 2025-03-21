@@ -1,6 +1,7 @@
-import { FileChild, Paragraph } from "docx";
+import { FileChild, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule } from "../../../../../documentor-core/documentor-core";
+import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
@@ -18,6 +19,8 @@ export class GeneratorModuleParagraph extends GeneratorModule
             headingCorrected = "Heading" + headingNumber;
         }
 
+        Logger.log(text);
+
         let paragraph : Paragraph = new Paragraph({
             heading: headingCorrected,
             text: text,
@@ -27,9 +30,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
             },
             pageBreakBefore: isPageBreak,
             children: [
-                new Paragraph({
-
-                })
+                
             ]
         });
 

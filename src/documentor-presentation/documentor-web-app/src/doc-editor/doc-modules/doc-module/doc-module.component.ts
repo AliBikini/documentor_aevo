@@ -10,6 +10,7 @@ import { DocModuleImageComponent } from '../doc-module-image/doc-module-image.co
 import { DocplateService } from '../../../services/docplate.service';
 import { IDocModuleComponent } from '../idoc-module';
 import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-paragraph.component';
+import { DocplateModuleEditor } from '../../docplate.module.editor';
 
 @Component({
   selector: 'app-doc-module',
@@ -25,8 +26,7 @@ import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-
 export class DocModuleComponent implements OnInit
 {
   @Input()
-  public docModule: TDocplateModule | undefined;
-  public module: TModule | undefined;
+  public docModuleEditor: DocplateModuleEditor | undefined;
   public docModuleComponent: IDocModuleComponent | undefined;
 
   public isCollapsed: boolean = true;
@@ -36,19 +36,12 @@ export class DocModuleComponent implements OnInit
   }
 
   ngOnInit(): void {
-    if (this.docModule)
+    if (this.docModuleEditor)
     {
-      this.moduleService.get(this.docModule?.idModule).subscribe((result: TModule | undefined) => {
-        this.module = result;
-      })
-
       this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: IDocModuleComponent) => {
-          console.log(docModuleComponent);
-
-          if (docModuleComponent.docModule == this.docModule)
+          if (docModuleComponent.docModuleEditor == this.docModuleEditor)
           {
             this.docModuleComponent = docModuleComponent;
-            console.log('yessir');
           }
       });
     }
@@ -66,21 +59,7 @@ export class DocModuleComponent implements OnInit
 
   public deleteThisModule()
   {
-    const docplateModules = this.docplateService.getDocplateEditing()?.docplateData.docplateModules;
-
-    if (docplateModules)
-    {
-      for (let index = 0; index < docplateModules.length; index++) {
-        const element = docplateModules[index];
-        
-        if (element == this.docModule)
-        {
-          docplateModules.splice(index, 1);
-          this.docplateService.emitEdited();
-          break;
-        }
-      }
-    }
+    this.docplateService.removeDocModuleEditor(this.docModuleEditor!);
   }
 
   public saveChanges()

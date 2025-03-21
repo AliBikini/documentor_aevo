@@ -1,4 +1,4 @@
-<div class="docModule dragDrop-box container bg-light mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="module" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'docModuleUnsaved' : ''">
+<div class="docModule dragDrop-box container bg-light mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'docModuleUnsaved' : ''">
     <div class="row">
         <div class="col">
                 <a class="btn p-2 w-100 text-start"
@@ -6,7 +6,7 @@
                     [attr.aria-expanded]="!isCollapsed"
                     aria-controls="collapseExample"
                     >
-                    <h5>{{module?.name}}</h5>
+                    <h5>{{docModuleEditor.module.name}}</h5>
                 </a>
         </div>
         <div class="col-2 me-2 d-flex justify-content-end me-4">
@@ -24,9 +24,9 @@
 
     <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="p-3">
         <div class="">
-            <app-doc-module-alinea [docModule]="docModule" *ngIf="module.uid == 'alinea'"></app-doc-module-alinea>
-            <app-doc-module-image [docModule]="docModule" *ngIf="module.uid == 'image'"></app-doc-module-image>
-            <app-doc-module-paragraph [docModule]="docModule" *ngIf="module.uid == 'paragraph'"></app-doc-module-paragraph>
+            <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'alinea'"></app-doc-module-alinea>
+            <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'image'"></app-doc-module-image>
+            <app-doc-module-paragraph [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'paragraph'"></app-doc-module-paragraph>
         </div>
 
         <div class="row mt-2">
