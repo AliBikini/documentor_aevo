@@ -24,8 +24,8 @@ export class DocplateService
     private docModuleComponentRegistered: Subject<IDocModuleComponent> = new Subject<IDocModuleComponent>();
     public docModuleComponentRegistered$: Observable<IDocModuleComponent> = this.docModuleComponentRegistered.asObservable();
 
-    private docplateEditingEdited: Subject<TDocplate> = new Subject<TDocplate>
-    public docplateEditingEdited$: Observable<TDocplate> = this.docplateEditingEdited.asObservable();
+    private docplateEditingEditedSubject: Subject<TDocplate> = new Subject<TDocplate>
+    public docplateEditingEdited$: Observable<TDocplate> = this.docplateEditingEditedSubject.asObservable();
 
     private docplateGoBackOneSnapshot: Subject<TDocplate> = new Subject<TDocplate>
     public docplateGoBackOneSnapshot$: Observable<TDocplate> = this.docplateGoBackOneSnapshot.asObservable();
@@ -194,7 +194,7 @@ export class DocplateService
                 {
                     console.log("result:");
                     console.log(result);
-                    this.docplateEditingEdited.next(this.docplateEditing!);
+                    this.docplateEditingEditedSubject.next(this.docplateEditing!);
                     //this.docplateEditing = result;
                 }
             });
@@ -227,7 +227,7 @@ export class DocplateService
 
                 this.docplateModulesSnapshots.pop();
                 this.docplateGoBackOneSnapshot.next(this.docplateEditing);
-                this.docplateEditingEdited.next(this.docplateEditing!);
+                this.docplateEditingEditedSubject.next(this.docplateEditing!);
             }
         }
     }
@@ -239,7 +239,12 @@ export class DocplateService
 
     public emitEdited()
     {
-        this.docplateEditingEdited.next(this.docplateEditing!);
+        this.docplateEditingEditedSubject.next(this.docplateEditing!);
+    }
+
+    public emitDocModulesEditor()
+    {
+        this.docModulesEditorSubject.next(this.docModulesEditor!);
     }
 
     public setDocModuleCurrent(uidDocModule: number | undefined)

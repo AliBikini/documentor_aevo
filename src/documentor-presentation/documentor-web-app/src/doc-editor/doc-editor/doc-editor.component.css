@@ -6,7 +6,8 @@
 
 .tree li {
     position: relative;
-    padding: 0.5rem 0;
+    padding: 0rem 0;
+    font-size: 0.85rem;
 }
 
 .tree li::before {
@@ -22,14 +23,18 @@
 .tree li::after {
     content: "";
     position: absolute;
-    top: 1.25rem;
+    top: 0.75rem;
     left: -1rem;
     border-top: 1px solid #ccc;
     width: 1rem;
 }
 
 .tree li:last-child::before {
-    height: 1.25rem;
+    height: 0.75rem;
+}
+
+.tree li .paragraph {
+    padding: 0rem 0;
 }
 
 .tree .toggle {
@@ -38,4 +43,8 @@
 
 .tree .collapsed ul {
     display: none;
+}
+
+.currentDocModule {
+    background: #cce5ff;
 }

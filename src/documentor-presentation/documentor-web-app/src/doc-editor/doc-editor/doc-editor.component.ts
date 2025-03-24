@@ -2,20 +2,21 @@ import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnIni
 import { ActivatedRoute } from '@angular/router';
 import { DocplateService } from '../../services/docplate.service';
 import { TDocplate, TDocplateModule, TModule } from '../../../../../documentor-core/documentor-core';
-import { AsyncPipe, NgClass, NgFor, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass, NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
 import { DocModuleComponent } from '../doc-modules/doc-module/doc-module.component';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import {CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray, DragDropModule, CdkDragHandle} from '@angular/cdk/drag-drop';
 import {MatButtonModule} from '@angular/material/button'
-import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { ModuleService } from '../../services/module.service';
 import { lastValueFrom, Observable } from 'rxjs';
 import { DocplateModuleEditor } from '../docplate.module.editor';
+import { TDocModuleEditorHierarchy } from './doc-editor-module-hierarchy';
 
 @Component({
   selector: 'app-doc-editor',
-  imports: [NgIf, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe],
+  imports: [NgIf, NgTemplateOutlet, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe],
   providers: [],
   templateUrl: './doc-editor.component.html',
   styleUrl: './doc-editor.component.css'
@@ -25,14 +26,18 @@ export class DocEditorComponent implements OnInit {
   @Input()
   public doc: TDocplate | undefined;
 
-  public docModulesEditor: DocplateModuleEditor[] | undefined;
+  public docModulesEditorAll: DocplateModuleEditor[] | undefined;
+  public docModulesEditorToShow: DocplateModuleEditor[] | undefined;
   public docModuleEditorCurrent: DocplateModuleEditor | undefined;
+  public docModulesHierarchy: TDocModuleEditorHierarchy[] | undefined;
   public isShowOffcanvas: boolean = false;
 
   public pathModules: string = '';
 
   private modalService = inject(NgbModal);
   closeResult: WritableSignal<string> = signal('');
+
+  private offcanvasService = inject(NgbOffcanvas);
 
   constructor(private docplateService: DocplateService, private moduleService: ModuleService, private route: ActivatedRoute)
   {
@@ -51,15 +56,23 @@ export class DocEditorComponent implements OnInit {
             this.doc = result;
 
             this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
+              this.docModulesEditorAll = docModulesEditor;
+
+              if (this.docModulesEditorAll)
+              {
+                this.docModulesEditorAll = this.getSortedDocModulesEditor(this.docModulesEditorAll);
+              }
+
               this.updateDocModulesToShow();
+              this.createDocModuleHierarchy();
             });
 
             this.docplateService.docplateEditingEdited$.subscribe((docplate: TDocplate) => {
               this.updateDocModulesToShow();
             });
 
-            this.docplateService.docModuleEditorCurrent$.subscribe((docModule: DocplateModuleEditor | undefined) => {
-              this.docModuleEditorCurrent = docModule;
+            this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => {
+              this.docModuleEditorCurrent = docModuleEditor;
               this.updateDocModulesToShow();
             });
 
@@ -68,6 +81,60 @@ export class DocEditorComponent implements OnInit {
         });
       }
     });
+  }
+
+  private createDocModuleHierarchy()
+  {
+    if (!this.docModulesEditorAll)
+    {
+      return;
+    }
+
+    const docModulesHierarchyBase: TDocModuleEditorHierarchy[] = [];
+
+    for (let index = 0; index < this.docModulesEditorAll!.length; index++) {
+      const element = this.docModulesEditorAll![index];
+      
+      if (!element.docplateModuleEditorParent)
+      {
+        docModulesHierarchyBase.push({
+          docModuleEditor: element,
+          children: []
+        });
+      }
+    }
+
+    for (let index = 0; index < docModulesHierarchyBase.length; index++) {
+      const element = docModulesHierarchyBase[index];
+      this.fillChildren(element);
+    }
+
+    console.log(docModulesHierarchyBase);
+    this.docModulesHierarchy = docModulesHierarchyBase;
+  }
+
+  private fillChildren(docModuleHierarchy: TDocModuleEditorHierarchy)
+  {
+    const docModulesHierarchy: TDocModuleEditorHierarchy[] = [];
+
+    for (let index = 0; index < this.docModulesEditorAll!.length; index++) {
+      const element = this.docModulesEditorAll![index];
+      
+      if (!element.docplateModuleEditorParent)
+      {
+        continue;
+      }
+
+      if (element.docplateModuleEditorParent!.docplateModule.uid == docModuleHierarchy.docModuleEditor.docplateModule.uid)
+      {
+        const docModuleHierarchyNew: TDocModuleEditorHierarchy = { docModuleEditor: element, children: [] };
+        docModuleHierarchy.children.push(docModuleHierarchyNew);
+        docModulesHierarchy.push(docModuleHierarchyNew);
+        this.fillChildren(docModuleHierarchyNew);
+      }
+    }
+
+    return docModulesHierarchy;
   }
 
   private async updateDocModulesPath()
@@ -108,7 +175,7 @@ export class DocEditorComponent implements OnInit {
       docModules = this.docplateService.getDocModulesWithParent(undefined);
     }
 
-    this.docModulesEditor = this.getSortedDocModulesEditor(docModules);
+    this.docModulesEditorToShow = this.getSortedDocModulesEditor(docModules);
     this.updateDocModulesPath();
   }
 
@@ -148,13 +215,13 @@ export class DocEditorComponent implements OnInit {
   drop(event: CdkDragDrop<string[]>) {
     this.docplateService.saveSnapshotCurrent();
 
-    moveItemInArray(this.docModulesEditor!, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.docModulesEditorToShow!, event.previousIndex, event.currentIndex);
     const indexesNonSortedDone: number[] = [];
 
     const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
 
-    for (let index = 0; index < this.docModulesEditor!.length; index++) {
-      const element = this.docModulesEditor![index];
+    for (let index = 0; index < this.docModulesEditorToShow!.length; index++) {
+      const element = this.docModulesEditorToShow![index];
 
       let indexNonSorted = -1;
 
@@ -183,13 +250,19 @@ export class DocEditorComponent implements OnInit {
       indexesNonSortedDone.push(indexNonSorted);
     }
 
-    this.updateDocModulesToShow();
+    this.docplateService.emitDocModulesEditor();
   }
 
-  public toggleOffcanvas(): void
+  public openOffcanvas(content: TemplateRef<any>): void
   {
-    console.log("did it");
-    this.isShowOffcanvas = !this.isShowOffcanvas;
+		this.offcanvasService.open(content, { ariaLabelledBy: 'offcanvas-basic-title' }).result.then(
+			(result) => {
+				this.closeResult.set(`Closed with: ${result}`);
+			},
+			(reason) => {
+				this.closeResult.set(`Dismissed ${this.getDismissReason(reason)}`);
+			},
+		);
   }
 
   open(content: TemplateRef<any>)
@@ -235,7 +308,7 @@ export class DocEditorComponent implements OnInit {
             let positionHighest = -1;
             let uidHighest = -1;
 
-            this.docModulesEditor!.forEach(element => {
+            this.docModulesEditorToShow!.forEach(element => {
               if (element.docplateModule.position > positionHighest)
               {
                 positionHighest = element.docplateModule.position;
@@ -281,5 +354,10 @@ export class DocEditorComponent implements OnInit {
   public getModule(idModule: string) : Promise<TModule | undefined>
   {
     return lastValueFrom(this.moduleService.get(idModule));
+  }
+
+  public setCurrentModule(docModuleEditor: DocplateModuleEditor | undefined)
+  {
+    this.docplateService.setDocModuleCurrent(docModuleEditor?.docplateModule.uid);
   }
 }

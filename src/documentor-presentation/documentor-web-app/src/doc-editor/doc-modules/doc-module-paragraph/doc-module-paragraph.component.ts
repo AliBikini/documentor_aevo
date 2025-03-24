@@ -18,8 +18,12 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
   isUnsavedChanges: boolean = false;
   
   public header: FormControl = new FormControl();
+
   public headerValue: TModuleDataValue | undefined;
   private keyHeader: string = 'text';
+
+  public headerNumberValue: TModuleDataValue | undefined;
+  private keyHeaderNumber: string = 'heading';
 
   constructor (private docplateService: DocplateService)
   {
@@ -45,16 +49,31 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
         {
           this.headerValue = element;
         }
+
+        if (element.key == this.keyHeaderNumber)
+        {
+          this.headerNumberValue = element;
+        }
       });
 
       if (this.headerValue == undefined)
-      {
-        this.docModuleEditor.docplateModule.moduleData.values.push({
-          key: this.keyHeader,
-          value: ''
-        });
+        {
+          this.headerValue = {
+            key: this.keyHeader,
+            value: ''
+          }
+  
+          this.docModuleEditor.docplateModule.moduleData.values.push(this.headerValue);
+        }
 
-        this.headerValue = this.docModuleEditor.docplateModule.moduleData.values[0];
+      if (this.headerNumberValue == undefined)
+      {
+        this.headerNumberValue = {
+          key: this.keyHeaderNumber,
+          value: ''
+        }
+
+        this.docModuleEditor.docplateModule.moduleData.values.push(this.headerNumberValue);
       }
 
       this.header.setValue(this.headerValue.value);
@@ -83,7 +102,17 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
   {
     if (this.isUnsavedChanges)
     {
+      let headerNumber = 1;
+      let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
+
+      while (docModuleCurrent)
+      {
+        headerNumber++;
+        docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
+      }
+
       this.headerValue!.value = this.header.value;
+      this.headerNumberValue!.value = headerNumber;
       this.isUnsavedChanges = false;
     }
   }

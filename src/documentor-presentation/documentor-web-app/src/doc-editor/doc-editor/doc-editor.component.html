@@ -1,64 +1,54 @@
 <div *ngIf="doc">
     <app-doc-editor-bar [doc]="doc"></app-doc-editor-bar>
 
-    <div class="offcanvas offcanvas-start" [ngClass]="isShowOffcanvas == true ? 'show' : 'hiding'" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
+    <ng-template #offcanvasContent let-offcanvas>
         <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="offcanvasScrollingLabel">Offcanvas with body scrolling</h5>
-            <button type="button" class="btn-close" (click)="toggleOffcanvas()" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <h4 class="offcanvas-title" id="offcanvas-basic-title">Document Hiërarchie</h4>
+            <button type="button" class="btn-close" aria-label="Close" (click)="offcanvas.dismiss('Cross click')"></button>
         </div>
         <div class="offcanvas-body">
-            
 
-            <div class="container mt-5">
-                <h1 class="mb-4">Bootstrap Tree</h1>
-                <ul class="tree">
-                    <li>
-                        <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                        Root
-                        <ul>
-                            <li>
-                                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                                Branch 1
-                                <ul>
-                                    <li>Leaf 1.1</li>
-                                    <li>Leaf 1.2</li>
-                                </ul>
-                            </li>
-                            <li>
-                                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                                Branch 2
-                                <ul>
-                                    <li>Leaf 2.1</li>
-                                    <li>
-                                        <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                                        Branch 2.2
-                                        <ul>
-                                            <li>Leaf 2.2.1</li>
-                                            <li>Leaf 2.2.2</li>
-                                        </ul>
-                                    </li>
-                                </ul>
-                            </li>
-                            <li>Leaf 3</li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
+            <a class="btn btn-link" (click)="setCurrentModule(undefined)" (click)="offcanvas.dismiss('Cross click')">
+                {{doc.name}}
+            </a>
 
-            <div class="container mt-5">
-                <h1 class="mb-4">Bootstrap Tree</h1>
-                <ul class="tree">
-                    <div *ngFor="let docModule of docModulesEditor">
-                        <li>
-                            <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                            
-                        </li>
+            <ul class="tree">
+                <ng-container
+                  *ngFor="let docModule of docModulesHierarchy"
+                  [ngTemplateOutlet]="treeNode"
+                  [ngTemplateOutletContext]="{ $implicit: docModule }">
+                </ng-container>
+            </ul>
+
+            <ng-template #treeNode let-data>
+
+                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+                <li>
+                    <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
+                        <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''">
+                            {{data.docModuleEditor.module?.name}}
+                        </a>
                     </div>
-                </ul>
-            </div>
+
+                    <ng-template #other>
+                        {{data.docModuleEditor.module?.name}}
+                    </ng-template>
+                
+                    <ng-container *ngIf="data.children">
+                    <ul>
+                        <ng-container
+                        *ngFor="let child of data.children"
+                        [ngTemplateOutlet]="treeNode"
+                        [ngTemplateOutletContext]="{ $implicit: child }">
+                        </ng-container>
+                    </ul>
+                    </ng-container>
+                </li>
+
+            </ng-template>
 
         </div>
-    </div>
+    </ng-template>
 
     <!-- <div class="row justify-content-center mb-2">
         <div class="col-auto">
@@ -83,13 +73,13 @@
     <div class="row">
         <div class="col-1">
             <div class="p-2">
-                <button class="btn btn-primary" type="button" (click)="toggleOffcanvas()" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">></button>
+                <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">></button>
             </div>
         </div>
 
         <div class="col">
             <div cdkDropList class="dragDrop-list" (cdkDropListDropped)="drop($event)">
-                <div *ngFor="let docModuleEditor of docModulesEditor">
+                <div *ngFor="let docModuleEditor of docModulesEditorToShow">
                     <div>
                         <app-doc-module [docModuleEditor]="docModuleEditor"></app-doc-module>
                     </div>

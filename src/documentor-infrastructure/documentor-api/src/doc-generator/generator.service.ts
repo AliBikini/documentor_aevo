@@ -7,6 +7,7 @@ import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
 import { Inject, Logger } from "@nestjs/common";
 import { IModuleService } from "src/module-data/imodule.service";
+import { TDocModuleHierarchy } from "./doc.module.hierarchy";
 
 export class GeneratorService
 {
@@ -24,13 +25,16 @@ export class GeneratorService
         let fileChildren : FileChild[] = [];
 
         this.sortDocModules(docplate.docplateData.docplateModules);
+        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
+        await this.generateDocModulesHierarchy(docModulesHierarchy, docplate, fileChildren);
 
-        Logger.log(docplate.docplateData.docplateModules);
+        Logger.log('hier');
+        Logger.log(docModulesHierarchy);
         
-        for (let val of docplate.docplateData.docplateModules) 
-        {
-            await this.handleDocModule(val, docplate, fileChildren);
-        }
+        // for (let val of docplate.docplateData.docplateModules) 
+        // {
+        //     await this.handleDocModule(val, docplate, fileChildren);
+        // }
 
         const doc = new Document({
             creator: "Generator",
@@ -228,6 +232,55 @@ export class GeneratorService
       }
     }
 
+    private createDocModuleHierarchy(docModules: TDocplateModule[]) : TDocModuleHierarchy[]
+    {
+        const docModulesHierarchyBase: TDocModuleHierarchy[] = [];
+
+        for (let index = 0; index < docModules.length; index++) {
+            const element = docModules[index];
+            
+            if (element.uidParent == undefined)
+            {
+                docModulesHierarchyBase.push({ docModule: element, children: [] });
+            }
+        }        
+
+        Logger.debug('base:');
+        Logger.debug(docModulesHierarchyBase);
+
+        for (let index = 0; index < docModulesHierarchyBase.length; index++) {
+            const element = docModulesHierarchyBase[index];
+            this.fillChildrenHierarchy(element, docModules);
+        }
+
+        return docModulesHierarchyBase;
+    }
+
+    private fillChildrenHierarchy(docModuleHierarchy: TDocModuleHierarchy, docModules: TDocplateModule[])
+    {
+        for (let index = 0; index < docModules.length; index++) 
+        {
+            const element = docModules[index];
+            
+            if (element.uidParent == docModuleHierarchy.docModule.uid)
+            {
+                const docModuleHierarchyNew: TDocModuleHierarchy = { docModule: element, children: [] };
+                docModuleHierarchy.children.push(docModuleHierarchyNew);
+                this.fillChildrenHierarchy(docModuleHierarchyNew, docModules);
+            }
+        }
+    }
+
+    private async generateDocModulesHierarchy(docModulesHierarchy: TDocModuleHierarchy[], docplate: TDocplate, fileChildren: FileChild[])
+    {
+        for (let index = 0; index < docModulesHierarchy.length; index++) 
+        {
+            const element = docModulesHierarchy[index];
+            await this.handleDocModule(element.docModule, docplate, fileChildren);
+            await this.generateDocModulesHierarchy(element.children, docplate, fileChildren);
+        }
+    }
+    
     async handleDocModule(docModule: TDocplateModule, docplate: TDocplate, fileChildren : FileChild[])
     {
         let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, docplate);

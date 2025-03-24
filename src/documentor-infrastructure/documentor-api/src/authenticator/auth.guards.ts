@@ -20,7 +20,7 @@ export class AuthGuardIsValidLogin implements CanActivate
         const request = context.switchToHttp().getRequest();
         const token = this.extractTokenFromHeader(request);
         if (!token) {
-            this.logger.log('No token found');
+            Logger.log("No token found")
             throw new UnauthorizedException('No bearer token found in header');
         }
         try {
@@ -33,6 +33,7 @@ export class AuthGuardIsValidLogin implements CanActivate
             request['id'] = payload.id;
             request['role'] = payload.role;
         } catch {
+            Logger.log("Invalid token")
             throw new UnauthorizedException('Token invalid');
         }
         return true;
