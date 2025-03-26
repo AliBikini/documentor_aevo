@@ -8,11 +8,15 @@ import { ApiHttpService } from "../../../../documentor-infrastructure/service-im
 import axios, { AxiosResponse } from "axios";
 import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
 import { DocplateModuleEditor } from "../doc-editor/docplate.module.editor";
+import { GeneratorService } from "./generator.service";
 
 @Injectable({providedIn: 'root'})
 export class DocplateService
 {
     private docplateEditing: TDocplate | undefined;
+    private docplateEditingSubject: Subject<TDocplate | undefined> = new Subject<TDocplate | undefined>
+    public docplateEditing$: Observable<TDocplate | undefined> = this.docplateEditingSubject.asObservable();
+
     private docModulesEditor: DocplateModuleEditor[] | undefined;
     private docModulesEditorSubject: Subject<DocplateModuleEditor[]| undefined> = new Subject<DocplateModuleEditor[] | undefined>
     public docModulesEditor$: Observable<DocplateModuleEditor[]| undefined> = this.docModulesEditorSubject.asObservable();
@@ -34,7 +38,11 @@ export class DocplateService
     private docModuleEditorCurrentSubject: Subject<DocplateModuleEditor| undefined> = new Subject<DocplateModuleEditor | undefined>
     public docModuleEditorCurrent$: Observable<DocplateModuleEditor| undefined> = this.docModuleEditorCurrentSubject.asObservable();
 
-    constructor(private moduleService: ModuleService)
+    private previewCurrent: Blob | undefined;
+    private previewCurrentSubject: Subject<Blob | undefined> = new Subject<Blob | undefined>
+    public previewCurrent$: Observable<Blob | undefined> = this.previewCurrentSubject.asObservable();
+
+    constructor(private moduleService: ModuleService, private generatorService: GeneratorService)
     {
         this.docplateEditing = undefined;
         this.docplateModulesSnapshots = [];
@@ -48,9 +56,9 @@ export class DocplateService
         return from(this.repo.getAll());
     }
 
-    public get(idTemplateDoc: string): Observable<TDocplate>
+    public get(idDocplate: string): Observable<TDocplate>
     {
-        return from(this.repo.get(idTemplateDoc));
+        return from(this.repo.get(idDocplate));
     }
 
     public update(docplate: TDocplateUpdate): Observable<TDocplate | undefined>
@@ -70,6 +78,8 @@ export class DocplateService
             console.log(this.docModulesEditor);
             this.docModulesEditorSubject.next(this.docModulesEditor);
         }
+
+        this.docplateEditingSubject.next(docplate);
     }
 
     public getDocplateEditing(): TDocplate | undefined
@@ -79,10 +89,7 @@ export class DocplateService
 
     private async createDocModulesEditorFromDocplate() : Promise<void>
     {
-        if (!this.docModulesEditor)
-        {
-            this.docModulesEditor = [];
-        }
+        this.docModulesEditor = [];
 
         const docModules: TDocplateModule[] = this.docplateEditing!.docplateData.docplateModules;
 
@@ -299,5 +306,10 @@ export class DocplateService
         return undefined;
     }
 
-
+    public async createPreview(docplate: TDocplate)
+    {
+        const result: Blob | undefined = await this.generatorService.getBlobPdf(docplate);
+        this.previewCurrent = result;
+        this.previewCurrentSubject.next(this.previewCurrent);
+    }
 }

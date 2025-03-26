@@ -5,29 +5,15 @@ import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { IDocplateService } from 'src/docplate-data/idocplate.service';
 import { createReadStream } from 'fs';
 import { Response } from 'express';
+const { convertDocxToPdf } = require('docx-pdf-converter')
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('generator')
 export class GeneratorController {
   constructor(private readonly generatorService: GeneratorService, @Inject('IDocplateService')private docplateService: IDocplateService) {}
 
-  @Get(":idDocplate")
-  async generateDoc(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string) {
-      // const revision: TemplateDocRevision = await this.revisionService.get(idRevision);
-
-      // if (revision == undefined)
-      // {
-      //   throw new NotFoundException('Could not find revision with given id');
-      // }
-
-      // Logger.debug(revision.templateDoc.id);
-
-      // if (revision.templateDoc == undefined)
-      // {
-      //   Logger.warn("Revision is not bound to a templatedocument, revisionid: " + revision.id);
-      //   throw new ConflictException('Revision is not bound to a templatedocument');
-      // }
-
+  @Get(":idDocplate/docx")
+  async generateDocx(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string) {
       const docplate: TDocplate = await this.docplateService.get(idDocplate);
 
       if (docplate == undefined)
@@ -35,12 +21,31 @@ export class GeneratorController {
         throw new NotFoundException('Could not find docplate with given id');
       }
 
-      res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
+      //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
 
       const file: Buffer = await this.generatorService.createDoc(docplate);
 
       return new StreamableFile(file, {
-        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        //type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      })
+  }
+
+  @Get(":idDocplate/pdf")
+  async generatePdf(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string) {
+      const docplate: TDocplate = await this.docplateService.get(idDocplate);
+
+      if (docplate == undefined)
+      {
+        throw new NotFoundException('Could not find docplate with given id');
+      }
+
+      //res.set({type: 'application/pdf'})
+
+      const file: Buffer = await this.generatorService.createDoc(docplate);
+      const filePdf = await convertDocxToPdf(file, 'input.docx')
+
+      return new StreamableFile(filePdf.buffer, {
+        //type: 'application/pdf'
       })
   }
 }

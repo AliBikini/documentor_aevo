@@ -12,11 +12,29 @@ export class GeneratorServiceApi implements IGeneratorService
         this.token = token;
     }
 
-    async getDOCXDocumentData(docplate: TDocplate): Promise<Blob | undefined> 
+    async getDOCX(docplate: TDocplate): Promise<Blob | undefined> 
     {
-        const response: AxiosResponse = await axios.get('http://localhost:3005/generator/' + docplate.id, {
+        const response: AxiosResponse = await axios.get('http://localhost:3005/generator/' + docplate.id + "/docx", {
             headers: {
                 'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'Authorization': 'Bearer ' + localStorage.getItem('token'),
+            },
+            responseType: "blob"
+        });
+
+        if (response)
+        {
+            return response.data as Blob;
+        }
+
+        return undefined;
+    }
+
+    async getPDF(docplate: TDocplate): Promise<Blob | undefined> 
+    {
+        const response: AxiosResponse = await axios.get('http://localhost:3005/generator/' + docplate.id + "/pdf", {
+            headers: {
+                'Content-Type': 'application/pdf',
                 'Authorization': 'Bearer ' + localStorage.getItem('token'),
             },
             responseType: "blob"

@@ -25,7 +25,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
             heading: headingCorrected,
             text: text,
             numbering: {
-                reference: "generator-numbering",
+                reference: "general-numbering",
                 level: headingNumber - 1,
             },
             pageBreakBefore: isPageBreak,

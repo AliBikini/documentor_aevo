@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, Input, OnInit, TemplateRef } from '@angular/core';
 import { TProject, TTemplate, TDocplate, TDocplateUpdate, TDocplateModule } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
@@ -7,10 +7,12 @@ import { ProjectService } from '../../project/project.service';
 import { TemplateService } from '../../services/template.service';
 import { DocplateService } from '../../services/docplate.service';
 import { GeneratorService } from '../../services/generator.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @Component({
   selector: 'app-doc-editor-bar',
-  imports: [NgIf, NgClass],
+  imports: [NgIf, NgClass, PdfViewerModule],
   providers: [ProjectService, TemplateService, GeneratorService],
   templateUrl: './doc-editor-bar.component.html',
   styleUrl: './doc-editor-bar.component.css'
@@ -24,6 +26,9 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   private subProject: Subscription | undefined;
   private subTemplate: Subscription | undefined;
   public docplateModuleSnapshots: TDocplateModule[][] = [];
+  public pdfSrc: string = '';
+
+  private modalService = inject(NgbModal);
 
   constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService)
   {
@@ -41,6 +46,18 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
         this.template = result;
         this.subTemplate?.unsubscribe();
       })
+
+      this.docplateService.previewCurrent$.subscribe((blob: Blob | undefined) => {
+        if (blob)
+        {
+          const objectUrl = URL.createObjectURL(blob);
+          this.pdfSrc = objectUrl;
+        }
+        else
+        {
+          this.pdfSrc = "";
+        }
+      });
 
       this.docplateModuleSnapshots = this.docplateService.getSnapshots();
     }
@@ -71,13 +88,24 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
     this.router.navigate(['/project/' + this.doc?.idProject]);
   }
 
+  public downloadDocument()
+  {
+    this.generatorService.downloadDocx(this.doc!);
+  }
+
   public createPreview()
   {
-    this.generatorService.downloadDocplate(this.doc!);
+    this.pdfSrc = '';
+    this.docplateService.createPreview(this.doc!);
   }
 
   public collapseAllModules()
   {
     
+  }
+
+  public openModal(content: TemplateRef<any>)
+  {
+    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'lg' });
   }
 }

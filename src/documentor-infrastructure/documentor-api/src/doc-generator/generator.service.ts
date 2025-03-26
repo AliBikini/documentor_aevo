@@ -28,14 +28,6 @@ export class GeneratorService
         const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
         await this.generateDocModulesHierarchy(docModulesHierarchy, docplate, fileChildren);
 
-        Logger.log('hier');
-        Logger.log(docModulesHierarchy);
-        
-        // for (let val of docplate.docplateData.docplateModules) 
-        // {
-        //     await this.handleDocModule(val, docplate, fileChildren);
-        // }
-
         const doc = new Document({
             creator: "Generator",
             title: "Default Title",
@@ -47,32 +39,32 @@ export class GeneratorService
 
             numbering: {
                 config : [{
-                    reference: "generator-numbering",
+                    reference: "general-numbering",
                     levels: [
                         {
                             level: 0,
                             text: "%1",
-                            alignment: AlignmentType.START,
+                            alignment: AlignmentType.LEFT,
                             format: "decimal"
                         },
                         {
                             level: 1,
-                            text: "%1.%2",
-                            alignment: AlignmentType.START,
+                            text: "%2",
+                            alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }
                         ,
                         {
                             level: 2,
-                            text: "%1.%2.%3",
-                            alignment: AlignmentType.START,
+                            text: "%3",
+                            alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }
                         ,
                         {
                             level: 3,
-                            text: "%1.%2.%3.%4",
-                            alignment: AlignmentType.START,
+                            text: "%4",
+                            alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }
                     ]
@@ -104,89 +96,6 @@ export class GeneratorService
             }]
         });
 
-        // const doc = new Document({
-        //     creator: "Clippy",
-        //     title: templateDoc.name,
-        //     description: "A brief example of using docx",
-
-        //     styles: {
-
-        //     },
-
-        //     sections: [{
-        //         children: [
-        //             new Paragraph({
-        //                 text: templateDoc.name,
-        //                 heading: "Heading1",
-        //             }),
-
-        //             new Paragraph({}),
-
-        //             new Paragraph({
-        //                 text: "1 Dit is een paragraaf",
-        //                 heading: "Heading1",
-        //             }),
-
-        //             new Paragraph({
-        //                 children: [
-        //                     new TextRun({
-        //                         text: "Dit is wat paragraaf tekst om te testen hoe dit werkt.",
-        //                     })
-        //                 ]
-        //             }),
-
-        //             new Paragraph({
-        //                 children: []
-        //             }),
-
-        //             new Paragraph({
-        //                 text: "1.1 Paragraaf met AI kat",
-        //                 heading: "Heading2",
-        //                 children: [
-                            
-        //                 ],
-        //             }),
-
-        //             new Paragraph({
-        //                 text: "Hier onder heb je een coole foto van een kat die echt niet door AI is gemaakt"
-        //             }),
-
-        //             new Paragraph({
-        //                 children: [
-        //                     new TextRun({
-        //                         break: 1
-        //                     }),
-        //                     new ImageRun({
-        //                         data: buffer,
-        //                         type: "jpg",
-        //                         transformation: {
-        //                             width: 200,
-        //                             height: 200,
-        //                         },
-        //                     }),
-        //                     new TextRun({
-        //                         text: "Foto van niet-AI kat",
-        //                         italics: true,
-        //                         break: 1
-        //                     }),
-        //                     new TextRun({
-        //                         break: 1
-        //                     }),
-        //                 ]
-        //             }),
-
-        //             new Paragraph({
-        //                 children: [
-        //                     new TextRun({
-        //                         text: "Echt heel gaaf hoor.",
-        //                         bold: true
-        //                     })
-        //                 ]
-        //             }),
-        //         ]
-        //     }]
-        // }); 
-
         let folderName: string = __dirname + "/generated";
 
         if (!fs.existsSync(folderName)) 
@@ -194,18 +103,13 @@ export class GeneratorService
             fs.mkdirSync(folderName);
         }
 
-        // const base64StrDoc = await Packer.toBase64String(doc);
-        // let docBuffer = Buffer.from(base64StrDoc, 'base64');
-        // fs.writeFileSync(folderName + "/My Document.docx", docBuffer);
-
         await Packer.toBuffer(doc).then((buffer) => {
             fs.writeFileSync(folderName + "/My Document.docx", buffer);
         });
 
-        const buffer: Buffer = await Packer.toBuffer(doc);
+        const buffer: Buffer = fs.readFileSync(folderName + "/My Document.docx");
         return buffer;
     }
-
 
     private sortDocModules(docModules: TDocplateModule[])
     {

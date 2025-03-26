@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { IGeneratorService, TDocplate } from "../../../../documentor-core/documentor-core";
 import { GeneratorServiceApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class GeneratorService
 {
     private generatorService: IGeneratorService
@@ -13,9 +13,19 @@ export class GeneratorService
         this.generatorService = new GeneratorServiceApi('http://localhost:3005', tokenLocalStorage);
     }
 
-    public async downloadDocplate(docplate: TDocplate)
+    public async getBlobDocx(docplate: TDocplate) : Promise<Blob | undefined>
     {
-        const blobResponse: Blob | undefined = await this.generatorService.getDOCXDocumentData(docplate);
+        return await this.generatorService.getDOCX(docplate);
+    }
+
+    public async getBlobPdf(docplate: TDocplate) : Promise<Blob | undefined>
+    {
+        return await this.generatorService.getPDF(docplate);
+    }
+
+    public async downloadDocx(docplate: TDocplate)
+    {
+        const blobResponse: Blob | undefined = await this.generatorService.getDOCX(docplate);
 
         if (blobResponse)
         {
@@ -25,6 +35,23 @@ export class GeneratorService
             const objectUrl = URL.createObjectURL(blobResponse);
             a.href = objectUrl;
             a.download = 'file.docx';
+            a.click();
+            URL.revokeObjectURL(objectUrl);
+        }
+    }
+
+    public async downloadPdf(docplate: TDocplate)
+    {
+        const blobResponse: Blob | undefined = await this.generatorService.getPDF(docplate);
+
+        if (blobResponse)
+        {
+            console.log(blobResponse);
+
+            const a = document.createElement('a');
+            const objectUrl = URL.createObjectURL(blobResponse);
+            a.href = objectUrl;
+            a.download = 'file.pdf';
             a.click();
             URL.revokeObjectURL(objectUrl);
         }

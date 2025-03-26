@@ -1,4 +1,4 @@
-import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnInit, signal, TemplateRef, WritableSignal } from '@angular/core';
+import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, TemplateRef, WritableSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DocplateService } from '../../services/docplate.service';
 import { TDocplate, TDocplateModule, TModule } from '../../../../../documentor-core/documentor-core';
@@ -10,18 +10,19 @@ import {CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray, DragDropModule, CdkD
 import {MatButtonModule} from '@angular/material/button'
 import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { ModuleService } from '../../services/module.service';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable, Subscription } from 'rxjs';
 import { DocplateModuleEditor } from '../docplate.module.editor';
 import { TDocModuleEditorHierarchy } from './doc-editor-module-hierarchy';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @Component({
   selector: 'app-doc-editor',
-  imports: [NgIf, NgTemplateOutlet, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe],
+  imports: [NgIf, NgTemplateOutlet, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe, PdfViewerModule],
   providers: [],
   templateUrl: './doc-editor.component.html',
   styleUrl: './doc-editor.component.css'
 })
-export class DocEditorComponent implements OnInit {
+export class DocEditorComponent implements OnInit, OnDestroy {
   private idParam: string | null = null;
   @Input()
   public doc: TDocplate | undefined;
@@ -39,24 +40,30 @@ export class DocEditorComponent implements OnInit {
 
   private offcanvasService = inject(NgbOffcanvas);
 
+  private subs: Subscription[] = [];
+
   constructor(private docplateService: DocplateService, private moduleService: ModuleService, private route: ActivatedRoute)
   {
   }
 
   ngOnInit(): void 
   {
-    this.route.paramMap.pipe().subscribe((params) => {
+    this.subs = [];
+
+    const subParamMap = this.route.paramMap.pipe().subscribe((params) => {
       this.idParam = params.get('id');
 
       if (this.idParam != undefined)
       {
-        this.docplateService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
+        const subGet = this.docplateService.get(this.idParam).subscribe((result : TDocplate | undefined) => {
           if (result)
           {
             this.doc = result;
 
-            this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
+            const subDocModulesEditor = this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
               this.docModulesEditorAll = docModulesEditor;
+              console.log( 'hiero:');
+              console.log(docModulesEditor!.length);
 
               if (this.docModulesEditorAll)
               {
@@ -67,20 +74,41 @@ export class DocEditorComponent implements OnInit {
               this.createDocModuleHierarchy();
             });
 
-            this.docplateService.docplateEditingEdited$.subscribe((docplate: TDocplate) => {
+            const subDocplateEditingEdited = this.docplateService.docplateEditingEdited$.subscribe((docplate: TDocplate) => {
               this.updateDocModulesToShow();
             });
 
-            this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => {
+            const subDocModuleEditorCurrent = this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => {
               this.docModuleEditorCurrent = docModuleEditor;
               this.updateDocModulesToShow();
             });
 
+            this.subs.push(subDocModulesEditor);
+            this.subs.push(subDocplateEditingEdited);
+            this.subs.push(subDocModuleEditorCurrent);
+
             this.docplateService.setDocplateEditing(result);
           }
         });
+
+        this.subs.push(subGet);
       }
     });
+
+    this.subs.push(subParamMap);
+  }
+
+  ngOnDestroy(): void {
+    this.docplateService.setDocplateEditing(undefined);
+    this.docModuleEditorCurrent = undefined;
+    this.docModulesEditorAll = [];
+    this.docModulesEditorToShow = [];
+    this.docModulesHierarchy = undefined;
+
+    for (let index = 0; index < this.subs.length; index++) {
+      const sub = this.subs[index];
+      sub.unsubscribe();
+    }
   }
 
   private createDocModuleHierarchy()

@@ -15,7 +15,7 @@
                         <p>[Document code]</p>
                     </div>
                     <div class="col-md-auto">
-                        <p>[Project naam]</p>
+                        <p>{{project?.name}}</p>
                     </div>
                     <div class="col-md-auto">
                         <p>[Opdrachtgever naam]</p>
@@ -44,11 +44,14 @@
                         <a class="d-flex btn btn-primary">Vooruit</a>
                     </div>
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="createPreview()">Preview</a>
+                        <a class="d-flex btn btn-primary" (click)="createPreview()" (click)="openModal(previewModal)">Preview</a>
                     </div>
-                    <div class="col-3">
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary" (click)="downloadDocument()">Download Document</a>
+                    </div>
+                    <!-- <div class="col-3">
                         <a class="d-flex btn btn-primary">Revisies</a>
-                    </div>
+                    </div> -->
                 </div>
 
                 <div class="row justify-content-end">
@@ -61,3 +64,23 @@
 </div>
 <div class="pb-4">
 </div>
+
+<ng-template #previewModal let-modal>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Preview</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+        <pdf-viewer 
+            [src]="pdfSrc"
+            [render-text]="true"
+            [original-size]="false"
+            style="width: 100%; height: 600px"
+            class="border"
+        ></pdf-viewer>
+
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>
+	</div>
+</ng-template>
