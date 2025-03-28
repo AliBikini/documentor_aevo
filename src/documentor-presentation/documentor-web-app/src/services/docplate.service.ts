@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TModule } from "../../../../documentor-core/documentor-core";
 import { from, lastValueFrom, Observable, Subject, Subscription } from "rxjs";
-import { IDocModuleComponent } from "../doc-editor/doc-modules/idoc-module";
+import { DocModuleComponentBase } from "../doc-editor/doc-modules/doc-module-component-base";
 import { ModuleService } from "./module.service";
 import { ApiHttpService } from "../../../../documentor-infrastructure/service-implementations/api/src/api.http.service";
 import axios, { AxiosResponse } from "axios";
@@ -22,14 +22,19 @@ export class DocplateService
     public docModulesEditor$: Observable<DocplateModuleEditor[]| undefined> = this.docModulesEditorSubject.asObservable();
 
     private docplateModulesSnapshots: TDocplateModule[][] = [];
-    private docModuleComponentsEditing: IDocModuleComponent[];
+    private docModuleComponentsEditing: DocModuleComponentBase[];
     private repo: IRepositoryDocplate;
 
-    private docModuleComponentRegistered: Subject<IDocModuleComponent> = new Subject<IDocModuleComponent>();
-    public docModuleComponentRegistered$: Observable<IDocModuleComponent> = this.docModuleComponentRegistered.asObservable();
+    private docModuleComponentRegistered: Subject<DocModuleComponentBase> = new Subject<DocModuleComponentBase>();
+    public docModuleComponentRegistered$: Observable<DocModuleComponentBase> = this.docModuleComponentRegistered.asObservable();
 
     private docplateEditingEditedSubject: Subject<TDocplate> = new Subject<TDocplate>
     public docplateEditingEdited$: Observable<TDocplate> = this.docplateEditingEditedSubject.asObservable();
+
+
+    private isDocplateUnsavedChanges: boolean = false;
+    private isDocplateUnsavedChangesSubject: Subject<boolean> = new Subject<boolean>
+    public isDocplateUnsavedChanges$: Observable<boolean> = this.isDocplateUnsavedChangesSubject.asObservable();
 
     private docplateGoBackOneSnapshot: Subject<TDocplate> = new Subject<TDocplate>
     public docplateGoBackOneSnapshot$: Observable<TDocplate> = this.docplateGoBackOneSnapshot.asObservable();
@@ -70,6 +75,8 @@ export class DocplateService
     {
         this.docplateEditing = docplate;
         this.docplateModulesSnapshots = [];
+        this.isDocplateUnsavedChanges = false;
+        this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
 
         if (docplate)
         {
@@ -166,7 +173,7 @@ export class DocplateService
         }
     }
 
-    public registerDocModuleComponentEditing(docModuleComponent: IDocModuleComponent)
+    public registerDocModuleComponentEditing(docModuleComponent: DocModuleComponentBase)
     {
         this.docModuleComponentsEditing.push(docModuleComponent);
         this.docModuleComponentRegistered.next(docModuleComponent);
@@ -174,7 +181,7 @@ export class DocplateService
 
     public saveDocplateEditing()
     {
-        if (this.docplateEditing)
+        if (this.docplateEditing && this.isDocplateUnsavedChanges)
         {
             console.log(this.docModuleComponentsEditing.length);
 
@@ -201,6 +208,8 @@ export class DocplateService
                 {
                     console.log("result:");
                     console.log(result);
+                    this.isDocplateUnsavedChanges = false;
+                    this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
                     this.docplateEditingEditedSubject.next(this.docplateEditing!);
                     //this.docplateEditing = result;
                 }
@@ -246,6 +255,8 @@ export class DocplateService
 
     public emitEdited()
     {
+        this.isDocplateUnsavedChanges = true;
+        this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
         this.docplateEditingEditedSubject.next(this.docplateEditing!);
     }
 

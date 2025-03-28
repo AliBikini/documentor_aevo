@@ -8,9 +8,9 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
 import { DocModuleImageComponent } from '../doc-module-image/doc-module-image.component';
 import { DocplateService } from '../../../services/docplate.service';
-import { IDocModuleComponent } from '../idoc-module';
 import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-paragraph.component';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
+import { DocModuleComponentBase } from '../doc-module-component-base';
 
 @Component({
   selector: 'app-doc-module',
@@ -27,7 +27,7 @@ export class DocModuleComponent implements OnInit
 {
   @Input()
   public docModuleEditor: DocplateModuleEditor | undefined;
-  public docModuleComponent: IDocModuleComponent | undefined;
+  public docModuleComponent: DocModuleComponentBase | undefined;
 
   public isCollapsed: boolean = true;
 
@@ -38,7 +38,7 @@ export class DocModuleComponent implements OnInit
   ngOnInit(): void {
     if (this.docModuleEditor)
     {
-      this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: IDocModuleComponent) => {
+      this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: DocModuleComponentBase) => {
           if (docModuleComponent.docModuleEditor == this.docModuleEditor)
           {
             this.docModuleComponent = docModuleComponent;
@@ -67,8 +67,13 @@ export class DocModuleComponent implements OnInit
     this.docModuleComponent?.saveChanges();
   }
 
-  public undoChanges()
+  public cancelChanges()
   {
-    this.docModuleComponent?.undoChanges();
+    this.docModuleComponent?.cancelChanges();
+  }
+
+  public undo()
+  {
+    this.docModuleComponent?.undo();
   }
 }

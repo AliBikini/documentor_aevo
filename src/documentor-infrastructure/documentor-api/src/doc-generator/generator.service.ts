@@ -49,21 +49,21 @@ export class GeneratorService
                         },
                         {
                             level: 1,
-                            text: "%2",
+                            text: "%1.%2",
                             alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }
                         ,
                         {
                             level: 2,
-                            text: "%3",
+                            text: "%1.%2.%3",
                             alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }
                         ,
                         {
                             level: 3,
-                            text: "%4",
+                            text: "%1.%2.%3.%4",
                             alignment: AlignmentType.LEFT,
                             format: "decimal"
                         }

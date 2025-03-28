@@ -2,17 +2,18 @@
 Door wat research lijkt het alsof veel mensen van mening zijn dat gebruik maken van functionaliteiten zoals mongoose populate
 niet handig is, omdat dat soort functionaliteiten de core van de solution zal beinvloeden.
 
-- Uitvogelen hoe templates en templateDocs interactie hebben met elkaar
-- Uitvogelen hoe de frontend template, templateDocs en modules presenteerd en de regels van de template volgt
-
-Editor is verantwoordelijk voor het tonen van de templateDoc en de validatie van de template die gekoppeld is aan die templateDoc.
-
-
--- Laatst gedaan: was bezig met indexPosition en refactoring templateDoc naar docplate, en TemplateDocModule+TemplateModule naar DocplateModule.
-
--- Ik heb het probleem dat dat ik '_id' niet kon omzetten naar 'id' opgelost door een klasse aan te maken die voor mij dat doet.
+- Ik heb het probleem dat dat ik '_id' niet kon omzetten naar 'id' opgelost door een klasse aan te maken die voor mij dat doet.
    Alle mongo services gebruiken die klasse om de results van mongoose om te zetten naar de core domain klasses.
    Ik pas het alleen nog niet overal toe, nu alleen bij Docplates en Modules.
 
 Todos:
-- child modules dont get deleted when parent module gets deleted
+- child modules dont get deleted when parent module gets deleted (?)
+
+-----Save, undo, etc:
+-Elke module houdt zelf wijzigingen bij en kan zelf 'save', 'undo', 'redo'(?) doen.
+-Wanneer bij een module 'save' wordt gedaan word er een snapshot opgeslagen vóórdat de wijziging wordt gesaved. Wanneer de gebruiker een wijziging maakt maar nog niet heeft 'saved', dan is er een knop beschrikbaar: 'annuleer wijziging'
+-Een document kan pas gegenereerd worden als alle modules geen unsaved changes hebben.
+-Gebruiker kan op 'save all' klikken in de top bar om alle wijzigingen (dus de wijzigingen van elke module) op te slaan.
+-Daarnaast is er een 'save document' knop om het algehele document op te slaan. Dit stuurt een update opdracht naar api.
+-Wanneer een module verplaatst wordt word dit gemarkeerd als een wijziging, en alle modules die als gevolg ook een positie wijziging hebben gekregen zullen ook worden gemarkeerd als gewijzigd.
+-Modules houden snapshots bij van henzelf om zo 'undo' te kunnen doen.

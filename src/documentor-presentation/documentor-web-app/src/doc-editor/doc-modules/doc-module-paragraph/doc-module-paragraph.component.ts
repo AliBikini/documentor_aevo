@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { IDocModuleComponent } from '../idoc-module';
+import { DocModuleComponentBase, DocModuleComponentDataValue } from '../doc-module-component-base';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { DocplateService } from '../../../services/docplate.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -11,22 +11,22 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
   templateUrl: './doc-module-paragraph.component.html',
   styleUrl: './doc-module-paragraph.component.scss'
 })
-export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
+export class DocModuleParagraphComponent extends DocModuleComponentBase implements OnInit
 {
-  @Input()
-  docModuleEditor: DocplateModuleEditor | undefined;
-  isUnsavedChanges: boolean = false;
-  
-  public header: FormControl = new FormControl();
 
-  public headerValue: TModuleDataValue | undefined;
+  public fcHeader: FormControl = new FormControl();
+
   private keyHeader: string = 'text';
-
-  public headerNumberValue: TModuleDataValue | undefined;
+  private valueDefaultHeader: string = '';
   private keyHeaderNumber: string = 'heading';
+  private valueDefaultHeaderNumber: number = 0;
+
+  public dataValueHeader: DocModuleComponentDataValue | undefined;
+  public dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
 
   constructor (private docplateService: DocplateService)
   {
+    super(docplateService);
   }
 
   ngOnInit(): void 
@@ -37,49 +37,13 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
   ngAfterViewInit(): void {
     if (this.docModuleEditor)
     {
-      if (this.docModuleEditor.docplateModule.moduleData == undefined)
-      {
-        this.docModuleEditor.docplateModule.moduleData = {
-          values: []
-        }
-      }
+      this.dataValueHeader = this.createDataValue(this.keyHeader, this.valueDefaultHeader);
+      this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.valueDefaultHeaderNumber);
 
-      this.docModuleEditor.docplateModule.moduleData?.values.forEach(element => {
-        if (element.key == this.keyHeader)
-        {
-          this.headerValue = element;
-        }
+      this.fcHeader.setValue(this.dataValueHeader?.value);
 
-        if (element.key == this.keyHeaderNumber)
-        {
-          this.headerNumberValue = element;
-        }
-      });
-
-      if (this.headerValue == undefined)
-        {
-          this.headerValue = {
-            key: this.keyHeader,
-            value: ''
-          }
-  
-          this.docModuleEditor.docplateModule.moduleData.values.push(this.headerValue);
-        }
-
-      if (this.headerNumberValue == undefined)
-      {
-        this.headerNumberValue = {
-          key: this.keyHeaderNumber,
-          value: ''
-        }
-
-        this.docModuleEditor.docplateModule.moduleData.values.push(this.headerNumberValue);
-      }
-
-      this.header.setValue(this.headerValue.value);
-
-      this.header.valueChanges.subscribe((sub) => {
-        this.isUnsavedChanges = true;
+      this.fcHeader.valueChanges.subscribe((sub) => {
+        this._isUnsavedChanges = true;
       });
     }
   }
@@ -89,31 +53,31 @@ export class DocModuleParagraphComponent implements IDocModuleComponent, OnInit
     this.docplateService.setDocModuleCurrent(this.docModuleEditor!.docplateModule.uid);
   }
 
-  undoChanges(): void 
+  handleUndoChanges(): void 
   {
-    if (this.isUnsavedChanges)
-    {
-      this.header.setValue(this.headerValue?.value);
-      this.isUnsavedChanges = false;
-    }
   }
 
-  saveChanges(): void 
+  protected override handleCancelChanges(): void 
   {
-    if (this.isUnsavedChanges)
+    this.fcHeader.setValue(this.dataValueHeader?.value);
+  }
+
+  protected override handleUndo(): void {
+    
+  }
+
+  handleSaveChanges(): void 
+  {
+    let headerNumber = 1;
+    let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
+
+    while (docModuleCurrent)
     {
-      let headerNumber = 1;
-      let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
-
-      while (docModuleCurrent)
-      {
-        headerNumber++;
-        docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
-      }
-
-      this.headerValue!.value = this.header.value;
-      this.headerNumberValue!.value = headerNumber;
-      this.isUnsavedChanges = false;
+      headerNumber++;
+      docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
     }
+
+    this.dataValueHeader!.value = this.fcHeader.value;
+    this.dataValueHeaderNumber!.value = headerNumber;
   }
 }

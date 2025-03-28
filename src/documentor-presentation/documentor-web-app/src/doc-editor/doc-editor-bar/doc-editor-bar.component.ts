@@ -27,6 +27,7 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   private subTemplate: Subscription | undefined;
   public docplateModuleSnapshots: TDocplateModule[][] = [];
   public pdfSrc: string = '';
+  public isUnsavedChanges: boolean = false;
 
   private modalService = inject(NgbModal);
 
@@ -57,6 +58,10 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
         {
           this.pdfSrc = "";
         }
+      });
+
+      this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
+        this.isUnsavedChanges = result;
       });
 
       this.docplateModuleSnapshots = this.docplateService.getSnapshots();

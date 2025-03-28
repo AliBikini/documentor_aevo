@@ -14,17 +14,16 @@ export class GeneratorServiceApi implements IGeneratorService
 
     async getDOCX(docplate: TDocplate): Promise<Blob | undefined> 
     {
-        const response: AxiosResponse = await axios.get('http://localhost:3005/generator/' + docplate.id + "/docx", {
+        const response: AxiosResponse = await axios.post('http://localhost:3005/generator/docx', { docplate }, {
             headers: {
-                'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 'Authorization': 'Bearer ' + localStorage.getItem('token'),
             },
-            responseType: "blob"
-        });
+            responseType: 'blob',
+         });
 
         if (response)
         {
-            return response.data as Blob;
+            return response.data;
         }
 
         return undefined;
@@ -32,17 +31,16 @@ export class GeneratorServiceApi implements IGeneratorService
 
     async getPDF(docplate: TDocplate): Promise<Blob | undefined> 
     {
-        const response: AxiosResponse = await axios.get('http://localhost:3005/generator/' + docplate.id + "/pdf", {
+        const response: AxiosResponse = await axios.post('http://localhost:3005/generator/pdf', { docplate }, {
             headers: {
-                'Content-Type': 'application/pdf',
                 'Authorization': 'Bearer ' + localStorage.getItem('token'),
             },
-            responseType: "blob"
-        });
+            responseType: 'blob',
+         });
 
         if (response)
         {
-            return response.data as Blob;
+            return response.data;
         }
 
         return undefined;

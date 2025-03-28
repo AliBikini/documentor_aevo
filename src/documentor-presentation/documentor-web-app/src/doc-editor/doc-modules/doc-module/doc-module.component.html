@@ -31,8 +31,8 @@
 
         <div class="row mt-2">
             <div class="col" *ngIf="docModuleComponent?.isUnsavedChanges">
-                <!-- <a class="btn btn-primary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? '' : 'disabled btn-secondary'" (click)="saveChanges()">Opslaan</a> -->
-                <a class="btn btn-secondary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'btn-warning' : 'disabled'" (click)="undoChanges()">Wijziging annuleren</a>
+                <a class="btn btn-primary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'btn-primary' : 'disabled'" (click)="saveChanges()">Opslaan</a>
+                <a class="btn btn-secondary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
             </div>
         </div>
 

@@ -16,6 +16,12 @@ export class GeneratorModuleImage extends GeneratorModule
         let response = await axios(imageUrl, { responseType: 'arraybuffer' })
         let buffer = Buffer.from(response.data, 'utf-8');
 
+        const widthMax = 605;
+        const heightMax = 900;
+
+        width = Math.min(Math.max(width, 0), widthMax);
+        height = Math.min(Math.max(height, 0), heightMax);
+
         let imageParagraph : Paragraph = new Paragraph({
             children: [
                 new ImageRun({
@@ -25,6 +31,16 @@ export class GeneratorModuleImage extends GeneratorModule
                         width: width,
                         height: height,
                     },
+                    
+                    // floating: {
+                    //     allowOverlap: false,
+                    //     horizontalPosition: {
+                    //         align: "center"
+                    //     },
+                    //     verticalPosition: {
+                    //         align: "center"
+                    //     }
+                    // }
                 }),
             ]
         });

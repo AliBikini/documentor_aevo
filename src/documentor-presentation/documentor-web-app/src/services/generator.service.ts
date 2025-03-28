@@ -29,10 +29,8 @@ export class GeneratorService
 
         if (blobResponse)
         {
-            console.log(blobResponse);
-
             const a = document.createElement('a');
-            const objectUrl = URL.createObjectURL(blobResponse);
+            const objectUrl = URL.createObjectURL(blobResponse as Blob);
             a.href = objectUrl;
             a.download = 'file.docx';
             a.click();

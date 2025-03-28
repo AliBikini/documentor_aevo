@@ -1,13 +1,41 @@
 <div class="row">
     <div class="col">
         <div class="row pb-2">
-            <input type="text" class="form-control pb-2" [formControl]="url" placeholder="URL naar afbeelding...">
+            <div class="col">
+                <label>URL</label>
+                <input type="text" class="form-control pb-2" [formControl]="fcUrl" placeholder="URL naar afbeelding...">
+            </div>
+        </div>
+        <div class="row pb-4">
+            <div class="col">
+                <label>Subtekst</label>
+                <input type="text" class="form-control" [formControl]="fcSubText" placeholder="Subtekst...">
+            </div>
         </div>
         <div class="row">
-            <input type="text" class="form-control" [formControl]="subText" placeholder="Subtekst...">
+            <div class="col">
+                <label>Breedte ({{widthPercentageCurrent}}%)</label>
+                <input type="range" class="form-range" [(ngModel)]="widthPercentageCurrent" (change)="onChangeWidthHeight()">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label>Hoogte ({{heightPercentageCurrent}}%)</label>
+                <input type="range" class="form-range" [(ngModel)]="heightPercentageCurrent" (change)="onChangeWidthHeight()">
+            </div>
         </div>
     </div>
     <div class="col">
-        <img [src]="url.value" class="rounded mx-auto d-block img-fluid mw-50" style="max-height: 250px">
+        <div class="row mt-4">
+            <div class="col">
+                <div class="d-flex justify-content-center">
+                    <label>Voorbeeld</label>
+                </div>
+                <div class="container-fluid d-flex justify-content-center">
+                    <img src="https://t4.ftcdn.net/jpg/02/01/98/73/360_F_201987380_YjR3kPM0PS3hF7Wvn7IBMmW1FWrMwruL.jpg" class="border" [style.height]="(heightMax + heightAdditionalPage) * scalePreview + 'px'" [style.width]="(widthMax + widthAdditionalPage) * scalePreview + 'px'">
+                    <img [src]="fcUrl.value" class="img-2" [style.height]="heightCurrent * scalePreview + 'px'" [style.width]="widthCurrent * scalePreview + 'px'">
+                </div>
+            </div>
+        </div>
     </div>
 </div>

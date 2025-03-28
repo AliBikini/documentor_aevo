@@ -1,0 +1,15 @@
+.container-fluid {
+
+    position: relative;
+  }
+  
+  .bg-1 {
+    background-color: #4CB5F5;
+    color: white;
+  }
+  
+  .img-2 {
+    position: absolute;
+    top: 50%;
+    transform: translate(0%, -50%);
+  }

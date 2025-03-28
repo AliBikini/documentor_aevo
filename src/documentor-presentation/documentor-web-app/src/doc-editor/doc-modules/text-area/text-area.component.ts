@@ -12,7 +12,7 @@ import { delay, Subscription } from 'rxjs';
 export class TextAreaComponent implements OnInit, OnDestroy {
   public editor!: Editor;
   @Input()
-  public html: string = 'Default';
+  public html: string | undefined = 'Default';
 
   @Output() 
   public editorContentUpdated = new EventEmitter<TextAreaComponent>();
@@ -42,6 +42,12 @@ export class TextAreaComponent implements OnInit, OnDestroy {
   getContent(): string
   {
     console.log(this.html);
+
+    if (!this.html)
+    {
+      return '';
+    }
+
     return this.html;
   }
 }
