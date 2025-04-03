@@ -37,12 +37,12 @@
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'">Sla Op</a>
                     </div>
-                    <div class="col-auto">
+                    <!-- <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="undoDocplate()" [ngClass]="docplateModuleSnapshots.length > 0 ? '' : 'disabled'">Terug</a>
                     </div>
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary">Vooruit</a>
-                    </div>
+                    </div> -->
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="createPreview()" (click)="openModal(previewModal)">Preview</a>
                     </div>

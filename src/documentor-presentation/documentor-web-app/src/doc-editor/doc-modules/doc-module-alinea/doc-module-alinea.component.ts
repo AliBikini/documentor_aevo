@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { TextAreaComponent } from '../text-area/text-area.component';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
-import { DocModuleComponentBase, DocModuleComponentDataValue } from '../doc-module-component-base';
+import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
 import { DocplateService } from '../../../services/docplate.service';
 import { NgClass } from '@angular/common';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
@@ -12,7 +12,7 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
   templateUrl: './doc-module-alinea.component.html',
   styleUrl: './doc-module-alinea.component.css'
 })
-export class DocModuleAlineaComponent extends DocModuleComponentBase implements OnInit, AfterViewInit
+export class DocModuleAlineaComponent extends DocModuleComponentBase implements AfterViewInit
 {
 
   public htmlContent: string | undefined;
@@ -27,19 +27,12 @@ export class DocModuleAlineaComponent extends DocModuleComponentBase implements 
     super(docplateService);
   }
 
-  ngOnInit(): void 
-  {
-    this.docplateService.registerDocModuleComponentEditing(this);
-  }
-
   ngAfterViewInit(): void 
   {
     if (this.docModuleEditor)
       {
         this.dataValueText = this.createDataValue(this.keyTextValue, this.valueDefaultTextValue);
-        console.log("tadaa:");
-        console.log(this.dataValueText);
-        this.htmlContent = this.dataValueText!.value;
+        this.htmlContent = this.dataValueText!.getValueDataValue();
       }
   }
 
@@ -48,31 +41,31 @@ export class DocModuleAlineaComponent extends DocModuleComponentBase implements 
     this.textAreaComponent = textAreaComponent;
     this.htmlContent = textAreaComponent.getContent();
 
-    if (this.htmlContent != this.dataValueText!.value)
+    if (this.htmlContent != this.dataValueText!.getValueDataValue())
     {
-      this._isUnsavedChanges = true;
+      this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change)
     }
   }
 
   protected override handleCancelChanges(): void 
   {
-    this.htmlContent = this.dataValueText?.value;
+    this.htmlContent = this.dataValueText?.getValueDataValue();
     this.textAreaComponent?.setContent(this.htmlContent!);
   }
 
-  protected override handleUndo(): void 
+  protected override handleVersionChange(indexVersion: number): void 
   {
-    
+    this.htmlContent = this.dataValueText?.getValue(indexVersion);
+    this.textAreaComponent?.setContent(this.htmlContent!);
   }
 
-  handleSaveChanges(): void 
+  protected override handleApplyChanges(): void 
   {
     if (this.dataValueText)
     {
-      if (this.dataValueText.value != this.htmlContent)
+      if (this.dataValueText.getValueDataValue() != this.htmlContent)
       {
-        this.docplateService.saveSnapshotCurrent();
-        this.dataValueText.value = this.htmlContent;
+        this.dataValueText.setValue(this.htmlContent);
       }
     }
   }

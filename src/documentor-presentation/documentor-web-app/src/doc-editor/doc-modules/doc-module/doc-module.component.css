@@ -1,5 +1,23 @@
+.docModule {
+    background-color: #fafafa;
+}
+
 .docModuleUnsaved {
     border-style: dashed;
     border-width: 2px;
-    border-color: orange;
+    border-color: #a1a1a1;
+}
+
+.docModuleDeleted {
+    background-color: #ffd4d4;
+}
+
+.docModuleEdited {
+    background-color: #fff3cc;
+}
+
+.docModuleAdded {
+    border-width: 2px;
+    border-color: #2fa337;
+    background-color: #cef2d0;
 }

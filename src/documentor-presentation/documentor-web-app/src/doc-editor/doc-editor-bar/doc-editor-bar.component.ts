@@ -95,7 +95,8 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   public downloadDocument()
   {
-    this.generatorService.downloadDocx(this.doc!);
+    const docplate = this.docplateService.getDocplatePreview();
+    this.generatorService.downloadDocx(docplate);
   }
 
   public createPreview()

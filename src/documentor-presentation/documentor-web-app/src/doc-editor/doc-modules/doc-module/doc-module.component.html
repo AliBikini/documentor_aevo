@@ -1,5 +1,10 @@
-<div class="docModule dragDrop-box container bg-light mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'docModuleUnsaved' : ''">
-    <div class="row">
+<div class="docModule dragDrop-box container mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
+                            [class.docModuleUnsaved]="docModuleComponent?.isUnappliedChanges" 
+                            [class.docModuleAdded]="isMarkedAdded"
+                            [class.docModuleEdited]="isMarkedEdited && !isMarkedDeleted" 
+                            [class.docModuleDeleted]="isMarkedDeleted"
+                            >
+    <div class="row p-1">
         <div class="col">
                 <a class="btn p-2 w-100 text-start"
                     (click)="toggleIsCollapsed()"
@@ -9,13 +14,27 @@
                     <h5>{{docModuleEditor.module.name}}</h5>
                 </a>
         </div>
-        <div class="col-2 me-2 d-flex justify-content-end me-4">
+
+        <div class="col-auto d-flex justify-content-end">
             <div class="row">
-                <div class="col p-1">
-                    <a class="btn btn-primary" (click)="deleteThisModule()">X</a>
+                <div class="col">
+                    <a class="btn btn-primary" (click)="undo()" [ngClass]="docModuleComponent?.isUndoPossible ? '' : 'disabled'">Undo</a>
                 </div>
-                <div class="col p-1 dragDrop-handle" cdkDragHandle>
+
+                <div class="col">
+                    <a class="btn btn-primary" (click)="redo()" [ngClass]="docModuleComponent?.isRedoPossible ? '' : 'disabled'">Redo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-auto d-flex justify-content-end">
+            <div class="row">
+                <div class="col dragDrop-handle me-3" cdkDragHandle>
                     <a class="btn btn-primary">D</a>
+                </div>
+
+                <div class="col">
+                    <a class="btn btn-primary" (click)="delete()">X</a>
                 </div>
             </div>
         </div>
@@ -30,17 +49,14 @@
         </div>
 
         <div class="row mt-2">
-            <div class="col" *ngIf="docModuleComponent?.isUnsavedChanges">
-                <a class="btn btn-primary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'btn-primary' : 'disabled'" (click)="saveChanges()">Opslaan</a>
-                <a class="btn btn-secondary me-2" [ngClass]="docModuleComponent?.isUnsavedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
+            <div class="col">
+                <a class="btn btn-primary me-2" *ngIf="docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()">Toepassen</a>
+                <a class="btn btn-secondary me-2" *ngIf="docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
+            </div>
+            <div class="col d-flex justify-content-end">
+                <a class="btn btn-secondary me-2" *ngIf="docModuleComponent?.isEdited" (click)="reset()">Reset</a>
             </div>
         </div>
 
-        <!-- <div *ngIf="docModuleComponent">
-            <p>
-                Found component
-            </p>
-        </div> -->
     </div>
 </div>
-

@@ -28,7 +28,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
   public doc: TDocplate | undefined;
 
   public docModulesEditorAll: DocplateModuleEditor[] | undefined;
-  public docModulesEditorToShow: DocplateModuleEditor[] | undefined;
+  public docModulesEditorShowing: DocplateModuleEditor[] | undefined;
   public docModuleEditorCurrent: DocplateModuleEditor | undefined;
   public docModulesHierarchy: TDocModuleEditorHierarchy[] | undefined;
   public isShowOffcanvas: boolean = false;
@@ -62,30 +62,28 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
             const subDocModulesEditor = this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
               this.docModulesEditorAll = docModulesEditor;
-              console.log( 'hiero:');
-              console.log(docModulesEditor!.length);
 
               if (this.docModulesEditorAll)
               {
                 this.docModulesEditorAll = this.getSortedDocModulesEditor(this.docModulesEditorAll);
               }
 
-              this.updateDocModulesToShow();
               this.createDocModuleHierarchy();
-            });
-
-            const subDocplateEditingEdited = this.docplateService.docplateEditingEdited$.subscribe((docplate: TDocplate) => {
-              this.updateDocModulesToShow();
             });
 
             const subDocModuleEditorCurrent = this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => {
               this.docModuleEditorCurrent = docModuleEditor;
-              this.updateDocModulesToShow();
+              this.updateDocModulesPath();
             });
 
-            this.subs.push(subDocModulesEditor);
-            this.subs.push(subDocplateEditingEdited);
+            const subDocModulesEditorShowing = this.docplateService.docModulesEditorShowing$.subscribe((docModulesEditorShowing: DocplateModuleEditor[]) => {
+              this.docModulesEditorShowing = this.getSortedDocModulesEditor(docModulesEditorShowing);
+              console.log("editorsshowing: " + this.docModulesEditorShowing?.length);
+            })
+
             this.subs.push(subDocModuleEditorCurrent);
+            this.subs.push(subDocModulesEditorShowing);
+            this.subs.push(subDocModulesEditor);
 
             this.docplateService.setDocplateEditing(result);
           }
@@ -102,7 +100,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
     this.docplateService.setDocplateEditing(undefined);
     this.docModuleEditorCurrent = undefined;
     this.docModulesEditorAll = [];
-    this.docModulesEditorToShow = [];
+    this.docModulesEditorShowing = [];
     this.docModulesHierarchy = undefined;
 
     for (let index = 0; index < this.subs.length; index++) {
@@ -187,26 +185,6 @@ export class DocEditorComponent implements OnInit, OnDestroy {
     this.pathModules = path;
   }
 
-  private updateDocModulesToShow()
-  {
-    let docModules: DocplateModuleEditor[];
-
-    if (this.docModuleEditorCurrent)
-    {
-      console.log('parent:');
-      console.log(this.docModuleEditorCurrent);
-      docModules = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
-      console.log(docModules);
-    }
-    else
-    {
-      docModules = this.docplateService.getDocModulesWithParent(undefined);
-    }
-
-    this.docModulesEditorToShow = this.getSortedDocModulesEditor(docModules);
-    this.updateDocModulesPath();
-  }
-
   private getSortedDocModulesEditor(docModules: DocplateModuleEditor[]) : DocplateModuleEditor[]
   {
     const docModulesEditorSorted: DocplateModuleEditor[] = [];
@@ -243,13 +221,13 @@ export class DocEditorComponent implements OnInit, OnDestroy {
   drop(event: CdkDragDrop<string[]>) {
     this.docplateService.saveSnapshotCurrent();
 
-    moveItemInArray(this.docModulesEditorToShow!, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.docModulesEditorShowing!, event.previousIndex, event.currentIndex);
     const indexesNonSortedDone: number[] = [];
 
     const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
 
-    for (let index = 0; index < this.docModulesEditorToShow!.length; index++) {
-      const element = this.docModulesEditorToShow![index];
+    for (let index = 0; index < this.docModulesEditorShowing!.length; index++) {
+      const element = this.docModulesEditorShowing![index];
 
       let indexNonSorted = -1;
 
@@ -336,7 +314,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
             let positionHighest = -1;
             let uidHighest = -1;
 
-            this.docModulesEditorToShow!.forEach(element => {
+            this.docModulesEditorShowing!.forEach(element => {
               if (element.docplateModule.position > positionHighest)
               {
                 positionHighest = element.docplateModule.position;
@@ -366,7 +344,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
             this.docplateService.getDocplateEditing()!.docplateData.docplateModules.push(docplateModuleNew);
             this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
 
-            this.updateDocModulesToShow();
+            //this.updateDocModulesToShow();
         }
     });
   }

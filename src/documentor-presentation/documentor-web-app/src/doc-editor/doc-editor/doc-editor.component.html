@@ -76,7 +76,7 @@
     <div class="row">
         <div class="col">
             <div cdkDropList class="dragDrop-list" (cdkDropListDropped)="drop($event)">
-                <div *ngFor="let docModuleEditor of docModulesEditorToShow">
+                <div *ngFor="let docModuleEditor of docModulesEditorAll">
                     <div>
                         <app-doc-module [docModuleEditor]="docModuleEditor"></app-doc-module>
                     </div>

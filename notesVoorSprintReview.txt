@@ -1,6 +1,7 @@
 Ontwikkelingen:
 - Afbeelding module iets meer controle gegeven en een duidelijkere preview
 - Gelukt om paragraaf nummering werkend te krijgen. Had een technische reden waarom het eerst niet werkte. Ik heb gevonden dat het in word te vinden is door: rmb op paragraaf nmr -> 'Adjust List Indents'
+- Gewerkt aan undo, redo, save & cancel bij modules.
 
 Problemen/uitdagingen:
 - Afbeelding centreren gaat normaal gezien via wordt met text wrapping. Alleen dit toepassen met de generator is lastig omdat de generate geen fijne controle heeft over de positie van de afbeelding plus de posities van de tekst. Hierdoor is centreren lastig. Centreren absolute vereiste of niet?

@@ -1,28 +1,99 @@
-import { Component, Input } from "@angular/core";
+import { AfterViewInit, Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { TDocplateModule, TModuleDataValue } from "../../../../../documentor-core/documentor-core";
 import { DocplateModuleEditor } from "../docplate.module.editor";
 import { DocplateService } from "../../services/docplate.service";
+import { Observable, Subject } from "rxjs";
+
+export enum DocModuleComponentBaseChangeType
+{
+    Change,
+    VersionChange
+}
 
 @Component({
     template: ''
 })
-export abstract class DocModuleComponentBase
+export abstract class DocModuleComponentBase implements OnDestroy, OnInit
 {
     @Input()
     public docModuleEditor!: DocplateModuleEditor;
-    protected _isUnsavedChanges: boolean;
+    private _isUnappliedChanges: boolean;
+    private _isEdited: boolean;
     private _dataValues: DocModuleComponentDataValue[];
     protected _docplateService: DocplateService;
+
+    protected _versionCount: number;
+    protected _changeTypeCurrent: DocModuleComponentBaseChangeType;
+    protected _indexVersionCurrent: number;
+    protected _indexVersionSavedLast: number;
     
+    private _isEditedSubject: Subject<boolean> = new Subject();
+    public isEdited$: Observable<boolean> = this._isEditedSubject.asObservable();
+
+    private _stateDataSubject: Subject<TDocModuleComponentBaseStateData> = new Subject();
+    public stateData$: Observable<TDocModuleComponentBaseStateData> = this._stateDataSubject.asObservable();
+
     constructor(docplateService: DocplateService)
     {
         this._docplateService = docplateService;
-        this._isUnsavedChanges = false;
+        this._isUnappliedChanges = false;
+        this._isEdited = false;
         this._dataValues = [];
+        this._versionCount = 0;
+        this._indexVersionCurrent = 0;
+        this._indexVersionSavedLast = 0;
+        this._changeTypeCurrent = DocModuleComponentBaseChangeType.Change;
+    }
+
+    ngOnInit(): void {
+        this._docplateService.registerDocModuleComponentEditing(this);
+    }
+
+    ngOnDestroy(): void 
+    {
+        this.emitStateData();
+    }
+
+    private emitStateData()
+    {
+        const stateData: TDocModuleComponentBaseStateData = {
+            dataValues: this._dataValues,
+            changeTypeCurrent: this._changeTypeCurrent,
+            docModuleEditor: this.docModuleEditor,
+            indexVersionCurrent: this._indexVersionCurrent,
+            indexVersionSavedLast: this._indexVersionSavedLast,
+            isEdited: this._isEdited,
+            isUnappliedChanges: this._isUnappliedChanges,
+            versionCount: this._versionCount
+        };
+
+        this._stateDataSubject.next(stateData);
+    }
+
+    public applyStateData(stateData: TDocModuleComponentBaseStateData)
+    {
+        this._dataValues = stateData.dataValues;
+        this._changeTypeCurrent = stateData.changeTypeCurrent;
+        //this.docModuleEditor = stateData.docModuleEditor;
+        this._indexVersionCurrent = stateData.indexVersionSavedLast;
+        this._indexVersionSavedLast = stateData.indexVersionSavedLast;
+        //this._isEdited = stateData.isEdited;
+        //this._isUnappliedChanges = stateData.isUnappliedChanges;
+        this._versionCount = stateData.versionCount;
+
+        console.log('data values statedata applied:');
+        console.log(this._dataValues);
     }
 
     public createDataValue(key: string, valueDefault: any) : DocModuleComponentDataValue | undefined
     {
+        const dataValueExisting = this.getDataValue(key);
+
+        if (dataValueExisting)
+        {
+            return dataValueExisting;
+        }
+
         const dataValue = new DocModuleComponentDataValue(key, valueDefault, this.docModuleEditor!.docplateModule);
         this._dataValues.push(dataValue);
         return dataValue;
@@ -44,40 +115,138 @@ export abstract class DocModuleComponentBase
 
     public cancelChanges()
     {
-        if (this._isUnsavedChanges)
+        if (this._isUnappliedChanges)
         {
             this.handleCancelChanges();
-            this._isUnsavedChanges = false;
+            this._isUnappliedChanges = false;
+            this._indexVersionCurrent = this._indexVersionSavedLast;
         }
     }
 
-    public saveChanges()
+    public applyChanges()
     {
-        if (this._isUnsavedChanges)
+        if (this._isUnappliedChanges)
         {
-            this.handleSaveChanges();
+            this.handleApplyChanges();
+
+            if (this._changeTypeCurrent == DocModuleComponentBaseChangeType.Change)
+            {
+                for (let index = 0; index < this._dataValues.length; index++) 
+                {
+                    const element = this._dataValues[index];
+                    element.removeHistoryFromIndexOnwards(this._indexVersionCurrent + 1);
+                    element.addCurrentValueToHistory();
+                    element.logHistory();
+                }
+
+                this._versionCount++;
+
+                if (this._indexVersionCurrent != 0)
+                {
+                    this._versionCount -= this._indexVersionCurrent;
+                    this._indexVersionCurrent = 0;
+                }
+            }
+
             this._docplateService.emitEdited();
-            this._isUnsavedChanges = false;
+            this._isEdited = true;
+            this._isEditedSubject.next(this._isEdited);
+            this._isUnappliedChanges = false;
+            this._indexVersionSavedLast = this._indexVersionCurrent;
         }
     }
 
     public undo()
     {
-        this.handleUndo();
+        this._indexVersionCurrent++;
+
+        if (this._indexVersionCurrent > this._versionCount)
+        {
+            this._indexVersionCurrent = this._versionCount;
+        }
+
+        this.handleVersionChange(this._indexVersionCurrent);
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.VersionChange);
+        this._docplateService.emitEdited();
+
+        console.log(this._indexVersionCurrent);
+        console.log(this._dataValues);
+    }
+
+    public redo()
+    {
+        this._indexVersionCurrent--;
+
+        if (this._indexVersionCurrent < 0)
+        {
+            this._indexVersionCurrent = 0;
+        }
+
+        this.handleVersionChange(this._indexVersionCurrent);
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.VersionChange);
         this._docplateService.emitEdited();
     }
 
-    protected abstract handleCancelChanges(): void
-    protected abstract handleSaveChanges(): void
-    protected abstract handleUndo(): void
-    
-    protected markUnsavedChanges() : void
+    public reset()
     {
-        this._isUnsavedChanges = true;
+        this.cancelChanges();
+        
+        this._indexVersionCurrent = this._versionCount;
+        this.handleVersionChange(this._indexVersionCurrent);
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+
+        this.applyChanges();
+
+        for (let index = 0; index < this._dataValues.length; index++) 
+        {
+            const element = this._dataValues[index];
+            element.removeHistoryFromIndexOnwards(0);
+        }
+
+        this._versionCount = 0;
+        this._indexVersionCurrent = 0;
+        this._indexVersionSavedLast = 0;
+
+        this._isEdited = false;
+        this._isEditedSubject.next(this._isEdited);
     }
 
-    public get isUnsavedChanges() : boolean {
-        return this._isUnsavedChanges;
+    protected abstract handleCancelChanges(): void
+    protected abstract handleApplyChanges(): void
+    protected abstract handleVersionChange(indexVersion: number): void
+    
+    protected markUnappliedChanges(changeType: DocModuleComponentBaseChangeType) : void
+    {
+        this._changeTypeCurrent = changeType;
+        this._isUnappliedChanges = true;
+    }
+
+    public get isUnappliedChanges() : boolean {
+        return this._isUnappliedChanges;
+    }
+
+    public get isUndoPossible() : boolean 
+    {
+        if (this._indexVersionCurrent < this._versionCount)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    public get isRedoPossible() : boolean 
+    {
+        if (this._indexVersionCurrent > 0)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    public get isEdited() : boolean {
+        return this._isEdited;
     }
 }
 
@@ -86,11 +255,13 @@ export class DocModuleComponentDataValue
     private _key: string;
     private _valueDefault: string;
     private _dataValue: TModuleDataValue | undefined;
+    private _valueHistory: any[] = [];
 
     constructor(key: string, valueDefault: any, docModule: TDocplateModule)
     {
         this._key = key;
         this._valueDefault = valueDefault;
+        this._valueHistory = [];
 
         this.initialize(docModule);
     }
@@ -120,6 +291,8 @@ export class DocModuleComponentDataValue
             docModule.moduleData.values.push(dataValueNew);
             this._dataValue = dataValueNew;
         }
+
+        this.addCurrentValueToHistory();
     }
 
     public get key() : string 
@@ -132,17 +305,7 @@ export class DocModuleComponentDataValue
         return this._key;
     }
 
-    public get value() : any 
-    {
-        if (this._dataValue)
-        {
-            return this._dataValue.value;
-        }
-
-        return this._valueDefault;
-    }
-
-    public set value(value: any)
+    public setValue(value: any): void
     {
         if (this._dataValue)
         {
@@ -153,4 +316,66 @@ export class DocModuleComponentDataValue
             console.error("No datavalue, key: " + this._key);
         }
     }
+
+    public addCurrentValueToHistory()
+    {
+        if (this._dataValue)
+        {
+            this._valueHistory.push(this._dataValue.value);
+        }
+    }
+
+    public removeHistoryFromIndexOnwards(index: number)
+    {
+        this._valueHistory.splice(this._valueHistory.length + 1 - index);
+    }
+
+    public getValue(indexValue: number): any
+    {
+        if (this._valueHistory.length == 0)
+        {
+            return this._dataValue?.value;
+        }
+
+        if (indexValue >= this._valueHistory.length)
+        {
+            return this._valueHistory[0];
+        }
+
+        if (indexValue < 0)
+        {
+            return this._dataValue?.value;
+        }
+
+        return this._valueHistory[(this._valueHistory.length - 1) - indexValue];
+    }
+
+    public getValueDataValue() : any
+    {
+        return this._dataValue?.value;
+    }
+
+    public getValueHistoryCount(): number
+    {
+        return this._valueHistory.length;
+    }
+
+    public logHistory()
+    {
+        console.log("history: ");
+        console.log(this._valueHistory);
+    }
+}
+
+export type TDocModuleComponentBaseStateData = 
+{
+    docModuleEditor: DocplateModuleEditor;
+    isUnappliedChanges: boolean;
+    isEdited: boolean;
+    dataValues: DocModuleComponentDataValue[];
+
+    versionCount: number;
+    changeTypeCurrent: DocModuleComponentBaseChangeType;
+    indexVersionCurrent: number;
+    indexVersionSavedLast: number;
 }

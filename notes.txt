@@ -13,7 +13,10 @@ Todos:
 -Elke module houdt zelf wijzigingen bij en kan zelf 'save', 'undo', 'redo'(?) doen.
 -Wanneer bij een module 'save' wordt gedaan word er een snapshot opgeslagen vóórdat de wijziging wordt gesaved. Wanneer de gebruiker een wijziging maakt maar nog niet heeft 'saved', dan is er een knop beschrikbaar: 'annuleer wijziging'
 -Een document kan pas gegenereerd worden als alle modules geen unsaved changes hebben.
--Gebruiker kan op 'save all' klikken in de top bar om alle wijzigingen (dus de wijzigingen van elke module) op te slaan.
+-(onnodig?) Gebruiker kan op 'save all' klikken in de top bar om alle wijzigingen (dus de wijzigingen van elke module) op te slaan.
 -Daarnaast is er een 'save document' knop om het algehele document op te slaan. Dit stuurt een update opdracht naar api.
 -Wanneer een module verplaatst wordt word dit gemarkeerd als een wijziging, en alle modules die als gevolg ook een positie wijziging hebben gekregen zullen ook worden gemarkeerd als gewijzigd.
 -Modules houden snapshots bij van henzelf om zo 'undo' te kunnen doen.
+
+-Zorg ervoor dat markDeleted modules echt verwijderd worden op save.
+-Zorg ervoor dat alle mark... geupdate worden wanneer er op save wordt geklikt

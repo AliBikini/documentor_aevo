@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
-import { DocModuleComponentDataValue, DocModuleComponentBase } from '../doc-module-component-base';
+import { DocModuleComponentDataValue, DocModuleComponentBase, DocModuleComponentBaseChangeType } from '../doc-module-component-base';
 import { DocplateService } from '../../../services/docplate.service';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { Validators } from 'ngx-editor';
@@ -12,7 +12,7 @@ import { Validators } from 'ngx-editor';
   templateUrl: './doc-module-image.component.html',
   styleUrl: './doc-module-image.component.scss'
 })
-export class DocModuleImageComponent extends DocModuleComponentBase implements AfterViewInit, OnInit {
+export class DocModuleImageComponent extends DocModuleComponentBase implements AfterViewInit {
 
   public fcUrl: FormControl = new FormControl();
   public fcSubText: FormControl = new FormControl();
@@ -46,10 +46,6 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
     this.heightPercentageCurrent = 50;
   }
 
-  ngOnInit(): void {
-    this.docplateService.registerDocModuleComponentEditing(this);
-  }
-
   ngAfterViewInit(): void {
     if (this.docModuleEditor)
     {
@@ -58,15 +54,11 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
       this.createDataValue(this.keyWidth, this.widthMax / 2);
       this.createDataValue(this.keyHeight, this.heightMax / 4);
 
-      console.log("---hier:");
-      console.log(this.getDataValue(this.keyWidth)?.value);
-      console.log("---");
+      this.fcUrl.setValue(this.getDataValue(this.keyUrl)?.getValue(0));
+      this.fcSubText.setValue(this.getDataValue(this.keySubtext)?.getValue(0));
 
-      this.fcUrl.setValue(this.getDataValue(this.keyUrl)?.value);
-      this.fcSubText.setValue(this.getDataValue(this.keySubtext)?.value);
-
-      this.widthCurrent = this.getDataValue(this.keyWidth)?.value;
-      this.heightCurrent = this.getDataValue(this.keyHeight)?.value;
+      this.widthCurrent = this.getDataValue(this.keyWidth)?.getValue(0);
+      this.heightCurrent = this.getDataValue(this.keyHeight)?.getValue(0);
 
       this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
       this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
@@ -74,11 +66,11 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
       this.updateWidthHeightCurrent();
 
       this.fcUrl.valueChanges.subscribe((sub) => {
-        this._isUnsavedChanges = true;
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
 
       this.fcSubText.valueChanges.subscribe((sub) => {
-        this._isUnsavedChanges = true;
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
     }
   }
@@ -86,7 +78,7 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
   public onChangeWidthHeight()
   {
     this.updateWidthHeightCurrent();
-    this.markUnsavedChanges();
+    this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
   private updateWidthHeightCurrent()
@@ -103,31 +95,33 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
 
   protected override handleCancelChanges(): void 
   {
-    this.fcUrl.setValue(this.getDataValue(this.keyUrl)!.value);
-    this.fcSubText.setValue(this.getDataValue(this.keySubtext)!.value);
-    this.widthCurrent = this.getDataValue(this.keyWidth)?.value;
-    this.heightCurrent = this.getDataValue(this.keyHeight)?.value;
+    this.fcUrl.setValue(this.getDataValue(this.keyUrl)!.getValue(0));
+    this.fcSubText.setValue(this.getDataValue(this.keySubtext)!.getValue(0));
+    this.widthCurrent = this.getDataValue(this.keyWidth)?.getValue(0);
+    this.heightCurrent = this.getDataValue(this.keyHeight)?.getValue(0);
 
     this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
     this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
 
-    console.log("wadaw");
-    console.log(this.widthCurrent);
-
     this.updateWidthHeightCurrent();
   }
 
-  handleSaveChanges(): void 
+  protected override handleApplyChanges(): void 
   {
-    this.getDataValue(this.keyUrl)!.value = this.fcUrl.value;
-    this.getDataValue(this.keySubtext)!.value = this.fcSubText.value;
-    this.getDataValue(this.keyWidth)!.value = this.widthCurrent;
-    this.getDataValue(this.keyHeight)!.value = this.heightCurrent;
-    this._isUnsavedChanges = false;
+    this.getDataValue(this.keyUrl)!.setValue = this.fcUrl.value;
+    this.getDataValue(this.keySubtext)!.setValue = this.fcSubText.value;
+    this.getDataValue(this.keyWidth)!.setValue(this.widthCurrent);
+    this.getDataValue(this.keyHeight)!.setValue(this.heightCurrent);
   }
 
-  protected override handleUndo(): void 
+  protected override handleVersionChange(indexVersion: number): void 
   {
+    this.fcUrl.setValue(this.getDataValue(this.keyUrl)?.getValue(indexVersion));
+    this.fcSubText.setValue(this.getDataValue(this.keySubtext)?.getValue(indexVersion));
+    this.widthCurrent = this.getDataValue(this.keyWidth)?.getValue(indexVersion);
+    this.heightCurrent = this.getDataValue(this.keyHeight)?.getValue(indexVersion);
 
+    this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
+    this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
   }
 }

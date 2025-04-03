@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { DocModuleComponentBase, DocModuleComponentDataValue } from '../doc-module-component-base';
+import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
 import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-core/documentor-core';
 import { DocplateService } from '../../../services/docplate.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -11,7 +11,7 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
   templateUrl: './doc-module-paragraph.component.html',
   styleUrl: './doc-module-paragraph.component.scss'
 })
-export class DocModuleParagraphComponent extends DocModuleComponentBase implements OnInit
+export class DocModuleParagraphComponent extends DocModuleComponentBase
 {
 
   public fcHeader: FormControl = new FormControl();
@@ -29,21 +29,17 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase implemen
     super(docplateService);
   }
 
-  ngOnInit(): void 
-  {
-    this.docplateService.registerDocModuleComponentEditing(this);
-  }
-
   ngAfterViewInit(): void {
     if (this.docModuleEditor)
     {
       this.dataValueHeader = this.createDataValue(this.keyHeader, this.valueDefaultHeader);
       this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.valueDefaultHeaderNumber);
 
-      this.fcHeader.setValue(this.dataValueHeader?.value);
+      this.fcHeader.setValue(this.dataValueHeader?.getValue(0));
 
       this.fcHeader.valueChanges.subscribe((sub) => {
-        this._isUnsavedChanges = true;
+        console.log("vcxvxc");
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
     }
   }
@@ -53,20 +49,18 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase implemen
     this.docplateService.setDocModuleCurrent(this.docModuleEditor!.docplateModule.uid);
   }
 
-  handleUndoChanges(): void 
-  {
-  }
-
   protected override handleCancelChanges(): void 
   {
-    this.fcHeader.setValue(this.dataValueHeader?.value);
+    this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
   }
 
-  protected override handleUndo(): void {
-    
+  protected override handleVersionChange(indexVersion: number): void {
+    console.log('paragraph:');
+    console.log(this.dataValueHeader);
+    this.fcHeader.setValue(this.dataValueHeader!.getValue(indexVersion));
   }
 
-  handleSaveChanges(): void 
+  protected override handleApplyChanges(): void 
   {
     let headerNumber = 1;
     let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
@@ -77,7 +71,7 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase implemen
       docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
     }
 
-    this.dataValueHeader!.value = this.fcHeader.value;
-    this.dataValueHeaderNumber!.value = headerNumber;
+    this.dataValueHeader!.setValue(this.fcHeader.value);
+    this.dataValueHeaderNumber!.setValue(headerNumber);
   }
 }
