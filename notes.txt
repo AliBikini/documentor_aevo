@@ -18,5 +18,6 @@ Todos:
 -Wanneer een module verplaatst wordt word dit gemarkeerd als een wijziging, en alle modules die als gevolg ook een positie wijziging hebben gekregen zullen ook worden gemarkeerd als gewijzigd.
 -Modules houden snapshots bij van henzelf om zo 'undo' te kunnen doen.
 
--Zorg ervoor dat markDeleted modules echt verwijderd worden op save.
--Zorg ervoor dat alle mark... geupdate worden wanneer er op save wordt geklikt
+x-Zorg ervoor dat markDeleted modules echt verwijderd worden op save.
+x-Zorg ervoor dat alle mark... geupdate worden wanneer er op save wordt geklikt
+-Zorg ervoor dat de gebruiker bij ge-editte modules niet weg kan navigeren

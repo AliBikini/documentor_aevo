@@ -20,6 +20,7 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
     private _isUnappliedChanges: boolean;
     private _isEdited: boolean;
     private _dataValues: DocModuleComponentDataValue[];
+    private _dataValueTitle: DocModuleComponentDataValue | undefined;
     protected _docplateService: DocplateService;
 
     protected _versionCount: number;
@@ -80,9 +81,6 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         //this._isEdited = stateData.isEdited;
         //this._isUnappliedChanges = stateData.isUnappliedChanges;
         this._versionCount = stateData.versionCount;
-
-        console.log('data values statedata applied:');
-        console.log(this._dataValues);
     }
 
     public createDataValue(key: string, valueDefault: any) : DocModuleComponentDataValue | undefined
@@ -247,6 +245,31 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
 
     public get isEdited() : boolean {
         return this._isEdited;
+    }
+
+    public set isEdited(v: boolean) {
+        this._isEdited = v;
+    }
+
+    protected setTitleDataValue(dataValue: DocModuleComponentDataValue | undefined)
+    {
+        this._dataValueTitle = dataValue;
+    }
+
+    public get dataValueTitle() : DocModuleComponentDataValue | undefined {
+        return this._dataValueTitle;
+    }
+
+    public get nameDocModule() : string
+    {
+        let name: string = this.docModuleEditor.module.name;
+
+        if (this._dataValueTitle)
+        {
+            name = name + ": " + this._dataValueTitle.getValueDataValue();
+        }
+
+        return name;
     }
 }
 

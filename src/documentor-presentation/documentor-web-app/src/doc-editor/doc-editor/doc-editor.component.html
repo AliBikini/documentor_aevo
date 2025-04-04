@@ -26,12 +26,12 @@
                 <li>
                     <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
                         <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''">
-                            {{data.docModuleEditor.module?.name}}
+                            {{data.docModuleEditor.docModuleComponent?.nameDocModule.toString()}}
                         </a>
                     </div>
 
                     <ng-template #other>
-                        {{data.docModuleEditor.module?.name}}
+                        {{data.docModuleEditor.docModuleComponent?.nameDocModule.toString()}}
                     </ng-template>
                 
                     <ng-container *ngIf="data.children">

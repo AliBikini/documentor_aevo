@@ -27,7 +27,6 @@ export class DocModuleComponent implements OnInit
 {
   @Input()
   public docModuleEditor: DocplateModuleEditor | undefined;
-  public docModuleComponent: DocModuleComponentBase | undefined;
   private stateDataOnDestroy: TDocModuleComponentBaseStateData | undefined;
   public isCollapsed: boolean = true;
 
@@ -46,12 +45,24 @@ export class DocModuleComponent implements OnInit
     {
       this.handleDocModuleEditorCurrent(this.docplateService.getDocModuleEditorCurrent());
 
+      this.docplateService.isDocplateUnsavedChanges$.subscribe((isUnsavedChanges: boolean) => {
+        if (!isUnsavedChanges)
+        {
+          this.isMarkedAdded = false;
+          this.isMarkedDeleted = false;
+          this.isMarkedEdited = false;
+  
+          this.docModuleEditor!.isMarkedDeleted = false;
+          this.docModuleEditor!.docModuleComponent!.isEdited = false;
+        }
+      });
+
       this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => this.handleDocModuleEditorCurrent(docModuleEditor));
 
       this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: DocModuleComponentBase) => {
         if (docModuleComponent.docModuleEditor == this.docModuleEditor)
         {
-          this.docModuleComponent = docModuleComponent;
+          this.docModuleEditor.docModuleComponent = docModuleComponent;
 
           if (this.stateDataOnDestroy)
           {
@@ -59,11 +70,11 @@ export class DocModuleComponent implements OnInit
             this.stateDataOnDestroy = undefined;
           }
 
-          this.docModuleComponent.stateData$.subscribe((stateData) => {
+          this.docModuleEditor.docModuleComponent.stateData$.subscribe((stateData) => {
             this.stateDataOnDestroy = stateData;
           });
 
-          this.docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
+          this.docModuleEditor.docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
             this.isMarkedEdited = isEdited;
           });
         }
@@ -107,32 +118,33 @@ export class DocModuleComponent implements OnInit
     {
       this.isMarkedDeleted = !this.isMarkedDeleted;
       this.docModuleEditor!.isMarkedDeleted = this.isMarkedDeleted;
+      this.docplateService.emitEdited();
     }
   }
 
   public applyChanges()
   {
-    this.docModuleComponent?.applyChanges();
+    this.docModuleEditor!.docModuleComponent?.applyChanges();
   }
 
   public cancelChanges()
   {
-    this.docModuleComponent?.cancelChanges();
+    this.docModuleEditor!.docModuleComponent?.cancelChanges();
   }
 
   public undo()
   {
-    this.docModuleComponent?.undo();
+    this.docModuleEditor!.docModuleComponent?.undo();
   }
 
   public redo()
   {
-    this.docModuleComponent?.redo();
+    this.docModuleEditor!.docModuleComponent?.redo();
   }
 
   public reset()
   {
-    this.docModuleComponent?.reset();
+    this.docModuleEditor!.docModuleComponent?.reset();
     this.isMarkedEdited = false;
     this.isMarkedDeleted = false;
   }

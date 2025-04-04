@@ -54,11 +54,13 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
       this.createDataValue(this.keyWidth, this.widthMax / 2);
       this.createDataValue(this.keyHeight, this.heightMax / 4);
 
-      this.fcUrl.setValue(this.getDataValue(this.keyUrl)?.getValue(0));
-      this.fcSubText.setValue(this.getDataValue(this.keySubtext)?.getValue(0));
+      this.setTitleDataValue(this.getDataValue(this.keySubtext));
 
-      this.widthCurrent = this.getDataValue(this.keyWidth)?.getValue(0);
-      this.heightCurrent = this.getDataValue(this.keyHeight)?.getValue(0);
+      this.fcUrl.setValue(this.getDataValue(this.keyUrl)?.getValueDataValue());
+      this.fcSubText.setValue(this.getDataValue(this.keySubtext)?.getValueDataValue());
+
+      this.widthCurrent = this.getDataValue(this.keyWidth)?.getValueDataValue();
+      this.heightCurrent = this.getDataValue(this.keyHeight)?.getValueDataValue();
 
       this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
       this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
@@ -95,10 +97,10 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
 
   protected override handleCancelChanges(): void 
   {
-    this.fcUrl.setValue(this.getDataValue(this.keyUrl)!.getValue(0));
-    this.fcSubText.setValue(this.getDataValue(this.keySubtext)!.getValue(0));
-    this.widthCurrent = this.getDataValue(this.keyWidth)?.getValue(0);
-    this.heightCurrent = this.getDataValue(this.keyHeight)?.getValue(0);
+    this.fcUrl.setValue(this.getDataValue(this.keyUrl)!.getValueDataValue());
+    this.fcSubText.setValue(this.getDataValue(this.keySubtext)!.getValueDataValue());
+    this.widthCurrent = this.getDataValue(this.keyWidth)?.getValueDataValue();
+    this.heightCurrent = this.getDataValue(this.keyHeight)?.getValueDataValue();
 
     this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
     this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
@@ -108,8 +110,8 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
 
   protected override handleApplyChanges(): void 
   {
-    this.getDataValue(this.keyUrl)!.setValue = this.fcUrl.value;
-    this.getDataValue(this.keySubtext)!.setValue = this.fcSubText.value;
+    this.getDataValue(this.keyUrl)!.setValue(this.fcUrl.value);
+    this.getDataValue(this.keySubtext)!.setValue(this.fcSubText.value);
     this.getDataValue(this.keyWidth)!.setValue(this.widthCurrent);
     this.getDataValue(this.keyHeight)!.setValue(this.heightCurrent);
   }

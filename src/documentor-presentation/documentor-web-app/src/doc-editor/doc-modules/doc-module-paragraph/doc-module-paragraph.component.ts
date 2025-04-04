@@ -34,11 +34,11 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
     {
       this.dataValueHeader = this.createDataValue(this.keyHeader, this.valueDefaultHeader);
       this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.valueDefaultHeaderNumber);
+      this.setTitleDataValue(this.dataValueHeader);
 
-      this.fcHeader.setValue(this.dataValueHeader?.getValue(0));
+      this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
 
       this.fcHeader.valueChanges.subscribe((sub) => {
-        console.log("vcxvxc");
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
     }
@@ -55,8 +55,6 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
   }
 
   protected override handleVersionChange(indexVersion: number): void {
-    console.log('paragraph:');
-    console.log(this.dataValueHeader);
     this.fcHeader.setValue(this.dataValueHeader!.getValue(indexVersion));
   }
 

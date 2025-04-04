@@ -224,7 +224,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
     moveItemInArray(this.docModulesEditorShowing!, event.previousIndex, event.currentIndex);
     const indexesNonSortedDone: number[] = [];
 
-    const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithParent(this.docModuleEditorCurrent);
+    const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithDirectParent(this.docModuleEditorCurrent);
 
     for (let index = 0; index < this.docModulesEditorShowing!.length; index++) {
       const element = this.docModulesEditorShowing![index];
@@ -314,12 +314,15 @@ export class DocEditorComponent implements OnInit, OnDestroy {
             let positionHighest = -1;
             let uidHighest = -1;
 
-            this.docModulesEditorShowing!.forEach(element => {
-              if (element.docplateModule.position > positionHighest)
-              {
-                positionHighest = element.docplateModule.position;
-              }
-            });
+            if (this.docModulesEditorShowing)
+            {
+              this.docModulesEditorShowing!.forEach(element => {
+                if (element.docplateModule.position > positionHighest)
+                {
+                  positionHighest = element.docplateModule.position;
+                }
+              });
+            }
 
             this.doc!.docplateData.docplateModules.forEach(element => {
               if (element.uid > uidHighest)
@@ -343,7 +346,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
             this.docplateService.getDocplateEditing()!.docplateData.docplateModules.push(docplateModuleNew);
             this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
-
+            this.docplateService.emitEdited();
             //this.updateDocModulesToShow();
         }
     });

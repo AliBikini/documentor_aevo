@@ -161,15 +161,34 @@ export class DocplateService
 
     public removeDocModuleEditor(docModuleEditorToDelete: DocplateModuleEditor)
     {
-        for (let index = 0; index < this.docModulesEditor!.length; index++) 
+        for (let i1 = 0; i1 < this.docModulesEditor!.length; i1++) 
         {
-            const docModuleEditor = this.docModulesEditor![index];
+            const docModuleEditor = this.docModulesEditor![i1];
             
             if (docModuleEditor == docModuleEditorToDelete)
             {
-                const indexToDelete = this.docplateEditing!.docplateData.docplateModules.indexOf(docModuleEditor.docplateModule);
-                this.docplateEditing!.docplateData.docplateModules.splice(indexToDelete, 1);
-                this.docModulesEditor!.splice(index, 1);
+                let docModulesEditorToRemove: DocplateModuleEditor[] = [];
+                docModulesEditorToRemove.push(docModuleEditor);
+
+                const docModulesEditorChildren: DocplateModuleEditor[] = this.getDocModulesWithParent(docModuleEditor);
+                docModulesEditorToRemove = docModulesEditorToRemove.concat(docModulesEditorChildren);
+
+                for (let i2 = 0; i2 < docModulesEditorToRemove.length; i2++) {
+                    const element = docModulesEditorToRemove[i2];
+                    
+                    const indexDocModuleToDelete = this.docplateEditing!.docplateData.docplateModules.indexOf(element.docplateModule);
+                    this.docplateEditing!.docplateData.docplateModules.splice(indexDocModuleToDelete, 1);
+                    
+                    const indexDocModuleEditorToDelete = this.docModulesEditor!.indexOf(element);
+                    this.docModulesEditor!.splice(indexDocModuleEditorToDelete, 1);
+
+                    if (element == this.docModuleEditorCurrent)
+                    {
+                        this.docModuleEditorCurrent = undefined;
+                        this.docModuleEditorCurrentSubject.next(undefined);
+                    }
+                }
+
                 this.docModulesEditorSubject.next(this.docModulesEditor);
                 break;
             }
@@ -186,10 +205,29 @@ export class DocplateService
     {
         if (this.docplateEditing && this.isDocplateUnsavedChanges)
         {
-            console.log(this.docModuleComponentsEditing.length);
-
             for (let index = 0; index < this.docModuleComponentsEditing.length; index++) {
                 this.docModuleComponentsEditing[index].applyChanges();
+            }
+
+            let docModulesEditorToDelete: DocplateModuleEditor[] = [];
+
+            for (let index = 0; index < this.docModulesEditor!.length; index++) {
+                const element = this.docModulesEditor![index];
+                
+                if (element.isMarkedDeleted)
+                {
+                    docModulesEditorToDelete.push(element);
+                }
+            }
+
+            for (let index = 0; index < docModulesEditorToDelete.length; index++) {
+                const element = docModulesEditorToDelete[index];
+                this.removeDocModuleEditor(element);
+            }
+
+            if (docModulesEditorToDelete.length > 0)
+            {
+                this.docModulesEditorSubject.next(this.docModulesEditor);
             }
 
             const docplateUpdate: TDocplateUpdate = 
@@ -283,7 +321,7 @@ export class DocplateService
         this.docModuleEditorCurrentSubject.next(this.docModuleEditorCurrent);
     }
 
-    public getDocModulesWithParent(docModuleEditor: DocplateModuleEditor | undefined) : DocplateModuleEditor[]
+    public getDocModulesWithDirectParent(docModuleEditor: DocplateModuleEditor | undefined) : DocplateModuleEditor[]
     {
         const docModulesWithParent: DocplateModuleEditor[] = [];
   
@@ -295,6 +333,19 @@ export class DocplateService
             {
                 docModulesWithParent.push(element);
             }
+        }
+
+        return docModulesWithParent;
+    }
+
+    public getDocModulesWithParent(docModuleEditor: DocplateModuleEditor | undefined) : DocplateModuleEditor[]
+    {
+        let docModulesWithParent: DocplateModuleEditor[] = [];
+        docModulesWithParent = docModulesWithParent.concat(this.getDocModulesWithDirectParent(docModuleEditor));
+
+        for (let index = 0; index < docModulesWithParent.length; index++) {
+            const element = docModulesWithParent[index];
+            this.getDocModulesWithParent(element);
         }
 
         return docModulesWithParent;

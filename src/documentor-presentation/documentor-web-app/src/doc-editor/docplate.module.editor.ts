@@ -1,4 +1,5 @@
 import { TDocplateModule, TModule } from "../../../../documentor-core/documentor-core";
+import { DocModuleComponentBase, DocModuleComponentDataValue } from "./doc-modules/doc-module-component-base";
 
 export class DocplateModuleEditor
 {
@@ -7,6 +8,7 @@ export class DocplateModuleEditor
     public module: TModule;
 
     private _isMarkedDeleted : boolean;
+    private _docModuleComponent : DocModuleComponentBase | undefined;
 
     constructor(docplateModule: TDocplateModule, docplateModuleEditorParent: DocplateModuleEditor | undefined, module: TModule)
     {
@@ -24,6 +26,13 @@ export class DocplateModuleEditor
         }
 
         return false;
+    }
+
+    public get docModuleComponent() : DocModuleComponentBase | undefined {
+        return this._docModuleComponent;
+    }
+    public set docModuleComponent(v : DocModuleComponentBase | undefined) {
+        this._docModuleComponent = v;
     }
     
     public get isMarkedDeleted() : boolean {
