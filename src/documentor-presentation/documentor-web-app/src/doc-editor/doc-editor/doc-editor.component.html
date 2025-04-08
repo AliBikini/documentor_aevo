@@ -82,7 +82,7 @@
     </div>
     <div class="offcanvas-body">
 
-        <a class="btn btn-link" (click)="setCurrentModule(undefined)" (click)="offcanvas.dismiss('Cross click')">
+        <a class="btn btn-link" (click)="setCurrentModule(undefined)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == undefined ? 'currentDocModule' : ''">
             {{doc?.name}}
         </a>
 

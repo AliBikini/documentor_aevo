@@ -151,6 +151,11 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
             this._isEditedSubject.next(this._isEdited);
             this._isUnappliedChanges = false;
             this._indexVersionSavedLast = this._indexVersionCurrent;
+
+            if (this._indexVersionSavedLast == this._versionCount)
+            {
+                this.isEdited = false;
+            }
         }
     }
 
@@ -163,12 +168,7 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
             this._indexVersionCurrent = this._versionCount;
         }
 
-        this.handleVersionChange(this._indexVersionCurrent);
-        this.markUnappliedChanges(DocModuleComponentBaseChangeType.VersionChange);
-        this._docplateService.emitEdited();
-
-        console.log(this._indexVersionCurrent);
-        console.log(this._dataValues);
+        this.versionChange();
     }
 
     public redo()
@@ -180,6 +180,11 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
             this._indexVersionCurrent = 0;
         }
 
+        this.versionChange();
+    }
+
+    private versionChange()
+    {
         this.handleVersionChange(this._indexVersionCurrent);
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.VersionChange);
         this._docplateService.emitEdited();
@@ -190,23 +195,20 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         this.cancelChanges();
         
         this._indexVersionCurrent = this._versionCount;
-        this.handleVersionChange(this._indexVersionCurrent);
-        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+        this.versionChange();
 
-        this.applyChanges();
+        // for (let index = 0; index < this._dataValues.length; index++) 
+        // {
+        //     const element = this._dataValues[index];
+        //     element.removeHistoryFromIndexOnwards(0);
+        // }
 
-        for (let index = 0; index < this._dataValues.length; index++) 
-        {
-            const element = this._dataValues[index];
-            element.removeHistoryFromIndexOnwards(0);
-        }
+        // this._versionCount = 0;
+        // this._indexVersionCurrent = 0;
+        // this._indexVersionSavedLast = 0;
 
-        this._versionCount = 0;
-        this._indexVersionCurrent = 0;
-        this._indexVersionSavedLast = 0;
-
-        this._isEdited = false;
-        this._isEditedSubject.next(this._isEdited);
+        //this._isEdited = false;
+        //this._isEditedSubject.next(this._isEdited);
     }
 
     protected abstract handleCancelChanges(): void

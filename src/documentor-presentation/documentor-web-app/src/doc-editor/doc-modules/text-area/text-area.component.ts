@@ -16,6 +16,8 @@ export class TextAreaComponent implements OnInit, OnDestroy {
 
   @Output() 
   public editorContentUpdated = new EventEmitter<TextAreaComponent>();
+  @Output() 
+  public editorContentUpdatedFocused = new EventEmitter<TextAreaComponent>();
 
   private subUpdate: Subscription | undefined;
 
@@ -24,7 +26,14 @@ export class TextAreaComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.editor = new Editor({ plugins: [] });
     this.subUpdate = this.editor.valueChanges.pipe(delay(1)).subscribe((result) => {
-      this.editorContentUpdated.emit(this);
+      if (this.editor.view.hasFocus())
+      {
+        this.editorContentUpdatedFocused.emit(this);
+      }
+      else
+      {
+        this.editorContentUpdated.emit(this);
+      }
     })
   }
 

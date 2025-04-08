@@ -535,10 +535,10 @@ export class DocplateService
 
     public getIsEdited()
     {
-        if (this.isDocplateUnsavedChanges)
-        {
-            return true;
-        }
+        // if (this.isDocplateUnsavedChanges)
+        // {
+        //     return true;
+        // }
 
         for (let index = 0; index < this.docModulesEditor!.length; index++) {
             const element = this.docModulesEditor![index];
