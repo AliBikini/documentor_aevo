@@ -10,10 +10,11 @@ import {CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray, DragDropModule, CdkD
 import {MatButtonModule} from '@angular/material/button'
 import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { ModuleService } from '../../services/module.service';
-import { lastValueFrom, Observable, Subscription } from 'rxjs';
+import { delay, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { DocplateModuleEditor } from '../docplate.module.editor';
 import { TDocModuleEditorHierarchy } from './doc-editor-module-hierarchy';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { GlobalModalService } from '../../services/global.modal.service';
 
 @Component({
   selector: 'app-doc-editor',
@@ -31,6 +32,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
   public docModulesEditorShowing: DocplateModuleEditor[] | undefined;
   public docModuleEditorCurrent: DocplateModuleEditor | undefined;
   public docModulesHierarchy: TDocModuleEditorHierarchy[] | undefined;
+  public docModulesEditorPath: DocplateModuleEditor[] = [];
   public isShowOffcanvas: boolean = false;
 
   public pathModules: string = '';
@@ -60,6 +62,14 @@ export class DocEditorComponent implements OnInit, OnDestroy {
           {
             this.doc = result;
 
+            const subDocplateEditing = this.docplateService.docplateEditing$.subscribe((docplate: TDocplate | undefined) => {
+              this.doc = docplate;
+              this.docModulesEditorAll = [];
+              this.docModulesEditorShowing = [];
+              this.docModuleEditorCurrent = undefined;
+              this.docModulesHierarchy = [];
+            });
+
             const subDocModulesEditor = this.docplateService.docModulesEditor$.subscribe((docModulesEditor: DocplateModuleEditor[] | undefined) => {
               this.docModulesEditorAll = docModulesEditor;
 
@@ -78,9 +88,9 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
             const subDocModulesEditorShowing = this.docplateService.docModulesEditorShowing$.subscribe((docModulesEditorShowing: DocplateModuleEditor[]) => {
               this.docModulesEditorShowing = this.getSortedDocModulesEditor(docModulesEditorShowing);
-              console.log("editorsshowing: " + this.docModulesEditorShowing?.length);
             })
 
+            this.subs.push(subDocplateEditing);
             this.subs.push(subDocModuleEditorCurrent);
             this.subs.push(subDocModulesEditorShowing);
             this.subs.push(subDocModulesEditor);
@@ -135,7 +145,6 @@ export class DocEditorComponent implements OnInit, OnDestroy {
       this.fillChildren(element);
     }
 
-    console.log(docModulesHierarchyBase);
     this.docModulesHierarchy = docModulesHierarchyBase;
   }
 
@@ -167,21 +176,24 @@ export class DocEditorComponent implements OnInit, OnDestroy {
   {
     if (!this.docModuleEditorCurrent)
     {
+      this.docModulesEditorPath = [];
       this.pathModules = ''
       return;
     }
 
     let docModuleCurrent: DocplateModuleEditor | undefined = this.docModuleEditorCurrent;
+    this.docModulesEditorPath = [];
+
     let path: string = '';
 
     while (docModuleCurrent)
     {
-      path += '/';
-      path += docModuleCurrent.module.name;
-
+      this.docModulesEditorPath.push(docModuleCurrent);
+      path = docModuleCurrent.docModuleComponent?.titleDocModule + '/' + path;
       docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
     }
-    
+
+    this.docModulesEditorPath.reverse();
     this.pathModules = path;
   }
 
@@ -226,6 +238,11 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
     const docModulesNonSorted: DocplateModuleEditor[] = this.docplateService.getDocModulesWithDirectParent(this.docModuleEditorCurrent);
 
+    console.log("nonsorted:");
+    console.log(docModulesNonSorted);
+    console.log("showing:");
+    console.log(this.docModulesEditorShowing);
+
     for (let index = 0; index < this.docModulesEditorShowing!.length; index++) {
       const element = this.docModulesEditorShowing![index];
 
@@ -248,7 +265,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
       if (indexNonSorted == -1)
       {
-        console.error("Could not find non sorted docModule with index " + element.docplateModule.position);
+        console.error("Could not find non sorted docModule with position " + element.docplateModule.position);
         continue;
       }
 
@@ -257,6 +274,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
     }
 
     this.docplateService.emitDocModulesEditor();
+    this.docplateService.emitEdited();
   }
 
   public openOffcanvas(content: TemplateRef<any>): void
@@ -296,7 +314,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
   public addModule(uidModule: string)
   {
-    return this.moduleService.getAll().subscribe((result) => {
+    const sub = this.moduleService.getAll().subscribe((result) => {
         let moduleFound: TModule | undefined = undefined;
 
         for (let index = 0; index < result.length; index++) {
@@ -348,6 +366,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
             this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
             this.docplateService.emitEdited();
             //this.updateDocModulesToShow();
+            sub.unsubscribe();
         }
     });
   }

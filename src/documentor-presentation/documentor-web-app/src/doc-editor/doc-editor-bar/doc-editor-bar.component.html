@@ -1,4 +1,4 @@
-<div *ngIf="doc && project && template">
+<div class="editorBar" *ngIf="doc && project && template">
     <div class="container-fluid bg-light">
         <div class="row">
             <div class="col">
@@ -37,6 +37,9 @@
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'">Sla Op</a>
                     </div>
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary" (click)="resetDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'">Reset</a>
+                    </div>
                     <!-- <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="undoDocplate()" [ngClass]="docplateModuleSnapshots.length > 0 ? '' : 'disabled'">Terug</a>
                     </div>
@@ -61,8 +64,6 @@
         </div>
 
     </div>
-</div>
-<div class="pb-4">
 </div>
 
 <ng-template #previewModal let-modal>

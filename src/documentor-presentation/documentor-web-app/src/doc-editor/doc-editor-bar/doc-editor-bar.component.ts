@@ -9,6 +9,7 @@ import { DocplateService } from '../../services/docplate.service';
 import { GeneratorService } from '../../services/generator.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { GlobalModalService } from '../../services/global.modal.service';
 
 @Component({
   selector: 'app-doc-editor-bar',
@@ -31,7 +32,7 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   private modalService = inject(NgbModal);
 
-  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService)
+  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService)
   {
   }
 
@@ -83,12 +84,44 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   }
 
+  public resetDocplate() : void
+  {
+    window.location.reload();
+    //this.router.navigate(['doc-editor/' + this.doc?.id]);
+    //this.docplateService.setDocplateEditing(this.doc);
+  }
+
   public saveDocplate() : void
   {
     this.docplateService.saveDocplateEditing();
   }
 
   public goBack()
+  {
+    if (this.docplateService.getIsUnappliedChanges())
+    {
+      this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: 'info' });
+      return;
+    }
+
+    if (this.docplateService.getIsEdited())
+    {
+      this.globalModalService.openModal({ title: 'Niet opgeslagen wijzigingen', text: 'Er zijn niet opgeslagen wijzigingen. Als je de pagina verlaat zullen ze verloren gaan. \n Weet je het zeker?', modalType: 'confirmation' });
+      const sub = this.globalModalService.modalClose$.subscribe((result) => {
+        sub.unsubscribe();
+
+        if (result == 'ok')
+        {
+          this.navigateBack();
+        }
+      })
+      return;
+    }
+  
+    this.navigateBack();
+  }
+
+  private navigateBack()
   {
     this.router.navigate(['/project/' + this.doc?.idProject]);
   }

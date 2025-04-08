@@ -9,6 +9,7 @@ import axios, { AxiosResponse } from "axios";
 import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
 import { DocplateModuleEditor } from "../doc-editor/docplate.module.editor";
 import { GeneratorService } from "./generator.service";
+import { GlobalModalService } from "./global.modal.service";
 
 @Injectable({providedIn: 'root'})
 export class DocplateService
@@ -31,6 +32,9 @@ export class DocplateService
     private docplateEditingEditedSubject: Subject<TDocplate> = new Subject<TDocplate>
     public docplateEditingEdited$: Observable<TDocplate> = this.docplateEditingEditedSubject.asObservable();
 
+    private docplateEditingSavedSubject: Subject<TDocplate> = new Subject<TDocplate>
+    public docplateEditingSaved$: Observable<TDocplate> = this.docplateEditingSavedSubject.asObservable();
+
     private docModulesEditorShowing: DocplateModuleEditor[] = [];
     private docModulesEditorShowingSubject: Subject<DocplateModuleEditor[]> = new Subject<DocplateModuleEditor[]>
     public docModulesEditorShowing$: Observable<DocplateModuleEditor[]> = this.docModulesEditorShowingSubject.asObservable();
@@ -50,7 +54,7 @@ export class DocplateService
     private previewCurrentSubject: Subject<Blob | undefined> = new Subject<Blob | undefined>
     public previewCurrent$: Observable<Blob | undefined> = this.previewCurrentSubject.asObservable();
 
-    constructor(private moduleService: ModuleService, private generatorService: GeneratorService)
+    constructor(private moduleService: ModuleService, private generatorService: GeneratorService, private globalModalService: GlobalModalService)
     {
         this.docplateEditing = undefined;
         this.docplateModulesSnapshots = [];
@@ -76,10 +80,14 @@ export class DocplateService
 
     public async setDocplateEditing(docplate: TDocplate | undefined)
     {
-        this.docplateEditing = docplate;
+        this.docModuleEditorCurrent = undefined;
+        this.docModulesEditorShowing = []
         this.docplateModulesSnapshots = [];
         this.isDocplateUnsavedChanges = false;
         this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
+
+        this.docplateEditing = docplate;
+        this.docplateEditingSubject.next(docplate);
 
         if (docplate)
         {
@@ -88,8 +96,6 @@ export class DocplateService
             console.log(this.docModulesEditor);
             this.docModulesEditorSubject.next(this.docModulesEditor);
         }
-
-        this.docplateEditingSubject.next(docplate);
     }
 
     public getDocplateEditing(): TDocplate | undefined
@@ -205,29 +211,49 @@ export class DocplateService
     {
         if (this.docplateEditing && this.isDocplateUnsavedChanges)
         {
-            for (let index = 0; index < this.docModuleComponentsEditing.length; index++) {
-                this.docModuleComponentsEditing[index].applyChanges();
+            for (let index = 0; index < this.docModulesEditor!.length; index++) {
+                this.docModulesEditor![index].docModuleComponent!.applyChanges();
+                this.docModulesEditor![index].isNewlyAdded = false;
             }
 
             let docModulesEditorToDelete: DocplateModuleEditor[] = [];
+            let isDeletedEditor = false;
+            let isDeletedEditorShowing = false;
 
             for (let index = 0; index < this.docModulesEditor!.length; index++) {
                 const element = this.docModulesEditor![index];
                 
-                if (element.isMarkedDeleted)
+                if (element.isSetToDelete)
                 {
                     docModulesEditorToDelete.push(element);
                 }
             }
 
             for (let index = 0; index < docModulesEditorToDelete.length; index++) {
-                const element = docModulesEditorToDelete[index];
-                this.removeDocModuleEditor(element);
+                const docModuleToDelete = docModulesEditorToDelete[index];
+                this.removeDocModuleEditor(docModuleToDelete);
+                isDeletedEditor = true;
+
+                for (let i2 = 0; i2 < this.docModulesEditorShowing.length; i2++) {
+                    const docModuleShowing = this.docModulesEditorShowing[i2];
+                    
+                    if (docModuleShowing == docModuleToDelete)
+                    {
+                        this.docModulesEditorShowing.splice(i2, 1);
+                        isDeletedEditorShowing = true;
+                        break;
+                    }
+                }
             }
 
-            if (docModulesEditorToDelete.length > 0)
+            if (isDeletedEditor)
             {
                 this.docModulesEditorSubject.next(this.docModulesEditor);
+            }
+
+            if (isDeletedEditorShowing)
+            {
+                this.docModulesEditorShowingSubject.next(this.docModulesEditorShowing);
             }
 
             const docplateUpdate: TDocplateUpdate = 
@@ -252,6 +278,7 @@ export class DocplateService
                     this.isDocplateUnsavedChanges = false;
                     this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
                     this.docplateEditingEditedSubject.next(this.docplateEditing!);
+                    this.docplateEditingSavedSubject.next(this.docplateEditing!);
                     //this.docplateEditing = result;
                 }
             });
@@ -308,6 +335,12 @@ export class DocplateService
 
     public setDocModuleCurrent(uidDocModule: number | undefined)
     {
+        if (this.getIsUnappliedChanges())
+        {
+            this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: "info" });
+            return;
+        }
+
         if (uidDocModule != undefined)
         {
             this.docModuleEditorCurrent = this.getDocModuleFromDocplateEditing(uidDocModule);
@@ -317,7 +350,6 @@ export class DocplateService
             this.docModuleEditorCurrent = undefined;
         }
 
-        console.log(this.docModuleEditorCurrent);
         this.docModuleEditorCurrentSubject.next(this.docModuleEditorCurrent);
     }
 
@@ -340,12 +372,28 @@ export class DocplateService
 
     public getDocModulesWithParent(docModuleEditor: DocplateModuleEditor | undefined) : DocplateModuleEditor[]
     {
-        let docModulesWithParent: DocplateModuleEditor[] = [];
-        docModulesWithParent = docModulesWithParent.concat(this.getDocModulesWithDirectParent(docModuleEditor));
+        const docModulesWithParent: DocplateModuleEditor[] = [];
 
-        for (let index = 0; index < docModulesWithParent.length; index++) {
-            const element = docModulesWithParent[index];
-            this.getDocModulesWithParent(element);
+        for (let index = 0; index < this.docModulesEditor!.length; index++) {
+            const element = this.docModulesEditor![index];
+            
+            if (element == docModuleEditor)
+            {
+                continue;
+            }
+
+            let docModuleEditorCurrent: DocplateModuleEditor | undefined = element.docplateModuleEditorParent;
+
+            while (docModuleEditorCurrent)
+            {
+                if (docModuleEditorCurrent == docModuleEditor)
+                {
+                    docModulesWithParent.push(docModuleEditorCurrent);
+                    break;
+                }
+
+                docModuleEditorCurrent = docModuleEditorCurrent.docplateModuleEditorParent;
+            }
         }
 
         return docModulesWithParent;
@@ -391,7 +439,7 @@ export class DocplateService
 
             if (docModuleEditor)
             {
-                if (docModuleEditor.isMarkedDeleted)
+                if (docModuleEditor.isSetToDelete)
                 {
                     docModulesMarkedDeleted.push(docModule)
                     docModulesToRemove.push(docModule);
@@ -469,5 +517,38 @@ export class DocplateService
     public getDocModulesEditorShowing() : DocplateModuleEditor[]
     {
         return this.docModulesEditorShowing;
+    }
+
+    public getIsUnappliedChanges()
+    {
+        for (let index = 0; index < this.docModulesEditorShowing.length; index++) {
+            const element = this.docModulesEditorShowing[index];
+            
+            if (element.docModuleComponent?.isUnappliedChanges)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public getIsEdited()
+    {
+        if (this.isDocplateUnsavedChanges)
+        {
+            return true;
+        }
+
+        for (let index = 0; index < this.docModulesEditor!.length; index++) {
+            const element = this.docModulesEditor![index];
+            
+            if (element.docModuleComponent?.isEdited)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

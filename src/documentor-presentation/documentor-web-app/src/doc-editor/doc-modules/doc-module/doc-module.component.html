@@ -1,8 +1,8 @@
 <div class="docModule dragDrop-box container mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
                             [class.docModuleUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges" 
-                            [class.docModuleAdded]="isMarkedAdded"
-                            [class.docModuleEdited]="isMarkedEdited && !isMarkedDeleted" 
-                            [class.docModuleDeleted]="isMarkedDeleted"
+                            [class.docModuleAdded]="docModuleEditor.isNewlyAdded"
+                            [class.docModuleEdited]="docModuleEditor.isEdited && !docModuleEditor.isSetToDelete" 
+                            [class.docModuleDeleted]="docModuleEditor.isSetToDelete"
                             >
     <div class="row p-1">
         <div class="col">
@@ -55,7 +55,7 @@
                 <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
             </div>
             <div class="col d-flex justify-content-end">
-                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isEdited" (click)="reset()">Reset</a>
+                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.isEdited" (click)="reset()">Reset</a>
             </div>
         </div>
 

@@ -1,74 +1,41 @@
 <div *ngIf="doc">
     <app-doc-editor-bar [doc]="doc"></app-doc-editor-bar>
 
-    <ng-template #offcanvasContent let-offcanvas>
-        <div class="offcanvas-header">
-            <h4 class="offcanvas-title" id="offcanvas-basic-title">Document Hiërarchie</h4>
-            <button type="button" class="btn-close" aria-label="Close" (click)="offcanvas.dismiss('Cross click')"></button>
-        </div>
-        <div class="offcanvas-body">
-
-            <a class="btn btn-link" (click)="setCurrentModule(undefined)" (click)="offcanvas.dismiss('Cross click')">
-                {{doc.name}}
-            </a>
-
-            <ul class="tree">
-                <ng-container
-                  *ngFor="let docModule of docModulesHierarchy"
-                  [ngTemplateOutlet]="treeNode"
-                  [ngTemplateOutletContext]="{ $implicit: docModule }">
-                </ng-container>
-            </ul>
-
-            <ng-template #treeNode let-data>
-
-                <span class="toggle"><i class="bi bi-chevron-right"></i></span>
-                <li>
-                    <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
-                        <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''">
-                            {{data.docModuleEditor.docModuleComponent?.nameDocModule.toString()}}
-                        </a>
+    <div class="mb-4 p-2 navigationBar">
+        <div class="container">
+            <div class="row">
+                <div class="col-auto">
+                    <div class="row p-2">
+                        <div class="col-auto">
+                            <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">Hiërarchie</button>
+                        </div>
+                        <div class="col-auto">
+                            <a class="btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()">Boven</a>
+                        </div>
                     </div>
-
-                    <ng-template #other>
-                        {{data.docModuleEditor.docModuleComponent?.nameDocModule.toString()}}
-                    </ng-template>
-                
-                    <ng-container *ngIf="data.children">
-                    <ul>
-                        <ng-container
-                        *ngFor="let child of data.children"
-                        [ngTemplateOutlet]="treeNode"
-                        [ngTemplateOutletContext]="{ $implicit: child }">
-                        </ng-container>
-                    </ul>
-                    </ng-container>
-                </li>
-
-            </ng-template>
-
-        </div>
-    </ng-template>
-
-    <!-- <div class="row justify-content-center mb-2">
-        <div class="col-auto">
-            <a class="d-flex btn btn-primary me-2" (click)="addModule('alinea')">Klap open</a>
-        </div>
-        <div class="col-auto">
-            <a class="d-flex btn btn-primary me-2" (click)="addModule('alinea')">Klap dicht</a>
-        </div>
-    </div> -->
-
-    <div class="container bg-light mb-4 border p-2">
-        <div class="row">
-            <div class="col-auto">
-                <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">Hiërarchie</button>
-            </div>
-            <div class="col-auto">
-                <a class="btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()">Boven</a>
-            </div>
-            <div class="col-auto">
-                <p class="">{{pathModules}}</p>
+                </div>
+    
+                <div class="col-auto py-2">
+                    <div class="row">
+                        <div class="col-auto border-start px-2">
+                            <a class="btn btn-link paragraph" (click)="setCurrentModule(undefined)" [ngClass]="docModuleEditorCurrent == undefined ? 'currentDocModule' : ''" 
+                            >
+                                {{doc.name}}
+                            </a>
+                        </div>
+    
+                        <div class="col-auto border-start px-2" *ngFor="let docModuleEditor of docModulesEditorPath">
+                            <a class="btn btn-link paragraph" (click)="setCurrentModule(docModuleEditor)" [ngClass]="docModuleEditorCurrent == docModuleEditor ? 'currentDocModule' : ''" 
+                            [class.treeDeletedItem]="docModuleEditor?.isSetToDelete"
+                            [class.treeAddedItem]="docModuleEditor?.isNewlyAdded"
+                            [class.treeEditedItem]="docModuleEditor?.isEdited && !docModuleEditor?.isSetToDelete && !docModuleEditor?.isNewlyAdded"
+                            >
+                                {{docModuleEditor.docModuleComponent?.titleDocModule?.toString()}}
+                            </a>
+                        </div>
+                    </div>
+    
+                </div>
             </div>
         </div>
     </div>
@@ -108,3 +75,61 @@
 </ng-template>
 
 
+<ng-template #offcanvasContent let-offcanvas>
+    <div class="offcanvas-header">
+        <h4 class="offcanvas-title" id="offcanvas-basic-title">Document Hiërarchie</h4>
+        <button type="button" class="btn-close" aria-label="Close" (click)="offcanvas.dismiss('Cross click')"></button>
+    </div>
+    <div class="offcanvas-body">
+
+        <a class="btn btn-link" (click)="setCurrentModule(undefined)" (click)="offcanvas.dismiss('Cross click')">
+            {{doc?.name}}
+        </a>
+
+        <ul class="tree">
+            <ng-container
+              *ngFor="let docModule of docModulesHierarchy"
+              [ngTemplateOutlet]="treeNode"
+              [ngTemplateOutletContext]="{ $implicit: docModule }">
+            </ng-container>
+        </ul>
+
+        <ng-template #treeNode let-data>
+
+            <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+            <li>
+                <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
+                    <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''" 
+                        [class.treeDeletedItem]="data.docModuleEditor?.isSetToDelete"
+                        [class.treeAddedItem]="data.docModuleEditor?.isNewlyAdded"
+                        [class.treeEditedItem]="data.docModuleEditor?.isEdited && !data.docModuleEditor?.isSetToDelete && !data.docModuleEditor?.isNewlyAdded"
+                    >
+                        {{data.docModuleEditor.docModuleComponent?.titleDocModule.toString()}}
+                    </a>
+                </div>
+
+                <ng-template #other>
+                    <div 
+                        [class.treeDeletedItem]="data.docModuleEditor?.isSetToDelete"
+                        [class.treeAddedItem]="data.docModuleEditor?.isNewlyAdded"
+                        [class.treeEditedItem]="data.docModuleEditor?.isEdited && !data.docModuleEditor?.isSetToDelete && !data.docModuleEditor?.isNewlyAdded"
+                    >
+                        {{data.docModuleEditor.docModuleComponent?.nameDocModule.toString()}}
+                    </div>
+                </ng-template>
+            
+                <ng-container *ngIf="data.children">
+                <ul>
+                    <ng-container
+                    *ngFor="let child of data.children"
+                    [ngTemplateOutlet]="treeNode"
+                    [ngTemplateOutletContext]="{ $implicit: child }">
+                    </ng-container>
+                </ul>
+                </ng-container>
+            </li>
+
+        </ng-template>
+
+    </div>
+</ng-template>

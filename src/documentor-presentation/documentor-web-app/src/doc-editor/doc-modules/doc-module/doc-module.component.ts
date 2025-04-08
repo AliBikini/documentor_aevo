@@ -11,6 +11,7 @@ import { DocplateService } from '../../../services/docplate.service';
 import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-paragraph.component';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-module-component-base';
+import { delay } from 'rxjs';
 
 @Component({
   selector: 'app-doc-module',
@@ -30,35 +31,15 @@ export class DocModuleComponent implements OnInit
   private stateDataOnDestroy: TDocModuleComponentBaseStateData | undefined;
   public isCollapsed: boolean = true;
 
-  public isMarkedDeleted: boolean = false;
-  public isMarkedEdited: boolean = false;
-  public isMarkedAdded: boolean = false;
-
   public isShow: boolean = false;
 
   constructor(private moduleService: ModuleService, private docplateService: DocplateService)
   {
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     if (this.docModuleEditor)
     {
-      this.handleDocModuleEditorCurrent(this.docplateService.getDocModuleEditorCurrent());
-
-      this.docplateService.isDocplateUnsavedChanges$.subscribe((isUnsavedChanges: boolean) => {
-        if (!isUnsavedChanges)
-        {
-          this.isMarkedAdded = false;
-          this.isMarkedDeleted = false;
-          this.isMarkedEdited = false;
-  
-          this.docModuleEditor!.isMarkedDeleted = false;
-          this.docModuleEditor!.docModuleComponent!.isEdited = false;
-        }
-      });
-
-      this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => this.handleDocModuleEditorCurrent(docModuleEditor));
-
       this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: DocModuleComponentBase) => {
         if (docModuleComponent.docModuleEditor == this.docModuleEditor)
         {
@@ -66,7 +47,7 @@ export class DocModuleComponent implements OnInit
 
           if (this.stateDataOnDestroy)
           {
-            docModuleComponent.applyStateData(this.stateDataOnDestroy);
+            this.docModuleEditor.docModuleComponent.applyStateData(this.stateDataOnDestroy);
             this.stateDataOnDestroy = undefined;
           }
 
@@ -75,12 +56,31 @@ export class DocModuleComponent implements OnInit
           });
 
           this.docModuleEditor.docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
-            this.isMarkedEdited = isEdited;
           });
         }
       });
 
-      this.isMarkedAdded = this.docModuleEditor.isNewlyAdded;
+      this.docplateService.isDocplateUnsavedChanges$.subscribe((isUnsavedChanges: boolean) => {
+        if (!isUnsavedChanges)
+        {
+          this.docModuleEditor!.isSetToDelete = false;
+          this.docModuleEditor!.docModuleComponent!.isEdited = false;
+        }
+      });
+
+      this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => this.handleDocModuleEditorCurrent(docModuleEditor));
+      this.docplateService.docplateEditingSaved$.subscribe(() => {
+        if (this.stateDataOnDestroy)
+        {
+          this.stateDataOnDestroy.isEdited = false;
+        }
+      });
+
+      //Delay in order to have this component appear in the template, so that ngOnInit() gets called in DocModuleComponentBase
+      this.isShow = true;
+      await delay(1);
+
+      this.handleDocModuleEditorCurrent(this.docplateService.getDocModuleEditorCurrent());
     }
   }
 
@@ -110,14 +110,13 @@ export class DocModuleComponent implements OnInit
 
   public delete()
   {
-    if (this.isMarkedAdded)
+    if (this.docModuleEditor!.isNewlyAdded)
     {
       this.docplateService.removeDocModuleEditor(this.docModuleEditor!);
     }
     else
     {
-      this.isMarkedDeleted = !this.isMarkedDeleted;
-      this.docModuleEditor!.isMarkedDeleted = this.isMarkedDeleted;
+      this.docModuleEditor!.isSetToDelete = !this.docModuleEditor!.isSetToDelete;
       this.docplateService.emitEdited();
     }
   }
@@ -145,7 +144,5 @@ export class DocModuleComponent implements OnInit
   public reset()
   {
     this.docModuleEditor!.docModuleComponent?.reset();
-    this.isMarkedEdited = false;
-    this.isMarkedDeleted = false;
   }
 }

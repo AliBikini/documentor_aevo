@@ -78,7 +78,7 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         //this.docModuleEditor = stateData.docModuleEditor;
         this._indexVersionCurrent = stateData.indexVersionSavedLast;
         this._indexVersionSavedLast = stateData.indexVersionSavedLast;
-        //this._isEdited = stateData.isEdited;
+        this._isEdited = stateData.isEdited;
         //this._isUnappliedChanges = stateData.isUnappliedChanges;
         this._versionCount = stateData.versionCount;
     }
@@ -260,9 +260,24 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         return this._dataValueTitle;
     }
 
+    public get titleDocModule() : string | undefined
+    {
+        if (this._dataValueTitle)
+        {
+            return this._dataValueTitle.getValueDataValue();
+        }
+
+        return this.typeDocModule;
+    }
+
+    public get typeDocModule() : string
+    {
+        return this.docModuleEditor.module.name;
+    }
+
     public get nameDocModule() : string
     {
-        let name: string = this.docModuleEditor.module.name;
+        let name: string = this.typeDocModule;
 
         if (this._dataValueTitle)
         {

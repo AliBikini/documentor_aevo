@@ -13,16 +13,21 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
 })
 export class DocModuleParagraphComponent extends DocModuleComponentBase
 {
-
   public fcHeader: FormControl = new FormControl();
+  public fcIsPageBreak: FormControl = new FormControl();
 
   private keyHeader: string = 'text';
   private valueDefaultHeader: string = '';
+
   private keyHeaderNumber: string = 'heading';
   private valueDefaultHeaderNumber: number = 0;
 
+  private keyIsPageBreak: string = 'isPageBreak';
+  private valueDefaultIsPageBreak: boolean = false;
+
   public dataValueHeader: DocModuleComponentDataValue | undefined;
   public dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
+  public dataValueIsPageBreak: DocModuleComponentDataValue | undefined;
 
   constructor (private docplateService: DocplateService)
   {
@@ -34,6 +39,8 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
     {
       this.dataValueHeader = this.createDataValue(this.keyHeader, this.valueDefaultHeader);
       this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.valueDefaultHeaderNumber);
+      this.dataValueIsPageBreak = this.createDataValue(this.keyIsPageBreak, this.valueDefaultIsPageBreak);
+
       this.setTitleDataValue(this.dataValueHeader);
 
       this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
@@ -41,6 +48,12 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
       this.fcHeader.valueChanges.subscribe((sub) => {
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
+
+      this.fcIsPageBreak.setValue(this.dataValueIsPageBreak?.getValueDataValue())
+
+      this.fcIsPageBreak.valueChanges.subscribe((sub) => {
+        this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+    });
     }
   }
 
@@ -52,10 +65,12 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
   protected override handleCancelChanges(): void 
   {
     this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
+    this.fcIsPageBreak.setValue(this.dataValueIsPageBreak?.getValueDataValue());
   }
 
   protected override handleVersionChange(indexVersion: number): void {
     this.fcHeader.setValue(this.dataValueHeader!.getValue(indexVersion));
+    this.fcIsPageBreak.setValue(this.dataValueIsPageBreak!.getValue(indexVersion));
   }
 
   protected override handleApplyChanges(): void 
@@ -71,5 +86,6 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
 
     this.dataValueHeader!.setValue(this.fcHeader.value);
     this.dataValueHeaderNumber!.setValue(headerNumber);
+    this.dataValueIsPageBreak!.setValue(this.fcIsPageBreak.value);
   }
 }

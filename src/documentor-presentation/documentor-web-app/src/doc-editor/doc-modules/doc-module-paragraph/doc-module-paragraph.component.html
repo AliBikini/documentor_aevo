@@ -1,8 +1,27 @@
 <div class="row">
     <div class="col">
-        <input type="text" class="form-control pb-2" [formControl]="fcHeader" placeholder="Titel van paragraaf...">
+        <label class="form-check-label" for="fcHeader">
+            Paragraaf titel
+        </label>
+
+        <div class="row">
+            <div class="col">
+                <input type="text" id="fcHeader" class="form-control" [formControl]="fcHeader" placeholder="Titel van paragraaf...">
+            </div>
+            <div class="col-auto">
+                <div class="col-auto justify-content-end">
+                    <a class="btn btn-primary" (click)="openModule()">Open</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-check mt-2">
+            <input type="checkbox" class="form-check-input" [formControl]="fcIsPageBreak" id="checkChecked" checked>
+            <label class="form-check-label" for="checkChecked">
+              Nieuwe pagina
+            </label>
+        </div>
     </div>
-    <div class="col-auto justify-content-end">
-        <a class="btn btn-primary" (click)="openModule()">-></a>
-    </div>
+
 </div>

@@ -48,3 +48,21 @@
 .currentDocModule {
     background: #cce5ff;
 }
+
+.treeAddedItem {
+    color: green;
+}
+
+.treeDeletedItem {
+    color: red;
+}
+.treeEditedItem {
+    color: darkorange;
+}
+
+.navigationBar {
+    border-radius: 0px;
+    border-width: 2px;
+    border-color: #e3e3e3;
+    border-bottom-style: solid;
+}
