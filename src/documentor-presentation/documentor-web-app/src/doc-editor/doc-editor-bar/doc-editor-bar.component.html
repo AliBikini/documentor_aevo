@@ -30,7 +30,7 @@
                         <a class="d-flex btn btn-primary">Wijzig gegevens</a>
                     </div>
                     <div class="col-3">
-                        <a class="d-flex btn btn-primary">Project Eisen</a>
+                        <a class="d-flex btn btn-primary" (click)="openModal(reqBrowserModal)">Project Eisen</a>
                     </div>
                     <div class="w-100 mb-2">
                     </div>
@@ -80,6 +80,22 @@
             class="border"
         ></pdf-viewer>
 
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>
+	</div>
+</ng-template>
+
+
+<ng-template #reqBrowserModal let-modal>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Project Eisen</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+        <div class="">
+            <app-req-browser [project]="project"></app-req-browser>
+        </div>
 	</div>
 	<div class="modal-footer">
 		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>

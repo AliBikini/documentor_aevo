@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ProjectService } from '../project.service';
+import { ProjectService } from '../../services/project.service';
 import { DependencyMappingService } from '../../services/dependency.mapping.service';
 import { IRepositoryProject } from '../../../../../documentor-core/domain/services/irepository-project';
 import { TProject } from '../../../../../documentor-core/documentor-core';

@@ -2,6 +2,8 @@ Ontwikkelingen:
 - Afbeelding module iets meer controle gegeven en een duidelijkere preview
 - Gelukt om paragraaf nummering werkend te krijgen. Had een technische reden waarom het eerst niet werkte. Ik heb gevonden dat het in word te vinden is door: rmb op paragraaf nmr -> 'Adjust List Indents'
 - Gewerkt aan undo, redo, save & cancel bij modules.
+- Unsaved changes modal toegevoegd
+- Bij hierarchy view de inhoud van de modules als naam, in plaats van module naam
 
 Problemen/uitdagingen:
 - Afbeelding centreren gaat normaal gezien via wordt met text wrapping. Alleen dit toepassen met de generator is lastig omdat de generate geen fijne controle heeft over de positie van de afbeelding plus de posities van de tekst. Hierdoor is centreren lastig. Centreren absolute vereiste of niet?
@@ -13,3 +15,6 @@ Problemen/uitdagingen:
   Als alternatief zal ik suggesteren dat de huidige preview functie vervangen kan worden door een docx voor je genereerd die gemarkeerd is als "preview", 
   misschien met een achtergrond image binnen dat document die aangeeft dat het een preview document is.
   Met Joey over gepraat hij gaf als advies dat het te complex is.
+
+  Vragen:
+  - Aan sjoerd vragen of het handig is om mijn huidige mijlpaal planning te wijzigen?

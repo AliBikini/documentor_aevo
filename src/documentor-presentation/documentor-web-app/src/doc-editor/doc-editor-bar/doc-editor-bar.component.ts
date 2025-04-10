@@ -3,17 +3,18 @@ import { TProject, TTemplate, TDocplate, TDocplateUpdate, TDocplateModule } from
 import { NgClass, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ProjectService } from '../../project/project.service';
+import { ProjectService } from '../../services/project.service';
 import { TemplateService } from '../../services/template.service';
 import { DocplateService } from '../../services/docplate.service';
 import { GeneratorService } from '../../services/generator.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { GlobalModalService } from '../../services/global.modal.service';
+import { ReqBrowserComponent } from '../../req-browser/req-browser.component';
 
 @Component({
   selector: 'app-doc-editor-bar',
-  imports: [NgIf, NgClass, PdfViewerModule],
+  imports: [NgIf, NgClass, PdfViewerModule, ReqBrowserComponent],
   providers: [ProjectService, TemplateService, GeneratorService],
   templateUrl: './doc-editor-bar.component.html',
   styleUrl: './doc-editor-bar.component.css'
@@ -145,6 +146,6 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   public openModal(content: TemplateRef<any>)
   {
-    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'lg' });
+    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
   }
 }

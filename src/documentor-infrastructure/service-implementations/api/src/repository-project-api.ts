@@ -1,6 +1,7 @@
 import { TProject, TProjectCreate, TProjectUpdate } from "../../../../documentor-core/documentor-core";
 import { IRepositoryProject } from "../../../../documentor-core/domain/services/irepository-project";
 import { ApiHttpService } from "./api.http.service";
+import { RepositoryRequirementApi } from "./repository-requirement-api";
 
 export class RepositoryProjectApi implements IRepositoryProject
 {

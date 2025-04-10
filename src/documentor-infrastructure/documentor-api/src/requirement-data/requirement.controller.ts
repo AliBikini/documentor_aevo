@@ -4,7 +4,7 @@ import { IRequirementService } from './irequirement.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 
 @UseGuards(AuthGuardIsValidLogin)
-@Controller('requirement')
+@Controller('req')
 export class RequirementController {
   constructor(@Inject('IRequirementService')private readonly requirementService: IRequirementService) {}
 

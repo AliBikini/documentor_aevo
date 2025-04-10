@@ -1,4 +1,4 @@
-import { Project, TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, IRepositoryModule, TModule, TModuleCreate, TModuleUpdate } from "../../../../documentor-core/documentor-core";
+import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, IRepositoryModule, TModule, TModuleCreate, TModuleUpdate } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryModuleApi implements IRepositoryModule

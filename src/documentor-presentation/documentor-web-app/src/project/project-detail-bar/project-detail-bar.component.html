@@ -13,7 +13,7 @@
     <br>
 
     <div *ngIf="indexTab == 0">
-        <app-project-detail-requirements></app-project-detail-requirements>
+        <app-project-detail-requirements [project]="project"></app-project-detail-requirements>
     </div>
 
     <div *ngIf="indexTab == 1">

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ProjectService } from '../project.service';
+import { ProjectService } from '../../services/project.service';
 import { TProject } from '../../../../../documentor-core/documentor-core';
 import { NgIf } from '@angular/common';
 import { ProjectDetailBarComponent } from '../project-detail-bar/project-detail-bar.component';

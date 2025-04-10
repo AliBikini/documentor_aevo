@@ -20,4 +20,8 @@ Todos:
 
 x-Zorg ervoor dat markDeleted modules echt verwijderd worden op save.
 x-Zorg ervoor dat alle mark... geupdate worden wanneer er op save wordt geklikt
--Zorg ervoor dat de gebruiker bij ge-editte modules niet weg kan navigeren
+x-Zorg ervoor dat de gebruiker bij ge-editte modules niet weg kan navigeren
+x-Bug dat hierarchy niet initialized, mogelijke oplossing: toon alle docmodules voor een korte moment zodat alles wordt geinitialized, daarna alleen docmodules tonen die getoond moeten worden.
+-Wat zal ik doen met unsaved changes m.b.t. position van modules?
+x-Undo/redo alinea is broken
+- save & reset docplate buttons dont respond te undoing and resetting modules

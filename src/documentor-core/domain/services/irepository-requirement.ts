@@ -1,10 +1,11 @@
-import { TRequirementCreate, TRequirementUpdate, Requirement } from "../entities/requirement"
+import { TRequirementCreate, TRequirementUpdate, TRequirement } from "../entities/requirement"
 
 export interface IRepositoryRequirement
 {
-    get(id: string): Promise<Requirement>
-    getAll(): Promise<Requirement[]>
-    create(requirementCreate: TRequirementCreate): Promise<Requirement>
-    update(requirementUpdate: TRequirementUpdate): Promise<Requirement | undefined>
+    get(id: string): Promise<TRequirement>
+    getAll(): Promise<TRequirement[]>
+    getAllFromProject(idProject: string): Promise<TRequirement[]>
+    create(requirementCreate: TRequirementCreate): Promise<TRequirement>
+    update(requirementUpdate: TRequirementUpdate): Promise<TRequirement | undefined>
     delete(id: string): Promise<boolean>
 }
