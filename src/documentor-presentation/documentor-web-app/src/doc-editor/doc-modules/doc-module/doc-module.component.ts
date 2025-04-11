@@ -12,6 +12,7 @@ import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-
 import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-module-component-base';
 import { delay } from 'rxjs';
+import { DocModuleTableComponent } from '../doc-module-table/doc-module-table.component';
 
 @Component({
   selector: 'app-doc-module',
@@ -19,7 +20,8 @@ import { delay } from 'rxjs';
   imports: [NgIf, NgClass, NgTemplateOutlet, NgbCollapseModule, CdkDragHandle, CdkDrag, MatButtonModule,
     DocModuleAlineaComponent, 
     DocModuleImageComponent, 
-    DocModuleParagraphComponent
+    DocModuleParagraphComponent,
+    DocModuleTableComponent
   ],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'

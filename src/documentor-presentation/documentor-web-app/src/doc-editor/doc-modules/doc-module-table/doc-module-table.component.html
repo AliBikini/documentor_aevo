@@ -1,0 +1,31 @@
+<div class="">
+    <div class="row mb-3">
+        <div class="col-auto">
+		    <button type="button" class="btn btn-primary" (click)="addRow()">+ Rij</button>
+        </div>
+        <div class="col-auto">
+		    <button type="button" class="btn btn-primary" (click)="addColumn()">+ Kolom</button>
+        </div>
+    </div>
+
+    <div *ngFor="let yIndex of createRange(rowCount); let y=index" class="row">
+        <div *ngFor="let xIndex of createRange(columnCount); let x=index" class="col p-0">
+
+            <div *ngIf="y == 0">
+                <div class="row">
+                    <button type="button" class="btn btn-danger" (click)="removeColumn(x)">-</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div  *ngIf="x == 0" class="col">
+                    <button type="button" class="btn btn-danger" (click)="removeRow(y)">-</button>
+                </div>
+                <div class="col">
+                    <app-text-area [html]="getOrCreateCell(x, y)!.value" (editorContentUpdatedFocused)="onUpdateEditorContent($event, getOrCreateCell(x, y)!)"></app-text-area>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

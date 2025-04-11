@@ -1,9 +1,10 @@
 Ontwikkelingen:
-- Afbeelding module iets meer controle gegeven en een duidelijkere preview
 - Gelukt om paragraaf nummering werkend te krijgen. Had een technische reden waarom het eerst niet werkte. Ik heb gevonden dat het in word te vinden is door: rmb op paragraaf nmr -> 'Adjust List Indents'
 - Gewerkt aan undo, redo, save & cancel bij modules.
+- Afbeelding module iets meer controle gegeven en een duidelijkere preview
 - Unsaved changes modal toegevoegd
 - Bij hierarchy view de inhoud van de modules als naam, in plaats van module naam
+- Begonnen aan projecteisen browser
 
 Problemen/uitdagingen:
 - Afbeelding centreren gaat normaal gezien via wordt met text wrapping. Alleen dit toepassen met de generator is lastig omdat de generate geen fijne controle heeft over de positie van de afbeelding plus de posities van de tekst. Hierdoor is centreren lastig. Centreren absolute vereiste of niet?
@@ -12,9 +13,20 @@ Problemen/uitdagingen:
   Vandaar is het misschien een mogelijkheid om binnen de werkomgeving waar de applicatie op draait een shell commando uit te laten voeren die voor ons Word gebruikt om pdf te exporteren. 
   Dit betekent wel dat Word geinstalleerd moet zijn in die werkomgeving. Kan dit?
   
-  Als alternatief zal ik suggesteren dat de huidige preview functie vervangen kan worden door een docx voor je genereerd die gemarkeerd is als "preview", 
+  Als alternatief zal ik suggesteren dat de huidige preview functie vervangen kan worden door een docx voor je gegenereerd die gemarkeerd is als "preview", 
   misschien met een achtergrond image binnen dat document die aangeeft dat het een preview document is.
   Met Joey over gepraat hij gaf als advies dat het te complex is.
+
+  Wat ik tot aan volgende sprint review wil doen:
+  - Eisen injectie in text velden
+  - Eisen-index tabel module
+  - Tabel module
+  - Unieke module: ontwerpbeslissing (steeds in hoofdstuk 3)
+
+  Opmerkingen:
+  - Met sjoerd overlegt, de oplossing die ik maak is een poc: dus ik zal minder tijd besteden aan het volledig perfectioneren van de oplossing
+    en meer tijd spenderen aan proberen alle gewenste functionaliteiten af te krijgen en goed werkend te krijgen.
+    Dit zal veel detail werk voorkomen en mij meer tijd geven om taken af te krijgen.
 
   Vragen:
   - Aan sjoerd vragen of het handig is om mijn huidige mijlpaal planning te wijzigen?

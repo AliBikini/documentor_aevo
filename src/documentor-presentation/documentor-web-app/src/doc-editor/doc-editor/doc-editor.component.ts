@@ -327,6 +327,11 @@ export class DocEditorComponent implements OnInit, OnDestroy {
             }
         }
 
+        if (!moduleFound)
+        {
+          console.error("Could not find module in backend: " + uidModule);
+        }
+
         if (moduleFound)
         {
             let positionHighest = -1;

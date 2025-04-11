@@ -7,21 +7,11 @@ niet handig is, omdat dat soort functionaliteiten de core van de solution zal be
    Ik pas het alleen nog niet overal toe, nu alleen bij Docplates en Modules.
 
 Todos:
-- child modules dont get deleted when parent module gets deleted (?)
-
 -----Save, undo, etc:
--Elke module houdt zelf wijzigingen bij en kan zelf 'save', 'undo', 'redo'(?) doen.
--Wanneer bij een module 'save' wordt gedaan word er een snapshot opgeslagen vóórdat de wijziging wordt gesaved. Wanneer de gebruiker een wijziging maakt maar nog niet heeft 'saved', dan is er een knop beschrikbaar: 'annuleer wijziging'
 -Een document kan pas gegenereerd worden als alle modules geen unsaved changes hebben.
--(onnodig?) Gebruiker kan op 'save all' klikken in de top bar om alle wijzigingen (dus de wijzigingen van elke module) op te slaan.
--Daarnaast is er een 'save document' knop om het algehele document op te slaan. Dit stuurt een update opdracht naar api.
--Wanneer een module verplaatst wordt word dit gemarkeerd als een wijziging, en alle modules die als gevolg ook een positie wijziging hebben gekregen zullen ook worden gemarkeerd als gewijzigd.
--Modules houden snapshots bij van henzelf om zo 'undo' te kunnen doen.
-
-x-Zorg ervoor dat markDeleted modules echt verwijderd worden op save.
-x-Zorg ervoor dat alle mark... geupdate worden wanneer er op save wordt geklikt
-x-Zorg ervoor dat de gebruiker bij ge-editte modules niet weg kan navigeren
-x-Bug dat hierarchy niet initialized, mogelijke oplossing: toon alle docmodules voor een korte moment zodat alles wordt geinitialized, daarna alleen docmodules tonen die getoond moeten worden.
 -Wat zal ik doen met unsaved changes m.b.t. position van modules?
-x-Undo/redo alinea is broken
-- save & reset docplate buttons dont respond te undoing and resetting modules
+-save & reset docplate buttons dont respond te undoing and resetting modules
+-Tabel module
+-Ontwerbeslissing module
+-Eisen injectie
+-Eisen index tabel
