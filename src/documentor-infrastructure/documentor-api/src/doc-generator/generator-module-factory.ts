@@ -6,6 +6,8 @@ import { GeneratorModuleCover } from "./generator-modules/generator.module.cover
 import { GeneratorModuleImage } from "./generator-modules/generator.module.image";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
 import { GeneratorModuleTOC } from "./generator-modules/generator.module.toc";
+import { GeneratorModuleTable } from "./generator-modules/generator.module.table";
+import { GeneratorModuleDesignChoices } from "./generator-modules/generator.module.design.choices";
 
 export class GeneratorModuleFactory
 {
@@ -34,6 +36,12 @@ export class GeneratorModuleFactory
                 break;
             case 'cover':
                 generatorModule = new GeneratorModuleCover(docplateModule, docplate); 
+                break;
+            case 'table':
+                generatorModule = new GeneratorModuleTable(docplateModule, docplate); 
+                break;
+            case 'designChoices':
+                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplate); 
                 break;
         }
 

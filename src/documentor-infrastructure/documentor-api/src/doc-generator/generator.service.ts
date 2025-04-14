@@ -86,6 +86,24 @@ export class GeneratorService
                             }
                         }
                     ]
+                },
+                {
+                    reference: "table-numbering",
+                    levels : [
+                        {
+                            level: 0,
+                            text: "Tabel %1: ",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal",
+                            suffix: "space",
+                            style : {
+                                run: {
+                                    italics : true,
+                                    size: '8pt'
+                                }
+                            }
+                        }
+                    ]
                 }]
             },
 
@@ -149,9 +167,6 @@ export class GeneratorService
             }
         }        
 
-        Logger.debug('base:');
-        Logger.debug(docModulesHierarchyBase);
-
         for (let index = 0; index < docModulesHierarchyBase.length; index++) {
             const element = docModulesHierarchyBase[index];
             this.fillChildrenHierarchy(element, docModules);
@@ -193,9 +208,6 @@ export class GeneratorService
         {
             return;
         }
-
-        Logger.debug('generatorModule: ');
-        Logger.debug(typeof(generatorModule));
 
         try
         {

@@ -13,6 +13,7 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-module-component-base';
 import { delay } from 'rxjs';
 import { DocModuleTableComponent } from '../doc-module-table/doc-module-table.component';
+import { DocModuleDesignChoicesComponent } from '../doc-module-design-choices/doc-module-design-choices.component';
 
 @Component({
   selector: 'app-doc-module',
@@ -21,7 +22,8 @@ import { DocModuleTableComponent } from '../doc-module-table/doc-module-table.co
     DocModuleAlineaComponent, 
     DocModuleImageComponent, 
     DocModuleParagraphComponent,
-    DocModuleTableComponent
+    DocModuleTableComponent,
+    DocModuleDesignChoicesComponent,
   ],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'

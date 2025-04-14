@@ -4,10 +4,11 @@ import { DocplateService } from '../../../services/docplate.service';
 import { TDocModuleTableCell } from './doc-module-table-cell';
 import { NgFor, NgIf } from '@angular/common';
 import { TextAreaComponent } from '../text-area/text-area.component';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-doc-module-table',
-  imports: [NgFor, NgIf,
+  imports: [NgFor, NgIf, ReactiveFormsModule, FormsModule,
     TextAreaComponent
   ],
   templateUrl: './doc-module-table.component.html',
@@ -18,14 +19,13 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
   public columnCount: number = 0;
   public rowCount: number = 0;
   public cells: TDocModuleTableCell[] = [];
+  public fcSubText: FormControl = new FormControl();
 
-  private dataValueColumnCount: DocModuleComponentDataValue | undefined;
-  private dataValueRowCount: DocModuleComponentDataValue | undefined;
   private dataValueCells: DocModuleComponentDataValue | undefined;
+  private dataValueSubText: DocModuleComponentDataValue | undefined;
 
-  private keyColumnCount = "columnCount";
-  private keyRowCount = "rowCount";
   private keyCells = "cells";
+  private keySubText = "subText";
 
   constructor (docplateService: DocplateService)
   {
@@ -34,8 +34,6 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
 
   ngAfterViewInit(): void 
   {
-    this.dataValueColumnCount = this.createDataValue(this.keyColumnCount, 3);
-    this.dataValueRowCount = this.createDataValue(this.keyRowCount, 1);
     this.dataValueCells = this.createDataValue(this.keyCells, <TDocModuleTableCell[]>[
       {
         x: 0,
@@ -53,10 +51,37 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
         value: '3'
       },
     ]);
+    this.dataValueSubText = this.createDataValue(this.keySubText, '');
 
-    this.columnCount = this.dataValueColumnCount?.getValueDataValue();
-    this.rowCount = this.dataValueRowCount?.getValueDataValue();
     this.cells = structuredClone(this.dataValueCells?.getValueDataValue());
+    this.updateRowAndColumnCount();
+    this.fcSubText.setValue(this.dataValueSubText?.getValueDataValue());
+
+    this.fcSubText.valueChanges.subscribe((value: any) => {
+      this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+    });
+
+    this.setTitleDataValue(this.dataValueSubText);
+  }
+
+  private updateRowAndColumnCount()
+  {
+    this.rowCount = 0;
+    this.columnCount = 0;
+
+    for (let index = 0; index < this.cells.length; index++) {
+      const element = this.cells[index];
+      
+      if (element.y > this.rowCount)
+      {
+        this.rowCount = element.y + 1;
+      }
+
+      if (element.x > this.columnCount)
+      {
+        this.columnCount = element.x + 1;
+      }
+    }
   }
 
   public getOrCreateCell(x: number, y: number) : TDocModuleTableCell
@@ -105,69 +130,129 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
   public addRow()
   {
     this.rowCount++;
+    
+    if (this.columnCount == 0)
+    {
+      this.columnCount = 1;
+    }
+
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
   public addColumn()
   {
     this.columnCount++;
+  
+    if (this.rowCount == 0)
+    {
+      this.rowCount = 1;
+    }
+
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public removeRow(x: number)
+  public removeRow(y: number)
   {
-    this.removeCellsWithAxisValue('x', x);
+    console.log("row index:" + y);
+    this.removeCellsWithAxisValue('y', y);
   }
 
-  public removeColumn(y: number)
+  public removeColumn(x: number)
   {
-    this.removeCellsWithAxisValue('y', y);
+    console.log("col index:" + x);
+    this.removeCellsWithAxisValue('x', x);
   }
 
   private removeCellsWithAxisValue(axis: 'x' | 'y', axisValue: number)
   {
-    const cellsNew = this.cells;
+    const cellsToDelete: TDocModuleTableCell[] = [];
+    const cellsNew = structuredClone(this.cells);
+    console.log('del, axis: ' + axis + ", val: " + axisValue);
 
-    for (let index = 0; index < this.cells.length; index++) {
-      const element = this.cells[index];
+    for (let index = 0; index < cellsNew.length; index++) {
+      const element = cellsNew[index];
       
       if (axis == 'x')
       {
         if (element.x == axisValue)
         {
-          const indexDelete = cellsNew.indexOf(element);
-          cellsNew.splice(indexDelete, 1);
+          cellsToDelete.push(element);
         }
       }
       else
       {
         if (element.y == axisValue)
           {
-            const indexDelete = cellsNew.indexOf(element);
-            cellsNew.splice(indexDelete, 1);
+            cellsToDelete.push(element);
           }
       }
     }
 
+    for (let index = 0; index < cellsToDelete.length; index++) 
+    {
+      const element = cellsToDelete[index];
+      const indexDelete = cellsNew.indexOf(element);
+      cellsNew.splice(indexDelete, 1);
+    }
+
     this.cells = cellsNew;
+
+    if (axis == 'x')
+    {
+      for (let index = 0; index < this.cells.length; index++) {
+        const element = this.cells[index];
+        
+        if (element.x > axisValue)
+        {
+          element.x--;
+        }
+      }
+
+      this.columnCount--;
+    }
+    else
+    {
+      for (let index = 0; index < this.cells.length; index++) {
+        const element = this.cells[index];
+        
+        if (element.y > axisValue)
+        {
+          element.y--;
+        }
+      }
+
+      this.rowCount--;
+    }
+
+    this.handleTableStructureChange();
+  }
+
+  private handleTableStructureChange()
+  {
+    if (this.rowCount == 0 || this.columnCount == 0)
+    {
+      this.rowCount = 0;
+      this.columnCount = 0;
+      this.cells = [];
+    }
   }
 
   protected override handleCancelChanges(): void 
   {
-    this.columnCount = this.dataValueColumnCount?.getValueDataValue();
-    this.rowCount = this.dataValueRowCount?.getValueDataValue();
     this.cells = structuredClone(this.dataValueCells?.getValueDataValue());
+    this.fcSubText?.setValue(this.dataValueSubText?.getValueDataValue());
+    this.updateRowAndColumnCount();
   }
 
   protected override handleApplyChanges(): void {
-    this.dataValueColumnCount?.setValue(this.columnCount);
-    this.dataValueRowCount?.setValue(this.rowCount);
     this.dataValueCells?.setValue(structuredClone(this.cells));
+    this.dataValueSubText?.setValue(this.fcSubText.value);
+    this.updateRowAndColumnCount();
   }
 
   protected override handleVersionChange(indexVersion: number): void {
-    this.columnCount = this.dataValueColumnCount?.getValue(indexVersion);
-    this.rowCount = this.dataValueRowCount?.getValue(indexVersion);
     this.cells = structuredClone(this.dataValueCells?.getValue(indexVersion));
+    this.fcSubText?.setValue(this.dataValueSubText?.getValue(indexVersion));
+    this.updateRowAndColumnCount();
   }
 }

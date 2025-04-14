@@ -1,0 +1,50 @@
+<div class="row mb-3">
+  <div class="col-auto">
+    <button type="button" class="btn btn-primary" (click)="addRow()">Voeg Rij toe</button>
+  </div>
+</div>
+
+<table class="table" style="table-layout: fixed;">
+  <colgroup>
+    <col style="width: 5%">
+    <col style="width: 5%">
+    <col style="width: 10%">
+    <col>
+  </colgroup>
+
+  <thead>
+    <tr>
+      <th scope="col"></th>
+      <th scope="col">#</th>
+      <th scope="col">Nummer</th>
+      <th scope="col">Ontwerpbeslissing</th>
+      <th scope="col">Motivatie</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <tr *ngFor="let designChoice of designChoices">
+      <td>
+        <button type="button" class="btn btn-danger" (click)="removeRow(designChoice)">-</button>
+      </td>
+
+      <th scope="row">
+        {{designChoices.indexOf(designChoice) + 1}}
+      </th>
+      <td>
+        <app-text-area [html]="designChoice.number" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'number')"></app-text-area>
+        <!-- <textarea type="text" class="form-control" [(ngModel)]="designChoice.number" (ngModelChange)="changeMade()" placeholder="Nummer..."></textarea> -->
+      </td>
+
+      <td>
+        <app-text-area [html]="designChoice.designChoice" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'designChoice')"></app-text-area>
+        <!-- <textarea type="text" class="form-control" [(ngModel)]="designChoice.designChoice" (ngModelChange)="changeMade()" placeholder="Beschrijving ontwerpbeslissing..." style="resize:vertical"></textarea> -->
+      </td>
+
+      <td>
+        <app-text-area [html]="designChoice.motivation" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'motivation')"></app-text-area>
+        <!-- <textarea type="text" class="form-control" [(ngModel)]="designChoice.motivation" (ngModelChange)="changeMade()" placeholder="Motivatie achter beslissing..." style="resize:vertical"></textarea> -->
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -24,7 +24,7 @@ export class TextAreaComponent implements OnInit, OnDestroy {
   constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.editor = new Editor({ plugins: [] });
+    this.editor = new Editor({ plugins: [],  });
     this.subUpdate = this.editor.valueChanges.pipe(delay(1)).subscribe((result) => {
       if (this.editor.view.hasFocus())
       {

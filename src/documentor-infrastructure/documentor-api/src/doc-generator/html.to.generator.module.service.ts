@@ -1,8 +1,26 @@
 import { Logger } from "@nestjs/common";
 import { TGeneratorModuleText } from "./generator-modules/generator.module.text";
+import { TextRun } from "docx";
 
 export class HtmlToGeneratorModuleService
 {
+    getTextRunsFromHTML(html: string): TextRun[]
+    {
+        const moduleTexts = this.getGeneratorModuleTextsFromHTML(html);
+        let textRuns : TextRun[] = [];
+
+        moduleTexts.forEach(element => {
+            textRuns.push(new TextRun({
+                text : element.text,
+                bold : element.isBold,
+                italics : element.isItalics,
+                break : element.break,
+            }));
+        });
+
+        return textRuns;
+    }
+
     getGeneratorModuleTextsFromHTML(html: string) : TGeneratorModuleText[]
     {
         const moduleTexts: TGeneratorModuleText[] = [];
@@ -13,10 +31,7 @@ export class HtmlToGeneratorModuleService
         {
             const textPiece = textPieces[i];
 
-            Logger.debug('---Valid tags for textpiece: ' + html.slice(textPiece.indexStart, textPiece.indexEnd))
             const tags: string[] = this.getValidTags(html, textPieces[i]);
-            Logger.debug(tags)
-            Logger.debug('---')
 
             const text: string = html.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
 
@@ -167,10 +182,6 @@ export class HtmlToGeneratorModuleService
                 }
             }
         }
-
-        Logger.debug('---Tags valid for textPiece: ' + html.slice(textPiece.indexStart, textPiece.indexEnd));
-        Logger.debug(tagsValid);
-        Logger.debug('---');
 
         return tagsValid;
     }

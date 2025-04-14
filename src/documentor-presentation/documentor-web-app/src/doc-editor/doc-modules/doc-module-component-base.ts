@@ -83,7 +83,7 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         this._versionCount = stateData.versionCount;
     }
 
-    public createDataValue(key: string, valueDefault: any) : DocModuleComponentDataValue | undefined
+    public createDataValue(key: string, valueDefault: any) : DocModuleComponentDataValue
     {
         const dataValueExisting = this.getDataValue(key);
 
