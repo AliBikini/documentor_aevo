@@ -1,23 +1,85 @@
 .docModule {
-    background-color: #fafafa;
+
 }
 
 .docModuleUnsaved {
     border-style: dashed;
+    border-color: white;
+    border-width: 3px;
+    border-radius: 16px;
+
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+
+    /* animation-duration: 2s;
+    animation-name: unsavedChangesAnimation;
+    animation-iteration-count: infinite; */
+}
+
+.docModuleHeader {
+    background-color: white;
+    border-style: none;
+    border-color: #e6e6e6;
+    border-radius: 12px;
+    color: rgba(red, green, 0,0);
+    
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+/* .docModuleHeaderUnsaved {
+    border-style: dashed;
+    border-color: #516d7b;
     border-width: 2px;
-    border-color: #a1a1a1;
+} */
+
+.docModuleHeaderEdited {
+    background-color: #ffba00;
 }
 
-.docModuleDeleted {
-    background-color: #ffd4d4;
+.docModuleHeaderAdded {
+    background-color: #61db48;
 }
 
-.docModuleEdited {
-    background-color: #fff3cc;
+.docModuleHeaderDeleted {
+    background-color: #ff4f4f;
 }
 
-.docModuleAdded {
+.docModuleBody {
+    border-style: solid;
+    border-color: white;
+    background-color: white;
+    border-top: none;
+}
+
+/* .docModuleBodyUnsaved {
+    border-style: dashed;
+    border-color: #516d7b;
+    border-top: none;
     border-width: 2px;
-    border-color: #2fa337;
-    background-color: #cef2d0;
+} */
+
+.docModuleBodyDeleted {
+    border-top: none;
+    border-color: #ff4f4f;
+}
+
+.docModuleBodyEdited {
+    border-top: none;
+    border-color: #ffba00;
+}
+
+.docModuleBodyAdded {
+    border-top: none;
+    border-color: #61db48;
+}
+
+@keyframes unsavedChangesAnimation 
+{
+    0%  {border-color: #1fa5ff00;}
+    25%   {border-color: #ffffff;}
+    90%   {border-color: #ffffff;}
+    100%  {border-color: #1fa5ff00;}
 }

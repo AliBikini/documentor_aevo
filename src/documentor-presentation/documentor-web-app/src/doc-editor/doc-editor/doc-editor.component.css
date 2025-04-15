@@ -65,4 +65,9 @@
     border-width: 2px;
     border-color: #e3e3e3;
     border-bottom-style: solid;
+    background-color: #ededed;
 }
+
+body {
+    background-color: #516d7b;
+  }

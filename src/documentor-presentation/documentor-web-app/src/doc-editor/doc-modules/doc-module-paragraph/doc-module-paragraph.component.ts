@@ -20,7 +20,7 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
   private valueDefaultHeader: string = '';
 
   private keyHeaderNumber: string = 'heading';
-  private valueDefaultHeaderNumber: number = 0;
+  private valueDefaultHeaderNumber: number = 1;
 
   private keyIsPageBreak: string = 'isPageBreak';
   private valueDefaultIsPageBreak: boolean = false;
@@ -38,7 +38,7 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
     if (this.docModuleEditor)
     {
       this.dataValueHeader = this.createDataValue(this.keyHeader, this.valueDefaultHeader);
-      this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.valueDefaultHeaderNumber);
+      this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.getHeadingNumber());
       this.dataValueIsPageBreak = this.createDataValue(this.keyIsPageBreak, this.valueDefaultIsPageBreak);
 
       this.setTitleDataValue(this.dataValueHeader);
@@ -75,17 +75,8 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
 
   protected override handleApplyChanges(): void 
   {
-    let headerNumber = 1;
-    let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
-
-    while (docModuleCurrent)
-    {
-      headerNumber++;
-      docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
-    }
-
     this.dataValueHeader!.setValue(this.fcHeader.value);
-    this.dataValueHeaderNumber!.setValue(headerNumber);
+    this.dataValueHeaderNumber!.setValue(this.getHeadingNumber());
     this.dataValueIsPageBreak!.setValue(this.fcIsPageBreak.value);
   }
 }

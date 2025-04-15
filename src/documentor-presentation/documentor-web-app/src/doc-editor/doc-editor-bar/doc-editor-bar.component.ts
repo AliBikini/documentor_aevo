@@ -101,7 +101,7 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   {
     if (this.docplateService.getIsUnappliedChanges())
     {
-      this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: 'info' });
+      this.doUnsavedChangesModal();
       return;
     }
 
@@ -129,12 +129,24 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   public downloadDocument()
   {
+    if (this.docplateService.getIsUnappliedChanges())
+    {
+      this.doUnsavedChangesModal();
+      return;
+    }
+
     const docplate = this.docplateService.getDocplatePreview();
     this.generatorService.downloadDocx(docplate);
   }
 
   public createPreview()
   {
+    if (this.docplateService.getIsUnappliedChanges())
+    {
+      this.doUnsavedChangesModal();
+      return;
+    }
+
     this.pdfSrc = '';
     this.docplateService.createPreview(this.doc!);
   }
@@ -147,5 +159,10 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   public openModal(content: TemplateRef<any>)
   {
     this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
+  }
+
+  private doUnsavedChangesModal()
+  {
+    this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: 'info' });
   }
 }

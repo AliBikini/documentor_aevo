@@ -13,8 +13,11 @@ import { TextAreaComponent } from '../text-area/text-area.component';
 export class DocModuleDesignChoicesComponent extends DocModuleComponentBase implements AfterViewInit
 {
   public designChoices: TDesignChoice[] = [];
+
   private dataValueDesignChoices: DocModuleComponentDataValue | undefined;
   private keyDesignChoices = 'designChoices';
+  private dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
+  private keyHeaderNumber = 'headerNumber';
 
   ngAfterViewInit(): void 
   {
@@ -23,6 +26,8 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
       motivation: '',
       number: ''
     }]);
+
+    this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.getHeadingNumber());
 
     this.designChoices = structuredClone(this.dataValueDesignChoices?.getValueDataValue());
   }
@@ -75,7 +80,9 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
   }
   protected override handleApplyChanges(): void {
     this.dataValueDesignChoices?.setValue(this.designChoices);
+    this.dataValueHeaderNumber?.setValue(this.getHeadingNumber());
   }
+
   protected override handleVersionChange(indexVersion: number): void {
     this.designChoices = structuredClone(this.dataValueDesignChoices?.getValue(indexVersion));
   }

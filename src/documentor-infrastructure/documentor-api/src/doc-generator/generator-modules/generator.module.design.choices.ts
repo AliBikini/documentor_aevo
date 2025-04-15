@@ -12,7 +12,6 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
         
         let designChoices : TDesignChoice[] = docModule.getValue("designChoices", []);
-        Logger.log(designChoices);
         const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
         
         const tableRows: TableRow[] = [];
@@ -110,7 +109,7 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
             },
         });
 
-        let textParagraph: Paragraph = new Paragraph({
+        let subTextParagraph: Paragraph = new Paragraph({
             numbering: {
                 reference: "table-numbering",
                 level: 0,
@@ -125,13 +124,27 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
             ]
         });
 
-        let breakTable : Paragraph = new Paragraph({
+        let headingNumber : number | undefined = docModule.getValue("headerNumber", 1);
+        let headingCorrected : any = "Heading1";
+
+        if (headingNumber != undefined)
+        {
+            headingCorrected = "Heading" + headingNumber;
+        }
+
+        let header : Paragraph = new Paragraph({
+            heading: headingCorrected,
+            text: 'Systeembrede ontwerpbesluiten',
+            numbering: {
+                reference: "general-numbering",
+                level: headingNumber - 1,
+            },
+            pageBreakBefore: true,
+            children: [
+            ]
         });
 
-        let breakParagraph : Paragraph = new Paragraph({
-        });
-
-        const paragraphDescription: Paragraph = new Paragraph({
+        let paragraph : Paragraph = new Paragraph({
             children: [
                 new TextRun({
                     text: 'Om met behulp van de eisen tot een werkend ontwerp van systeem te komen, worden er een aantal ontwerpbeslissingen genomen: ',
@@ -140,9 +153,13 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
                     break: 1
                 })
             ]
-        })
+        });
 
-        return [paragraphDescription, table, breakTable, textParagraph, breakParagraph];
+        let pageBreakParagraph : Paragraph = new Paragraph({
+            pageBreakBefore: true
+        });
+
+        return [header, paragraph, table, subTextParagraph ];
     }
 }
 

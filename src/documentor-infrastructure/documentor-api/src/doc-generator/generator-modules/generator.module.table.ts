@@ -12,28 +12,33 @@ export class GeneratorModuleTable extends GeneratorModule
 
         let cells : TTableCell[] = docModule.getValue("cells", []);
         let subText : string = docModule.getValue("subText", '');
+        Logger.log("cells: ");
+        Logger.log(cells);
 
         let rowCount = 0;
 
         for (let index = 0; index < cells.length; index++) {
             const element = cells[index];
             
-            if (element.y > rowCount)
+            if (element.y + 1 > rowCount)
             {
                 rowCount = element.y + 1;
             }
         }
+        Logger.log("rowCount: " + rowCount);
 
         let columnCount = 0;
 
         for (let index = 0; index < cells.length; index++) {
             const element = cells[index];
             
-            if (element.x > columnCount)
+            if (element.x + 1 > columnCount)
             {
                 columnCount = element.x + 1;
             }
         }
+
+        Logger.log("colCount: " + columnCount);
 
         const tableRows: TableRow[] = [];
         const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
@@ -85,6 +90,8 @@ export class GeneratorModuleTable extends GeneratorModule
 
             tableRows.push(row);
         }
+
+        Logger.log("rows: " + tableRows.length);
 
         const table: Table = new Table({
             rows: tableRows,

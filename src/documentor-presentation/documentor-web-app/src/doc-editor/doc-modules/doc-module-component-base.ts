@@ -286,7 +286,26 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
             name = name + ": " + this._dataValueTitle.getValueDataValue();
         }
 
+        if (this.isUnappliedChanges)
+        {
+            name = "* " + name;
+        }
+
         return name;
+    }
+
+    protected getHeadingNumber(): number
+    {
+        let headerNumber = 1;
+        let docModuleCurrent = this.docModuleEditor?.docplateModuleEditorParent;
+    
+        while (docModuleCurrent)
+        {
+          headerNumber++;
+          docModuleCurrent = docModuleCurrent.docplateModuleEditorParent;
+        }
+    
+        return headerNumber;
     }
 }
 

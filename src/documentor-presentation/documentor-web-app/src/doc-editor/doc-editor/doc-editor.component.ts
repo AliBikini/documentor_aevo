@@ -1,4 +1,4 @@
-import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, TemplateRef, WritableSignal } from '@angular/core';
+import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, TemplateRef, ViewEncapsulation, WritableSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DocplateService } from '../../services/docplate.service';
 import { TDocplate, TDocplateModule, TModule } from '../../../../../documentor-core/documentor-core';
@@ -21,9 +21,10 @@ import { GlobalModalService } from '../../services/global.modal.service';
   imports: [NgIf, NgTemplateOutlet, DocEditorBarComponent, NgClass, NgFor, DocModuleComponent, DragDropModule, CdkDrag, CdkDropList, CdkDragHandle, NgbAccordionModule, AsyncPipe, PdfViewerModule],
   providers: [],
   templateUrl: './doc-editor.component.html',
-  styleUrl: './doc-editor.component.css'
+  styleUrl: './doc-editor.component.css',
+  encapsulation: ViewEncapsulation.None
 })
-export class DocEditorComponent implements OnInit, OnDestroy {
+export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
   private idParam: string | null = null;
   @Input()
   public doc: TDocplate | undefined;
@@ -34,6 +35,7 @@ export class DocEditorComponent implements OnInit, OnDestroy {
   public docModulesHierarchy: TDocModuleEditorHierarchy[] | undefined;
   public docModulesEditorPath: DocplateModuleEditor[] = [];
   public isShowOffcanvas: boolean = false;
+  private bgColor: string = '#e6e6e6';
 
   public pathModules: string = '';
 
@@ -44,8 +46,12 @@ export class DocEditorComponent implements OnInit, OnDestroy {
 
   private subs: Subscription[] = [];
 
-  constructor(private docplateService: DocplateService, private moduleService: ModuleService, private route: ActivatedRoute)
+  constructor(private docplateService: DocplateService, private moduleService: ModuleService, private route: ActivatedRoute, private elementRef: ElementRef)
   {
+  }
+
+  ngAfterViewInit(): void {
+    //this.elementRef.nativeElement.ownerDocument.body.style.backgroundColor = this.bgColor;
   }
 
   ngOnInit(): void 

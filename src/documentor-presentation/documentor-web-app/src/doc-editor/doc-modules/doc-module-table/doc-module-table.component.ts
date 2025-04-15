@@ -54,6 +54,8 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
     this.dataValueSubText = this.createDataValue(this.keySubText, '');
 
     this.cells = structuredClone(this.dataValueCells?.getValueDataValue());
+    console.log(this.cells);
+
     this.updateRowAndColumnCount();
     this.fcSubText.setValue(this.dataValueSubText?.getValueDataValue());
 
@@ -72,16 +74,19 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
     for (let index = 0; index < this.cells.length; index++) {
       const element = this.cells[index];
       
-      if (element.y > this.rowCount)
+      if (element.y + 1 > this.rowCount)
       {
         this.rowCount = element.y + 1;
       }
 
-      if (element.x > this.columnCount)
+      if (element.x + 1 > this.columnCount)
       {
         this.columnCount = element.x + 1;
       }
     }
+
+    console.log(this.rowCount);
+    console.log(this.columnCount);
   }
 
   public getOrCreateCell(x: number, y: number) : TDocModuleTableCell
@@ -107,8 +112,13 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
     return cellNew;
   }
 
-  public createRange(number: number){
-    // return new Array(number);
+  public createRange(number: number) : number[]
+  {
+    if (number == -1)
+    {
+      return [];
+    }
+    
     return new Array(number).fill(0)
       .map((n, index) => index + 1);
   }
@@ -155,12 +165,14 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
   {
     console.log("row index:" + y);
     this.removeCellsWithAxisValue('y', y);
+    this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
   public removeColumn(x: number)
   {
     console.log("col index:" + x);
     this.removeCellsWithAxisValue('x', x);
+    this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
   private removeCellsWithAxisValue(axis: 'x' | 'y', axisValue: number)

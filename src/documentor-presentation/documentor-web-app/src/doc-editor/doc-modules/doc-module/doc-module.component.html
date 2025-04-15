@@ -1,10 +1,13 @@
-<div class="docModule dragDrop-box container mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
-                            [class.docModuleUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges" 
-                            [class.docModuleAdded]="docModuleEditor.isNewlyAdded"
-                            [class.docModuleEdited]="docModuleEditor.isEdited && !docModuleEditor.isSetToDelete" 
-                            [class.docModuleDeleted]="docModuleEditor.isSetToDelete"
-                            >
-    <div class="row p-1">
+<div class="docModule dragDrop-box mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
+        [class.docModuleUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges"
+
+    >
+    <div class="docModuleHeader row mx-0 py-2"
+        [class.docModuleHeaderUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges" 
+        [class.docModuleHeaderAdded]="docModuleEditor.isNewlyAdded"
+        [class.docModuleHeaderEdited]="docModuleEditor.isEdited && !docModuleEditor.isSetToDelete" 
+        [class.docModuleHeaderDeleted]="docModuleEditor.isSetToDelete"
+    >
         <div class="col">
                 <a class="btn p-2 w-100 text-start"
                     (click)="toggleIsCollapsed()"
@@ -12,15 +15,15 @@
                     aria-controls="collapseExample"
                     >
                     
-                    <h6>{{docModuleEditor.docModuleComponent?.nameDocModule}}</h6>
+                    <h6 class="mb-0">{{docModuleEditor.docModuleComponent?.nameDocModule}}</h6>
                 </a>
         </div>
 
         <div class="col-auto d-flex justify-content-end">
             <div class="row">
-                <div class="col">
+                <!-- <div class="col">
                     <a class="btn btn-warning me-2" *ngIf="docModuleEditor.isEdited" (click)="reset()" [ngClass]="docModuleEditor.docModuleComponent?.isEdited ? 'btn-primary' : 'disabled'">Reset</a>
-                </div>
+                </div> -->
 
                 <div class="col">
                     <a class="btn btn-primary" (click)="undo()" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'">Undo</a>
@@ -46,7 +49,12 @@
     </div>
 
 
-    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="p-3">
+    <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="p-3 docModuleBody border-top"
+        [class.docModuleBodyUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges" 
+        [class.docModuleBodyAdded]="docModuleEditor.isNewlyAdded"
+        [class.docModuleBodyEdited]="docModuleEditor.isEdited && !docModuleEditor.isSetToDelete" 
+        [class.docModuleBodyDeleted]="docModuleEditor.isSetToDelete"
+    >
         <div class="">
             <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'alinea'"></app-doc-module-alinea>
             <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'image'"></app-doc-module-image>
