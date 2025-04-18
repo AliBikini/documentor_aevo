@@ -7,6 +7,7 @@ export class HtmlToGeneratorModuleService
     getTextRunsFromHTML(html: string): TextRun[]
     {
         const moduleTexts = this.getGeneratorModuleTextsFromHTML(html);
+        
         let textRuns : TextRun[] = [];
 
         moduleTexts.forEach(element => {

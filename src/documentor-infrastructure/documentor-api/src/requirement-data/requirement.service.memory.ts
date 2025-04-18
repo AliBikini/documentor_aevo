@@ -9,6 +9,7 @@ export class RequirementServiceMemory implements IRequirementService
     constructor()
     {
         let project: TProject = { id: '0', employer: 'Employer', name: 'Project1', requirements: [] };
+        let project2: TProject = { id: '1', employer: 'Employer', name: 'Project2', requirements: [] };
 
         this.requirements = [
             {
@@ -59,11 +60,36 @@ export class RequirementServiceMemory implements IRequirementService
                 description: 'Coole description van eis',
                 requirementParent: undefined
             },
+            {
+                id: "6",
+                project: project2,
+                code: 'eis7',
+                title: 'Coole titel7',
+                description: 'Coole description van eis',
+                requirementParent: undefined
+            },
+            {
+                id: "7",
+                project: project2,
+                code: 'eis8',
+                title: 'Coole titel8',
+                description: 'Coole description van eis',
+                requirementParent: undefined
+            },
+            {
+                id: "8",
+                project: project2,
+                code: 'eis9',
+                title: 'Coole titel9',
+                description: 'Coole description van eis',
+                requirementParent: undefined
+            },
         ];
 
         this.requirements[2].requirementParent = this.requirements[1];
         this.requirements[3].requirementParent = this.requirements[1];
         this.requirements[4].requirementParent = this.requirements[3];
+        this.requirements[8].requirementParent = this.requirements[7];
     }
 
     async getAllFromProject(idProject: string): Promise<TRequirement[]> {

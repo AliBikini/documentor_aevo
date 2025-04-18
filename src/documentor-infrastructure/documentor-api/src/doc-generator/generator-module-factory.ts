@@ -8,10 +8,11 @@ import { GeneratorModuleParagraph } from "./generator-modules/generator.module.p
 import { GeneratorModuleTOC } from "./generator-modules/generator.module.toc";
 import { GeneratorModuleTable } from "./generator-modules/generator.module.table";
 import { GeneratorModuleDesignChoices } from "./generator-modules/generator.module.design.choices";
+import { TextInjectionService } from "./text.injection.service";
 
 export class GeneratorModuleFactory
 {
-    constructor()
+    constructor(private textInjectionService: TextInjectionService)
     {
 
     }
@@ -26,7 +27,7 @@ export class GeneratorModuleFactory
                 generatorModule = new GeneratorModuleParagraph(docplateModule, docplate); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.textInjectionService); 
                 break;
             case 'image':
                 generatorModule = new GeneratorModuleImage(docplateModule, docplate); 

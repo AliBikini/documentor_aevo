@@ -23,6 +23,7 @@ import { ModuleServiceMongo } from './module-data/module.service.mongo';
 import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';
 import { MongoSchemaToCoreDeserializer } from './mongooseConnection/mongo.schema.to.core.deserializer';
+import { TextInjectionService } from './doc-generator/text.injection.service';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { MongoSchemaToCoreDeserializer } from './mongooseConnection/mongo.schema
     AuthenticatorService,
     Schemas,
     MongooseConnection,
+    TextInjectionService,
     {provide: 'IUserService', useClass: UserServiceMemory},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},

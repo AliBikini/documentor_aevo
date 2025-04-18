@@ -8,15 +8,16 @@ import { GeneratorModuleParagraph } from "./generator-modules/generator.module.p
 import { Inject, Logger } from "@nestjs/common";
 import { IModuleService } from "src/module-data/imodule.service";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
+import { TextInjectionService } from "./text.injection.service";
 
 export class GeneratorService
 {
     generatorModuleFactory: GeneratorModuleFactory;
     private modules: TModule[] = [];
 
-    constructor(@Inject('IModuleService')private moduleService: IModuleService)
+    constructor(@Inject('IModuleService')private moduleService: IModuleService, private textInjectionService: TextInjectionService)
     {
-        this.generatorModuleFactory = new GeneratorModuleFactory();
+        this.generatorModuleFactory = new GeneratorModuleFactory(textInjectionService);
     }
 
     public async createDoc(docplate : TDocplate) : Promise<Buffer>

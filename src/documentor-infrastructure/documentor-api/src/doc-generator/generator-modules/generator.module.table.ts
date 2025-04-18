@@ -56,18 +56,7 @@ export class GeneratorModuleTable extends GeneratorModule
                     continue;
                 }
 
-                const texts = htmlToGeneratorModuleService.getGeneratorModuleTextsFromHTML(cell.value);
-
-                let textRuns : TextRun[] = [];
-
-                texts.forEach(element => {
-                    textRuns.push(new TextRun({
-                        text : element.text,
-                        bold : element.isBold,
-                        italics : element.isItalics,
-                        break : element.break,
-                    }));
-                });
+                let textRuns : TextRun[] = htmlToGeneratorModuleService.getTextRunsFromHTML(cell.value);
 
                 const tableCell: TableCell = new TableCell({
                     children:[
