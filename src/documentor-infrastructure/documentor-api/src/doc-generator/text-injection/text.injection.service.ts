@@ -1,21 +1,27 @@
 import { firstValueFrom } from "rxjs";
-import { TDocplate, TProject, TRequirement } from "../../../../documentor-core/documentor-core";
+import { TDocplate, TProject, TRequirement } from "../../../../../documentor-core/documentor-core";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
-import { TGeneratorModuleText } from "./generator-modules/generator.module.text";
+import { TGeneratorModuleText } from "../generator-modules/generator.module.text";
 import { IProjectService } from "src/project-data/iproject.service";
 import { Inject, Injectable, Logger } from "@nestjs/common";
+import { FunctionMappingStrategy } from "./function.mapping.strategy";
+import { FunctionMappingStrategyRequirements } from "./function.mapping.strategy.requirements";
 
 @Injectable()
 export class TextInjectionService
 {
-    private functionMappings: TCommandoFunctionMapping[] = [];
+    private functionMappings: TFunctionMapping[] = [];
     private charsCommandoOpen = '{{';
     private charCommandoClose = '}}';
 
     private state: TTextInjectionState;
 
+    private functionMappingStrategies: FunctionMappingStrategy[] = [];
+
     constructor (@Inject('IRequirementService')private requirementService: IRequirementService)
-    {}
+    {
+        this.functionMappingStrategies.push(new FunctionMappingStrategyRequirements(requirementService));
+    }
 
     public async handleInjections(text: string, docplate: TDocplate) : Promise<string>
     {
@@ -23,43 +29,23 @@ export class TextInjectionService
 
         if (!this.state.isCreatedMappings)
         {
-            await this.createFunctionMappings();
+            this.functionMappings = [];
+            await this.handleFunctionMappingStrategies();
             this.state.isCreatedMappings = true;
         }
 
         const commandos = this.getInjectionCommandos(this.state.text);
-        Logger.log("commandos:");
-        Logger.log(commandos);
         await this.handleCommandos(commandos);
 
         return this.state.text;
     }
 
-    private async createFunctionMappings()
+    private async handleFunctionMappingStrategies()
     {
-        this.functionMappings = []
-
-        await this.createRequirementMappings();
-    }
-
-    private async createRequirementMappings()
-    {
-        const reqsProject = await this.requirementService.getAllFromProject(this.state.docplate.idProject);
-
-        for (let index = 0; index < reqsProject.length; index++) 
+        for (let index = 0; index < this.functionMappingStrategies.length; index++) 
         {
-            const req = reqsProject[index];
-            const commandoKey = "eisen." + req.code + ".titel";
-            
-            this.functionMappings.push({
-                commandoKey: commandoKey,
-                function: this.injectRequirementTitle,
-                state: this.state,
-                args: 
-                [
-                    req
-                ]
-            });
+            const element = this.functionMappingStrategies[index];
+            await element.createMappings(this.functionMappings, this.state);
         }
     }
 
@@ -87,12 +73,13 @@ export class TextInjectionService
                 if (element == this.charCommandoClose[0] && elementNext == this.charCommandoClose[1])
                 {
                     const commandoFull = this.charsCommandoOpen + commandoString + this.charCommandoClose;
-                    const commandoKey = commandoString.replace(/\s/g, "");
+                    //const commandoKey = commandoString.replace(/\s/g, "");
+                    const commandoPath: string[] = commandoString.split('.');
 
                     Logger.log("commandstring: " + commandoFull);
 
                     const commando: TCommando = {
-                        commandoKey: commandoKey,
+                        commandoPath: commandoPath,
                         commandoFull: commandoFull
                     };
 
@@ -126,11 +113,11 @@ export class TextInjectionService
         for (let index = 0; index < commandos.length; index++) 
         {
             const commando = commandos[index];
-            const functionMapping = this.getFunctionMapping(commando.commandoKey)
+            const functionMapping = this.getFunctionMapping(commando.commandoPath)
 
             if (!functionMapping)
             {
-                Logger.error("Could not find function mapping with commando: " + commando.commandoKey);
+                Logger.error("Could not find function mapping with commandoPath: " + commando.commandoPath);
                 continue;
             }
 
@@ -138,39 +125,56 @@ export class TextInjectionService
         }
     }
 
-    private getFunctionMapping(commandoKey: string) : TCommandoFunctionMapping | undefined
+    private getFunctionMapping(commandoPath: string[]) : TFunctionMapping | undefined
     {
-        for (let index = 0; index < this.functionMappings.length; index++) 
+        for (let iFunctionMapping = 0; iFunctionMapping < this.functionMappings.length; iFunctionMapping++) 
         {
-            const element = this.functionMappings[index];
-            
-            if (element.commandoKey == commandoKey)
+            const functionMapping = this.functionMappings[iFunctionMapping];
+
+            if (functionMapping.commandoPath.length != commandoPath.length)
             {
-                return element;
+                continue;
+            }
+
+            let isFound: boolean = true;
+
+            for (let iFunctionMappingPathPart = 0; iFunctionMappingPathPart < functionMapping.commandoPath.length; iFunctionMappingPathPart++) 
+            {
+                const functionMappingPathPart: string = functionMapping.commandoPath[iFunctionMappingPathPart];
+                const commandoPathPart: string = commandoPath[iFunctionMappingPathPart]
+
+                if (functionMappingPathPart != commandoPathPart)
+                {
+                    isFound = false;
+                    break;
+                }
+            }
+            
+            if (isFound)
+            {
+                return functionMapping;
             }
         }
 
         return undefined;
     }
 
-    private injectRequirementTitle(functionMapping: TCommandoFunctionMapping, commando: TCommando)
+    public getFunctionMappings(): TFunctionMapping[]
     {
-        Logger.log("pow");
-        Logger.log(functionMapping);
-        const req: TRequirement = functionMapping.args[0];
-        functionMapping.state.text = functionMapping.state.text.replace(commando.commandoFull, req.title);
+        return this.functionMappings;
     }
 }
 
 export type TCommando = 
 {
-    commandoKey: string;
+    commandoPath: string[];
     commandoFull: string;
 }
 
-export type TCommandoFunctionMapping = 
+export type TFunctionMapping = 
 {
-    commandoKey: string;
+    commandoPath: string[];
+    semanticPath: string[];
     function: Function;
     state: TTextInjectionState;
     args: any[];

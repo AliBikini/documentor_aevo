@@ -23,7 +23,7 @@ import { ModuleServiceMongo } from './module-data/module.service.mongo';
 import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';
 import { MongoSchemaToCoreDeserializer } from './mongooseConnection/mongo.schema.to.core.deserializer';
-import { TextInjectionService } from './doc-generator/text.injection.service';
+import { TextInjectionService } from './doc-generator/text-injection/text.injection.service';
 
 @Module({
   imports: [

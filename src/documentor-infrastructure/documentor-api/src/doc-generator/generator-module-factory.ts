@@ -8,7 +8,7 @@ import { GeneratorModuleParagraph } from "./generator-modules/generator.module.p
 import { GeneratorModuleTOC } from "./generator-modules/generator.module.toc";
 import { GeneratorModuleTable } from "./generator-modules/generator.module.table";
 import { GeneratorModuleDesignChoices } from "./generator-modules/generator.module.design.choices";
-import { TextInjectionService } from "./text.injection.service";
+import { TextInjectionService } from "./text-injection/text.injection.service";
 
 export class GeneratorModuleFactory
 {

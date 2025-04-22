@@ -8,7 +8,7 @@ import { GeneratorModuleParagraph } from "./generator-modules/generator.module.p
 import { Inject, Logger } from "@nestjs/common";
 import { IModuleService } from "src/module-data/imodule.service";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
-import { TextInjectionService } from "./text.injection.service";
+import { TextInjectionService } from "./text-injection/text.injection.service";
 
 export class GeneratorService
 {
