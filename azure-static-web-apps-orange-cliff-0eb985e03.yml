@@ -31,6 +31,6 @@ jobs:
 # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
       app_location: "/src/documentor-presentation/documentor-web-app/" # App source code path
       api_location: "" # Api source code path - optional
-      output_location: "/src/documentor-presentation/documentor-web-app/dist/documentor-web-app/browser/" # Built app content directory - optional
+      output_location: "/dbb49055-c4c2-445d-b069-72cb27a5c73f-swa-oryx/app/src/documentor-presentation/documentor-web-app/dist/documentor-web-app/browser" # Built app content directory - optional
 ###### End of Repository/Build Configurations ######
 
