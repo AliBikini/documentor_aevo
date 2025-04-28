@@ -13,6 +13,8 @@ export class ProjectService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
+        console.log('url:');
+        console.log(environment.apiUrl);
         this.repoProject = new RepositoryProjectApi(environment.apiUrl, tokenLocalStorage);
     }
 
