@@ -1,3 +1,3 @@
 export const environment = {
-    apiUrl: 'http://146.190.24.207:80'
+    apiUrl: 'https://146.190.24.207:80'
 };
