@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { IGeneratorService, TDocplate } from "../../../../documentor-core/documentor-core";
 import { GeneratorServiceApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
+import { environment } from "../environments/environment.development";
 
 @Injectable({providedIn: 'root'})
 export class GeneratorService
@@ -10,7 +11,8 @@ export class GeneratorService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        this.generatorService = new GeneratorServiceApi('http://localhost:3005', tokenLocalStorage);
+        console.log(environment.apiUrl);
+        this.generatorService = new GeneratorServiceApi(environment.apiUrl, tokenLocalStorage);
     }
 
     public async getBlobDocx(docplate: TDocplate) : Promise<Blob | undefined>

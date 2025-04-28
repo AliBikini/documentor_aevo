@@ -11,9 +11,10 @@ Todos:
 -Een document kan pas gegenereerd worden als alle modules geen unsaved changes hebben.
 -Wat zal ik doen met unsaved changes m.b.t. position van modules?
 -save & reset docplate buttons dont respond te undoing and resetting modules
--Tabel module
--Ontwerbeslissing module
 -Eisen injectie
 -Eisen index tabel
 -Bug: wanneer je doc opent, er uit gaat, er weer in gaat, naar een sub paragraaf navigeert, en weer terug naar base gaat, en daarna modules verplaats, could not find non sorted docmodule with position...
       Wss komt dit door subscription problemen of door incorrecte reset van docplateservice variabelen.
+
+-Deployment Azure
+-Environment variables Azure

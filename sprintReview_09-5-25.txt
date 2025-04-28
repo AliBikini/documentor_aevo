@@ -1,0 +1,2 @@
+Advies:
+-Mogelijkheid om een module te maken die xml accepteerd of een stukje Word accepteerd of iets in die richting, waarmee gebruiker custom content kan uploaden.

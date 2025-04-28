@@ -1,0 +1,33 @@
+Ontwikkelingen:
+-Tabel en ontwerpbeslissingen modules toegevoegd
+-Eisen injectie in de basis werkend
+-Gewerkt aan Azure omgeving m.b.t. vertrek van Joey
+-Styling verbeterd
+
+Problemen uitdagingen:
+-Moeite om eisinjectie gebruikersvriendelijk te maken
+-Azure werkt niet mee door NCore
+
+Wat ik deze sprint wil doen:
+-eisinjectie afmaken met eisen index tabel
+-template waarborging grotendeels afmaken
+
+Vragen:
+-Wat zouden jullie handig vinden qua gebruikersvriendelijkheid van eisen injectie?
+
+Opmerkingen:
+-Ontwerpbeslissingen zouden eis aantoning kolom
+-Mooi maken tussen tekst veld van eis commando hoeft voorlopig niet
+-Bij eisen browser kleurtje of icoontje die aangeeft welke eisen zijn verwerkt of niet
+
+Waarom opdracht belangrijk:
+-Templateje met word gebruiken ze al, maar werkt niet
+-Dit is specifiek voor mensen die documenten maken met projecteisen
+-Uniformiteit van documentsoorten
+-Dit is eigenlijk een completere templatesysteem
+-De link met projecteisen van een centrale plek is een groot voordeel
+-Pak oud document dan?: misschien is die oude document niet correct? 
+-Kijken wat Relatics zeggen over hun product, want lijkt op mijn oplossing
+-Probleem 1 zin: Veel succes met het maken van 100-150 UNIFORME documenten, waarin projecteisen perfect staan verwerkt. 
+Documentbeheer systeem + projecteisen management systeem. Niet alleen document editor, maar document management systeem met projecteisen managenment.
+-Kijk naar document management systems en relatics achtige dingen op internet en kijk hoe zij hun product beschrijven.

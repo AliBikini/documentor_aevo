@@ -1,4 +1,4 @@
-import { Inject } from "@nestjs/common";
+import { Inject, Logger } from "@nestjs/common";
 import { FunctionMappingStrategy } from "./function.mapping.strategy";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { TFunctionMapping, TTextInjectionState } from "./text.injection.service";
@@ -14,6 +14,8 @@ export class FunctionMappingStrategyRequirements extends FunctionMappingStrategy
     public async createMappings(functionMappings: TFunctionMapping[], state: TTextInjectionState): Promise<void> 
     {
         const reqsProject = await this.requirementService.getAllFromProject(state.docplate.idProject);
+        Logger.log("idProj:");
+        Logger.log(state.docplate.idProject);
 
         for (let index = 0; index < reqsProject.length; index++) {
             const element = reqsProject[index];
@@ -43,6 +45,7 @@ export class FunctionMappingStrategyRequirements extends FunctionMappingStrategy
                 req.code
             ]
         });
+
     }
 
     private createRequirementMappingTitle(functionMappings: TFunctionMapping[], state: TTextInjectionState, req: TRequirement)
@@ -60,6 +63,10 @@ export class FunctionMappingStrategyRequirements extends FunctionMappingStrategy
                 req.title
             ]
         });
+
+        
+        Logger.log("createTitleCommando:");
+        Logger.log(commandoPath);
     }
 
     private createRequirementMappingDescription(functionMappings: TFunctionMapping[], state: TTextInjectionState, req: TRequirement)
@@ -77,5 +84,8 @@ export class FunctionMappingStrategyRequirements extends FunctionMappingStrategy
                 req.description
             ]
         });
+
+        Logger.log("createRequirementCommando:");
+        Logger.log(commandoPath);
     }
 }
