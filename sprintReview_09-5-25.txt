@@ -1,2 +1,5 @@
 Advies:
 -Mogelijkheid om een module te maken die xml accepteerd of een stukje Word accepteerd of iets in die richting, waarmee gebruiker custom content kan uploaden.
+
+Notes:
+-Op dit moment heb ik zelf een SSL certificate gegenereerd om HTTPS data verkeer te kunnen waarborgen tussen de frontend en backend. In de toekomst moeten we overstappen naar een echte SSL certificate.
