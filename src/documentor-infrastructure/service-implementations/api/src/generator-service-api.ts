@@ -14,7 +14,7 @@ export class GeneratorServiceApi implements IGeneratorService
 
     async getDOCX(docplate: TDocplate): Promise<Blob | undefined> 
     {
-        const response: AxiosResponse = await axios.post('http://localhost:3005/generator/docx', { docplate }, {
+        const response: AxiosResponse = await axios.post(this.endPoint + '/generator/docx', { docplate }, {
             headers: {
                 'Authorization': 'Bearer ' + localStorage.getItem('token'),
             },
@@ -31,7 +31,7 @@ export class GeneratorServiceApi implements IGeneratorService
 
     async getPDF(docplate: TDocplate): Promise<Blob | undefined> 
     {
-        const response: AxiosResponse = await axios.post('http://localhost:3005/generator/pdf', { docplate }, {
+        const response: AxiosResponse = await axios.post(this.endPoint + '/generator/pdf', { docplate }, {
             headers: {
                 'Authorization': 'Bearer ' + localStorage.getItem('token'),
             },

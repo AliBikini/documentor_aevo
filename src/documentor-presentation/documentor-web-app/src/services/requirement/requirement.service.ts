@@ -4,6 +4,7 @@ import { DependencyMappingService } from "../dependency.mapping.service";
 import { RepositoryRequirementApi } from "../../../../../documentor-infrastructure/documentor-infrastructure";
 import { Observable, from } from "rxjs";
 import { TRequirementHierarchy } from "./req-hierarchy";
+import { environment } from "../../environments/environment";
 
 @Injectable()
 export class RequirementService
@@ -13,7 +14,7 @@ export class RequirementService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        this.repoReq = new RepositoryRequirementApi(tokenLocalStorage);
+        this.repoReq = new RepositoryRequirementApi(environment.apiUrl, tokenLocalStorage);
     }
 
     public getAll(): Observable<TRequirement[]>

@@ -10,6 +10,7 @@ import { TDocplateData } from "../../../../documentor-core/domain/entities/docpl
 import { DocplateModuleEditor } from "../doc-editor/docplate.module.editor";
 import { GeneratorService } from "./generator.service";
 import { GlobalModalService } from "./global.modal.service";
+import { environment } from "../environments/environment";
 
 @Injectable({providedIn: 'root'})
 export class DocplateService
@@ -60,7 +61,7 @@ export class DocplateService
         this.docplateModulesSnapshots = [];
         this.docModuleComponentsEditing = [];
         const tokenLocalStorage = localStorage.getItem('token');
-        this.repo = new RepositoryDocplateApi(tokenLocalStorage);
+        this.repo = new RepositoryDocplateApi(environment.apiUrl, tokenLocalStorage);
     }
 
     public getAll(): Observable<TDocplate[]>

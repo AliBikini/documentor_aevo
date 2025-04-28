@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { IRepositoryTemplate, TTemplate } from "../../../../documentor-core/documentor-core";
 import { RepositoryTemplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { from, Observable } from "rxjs";
+import { environment } from "../environments/environment";
 
 @Injectable()
 export class TemplateService
@@ -11,7 +12,7 @@ export class TemplateService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        this.repo = new RepositoryTemplateApi(tokenLocalStorage);
+        this.repo = new RepositoryTemplateApi(environment.apiUrl, tokenLocalStorage);
     }
 
     public get(id: string): Observable<TTemplate>

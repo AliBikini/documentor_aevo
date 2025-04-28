@@ -8,9 +8,9 @@ export class RepositoryProjectApi implements IRepositoryProject
     private httpService: ApiHttpService;
     private token: string | undefined | null;
 
-    constructor(token?: string | null)
+    constructor(endPoint: string, token?: string | null)
     {
-        this.httpService = new ApiHttpService('http://localhost:3005');
+        this.httpService = new ApiHttpService(endPoint);
         this.token = token;
     }
 

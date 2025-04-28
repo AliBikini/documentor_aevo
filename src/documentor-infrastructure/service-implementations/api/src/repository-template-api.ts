@@ -7,11 +7,11 @@ export class RepositoryTemplateApi implements IRepositoryTemplate
     private token: string | null;
     private endpoint: string;
 
-    constructor(token: string | null)
+    constructor(endPoint: string, token: string | null)
     {
-        this.httpService = new ApiHttpService('http://localhost:3005');
+        this.httpService = new ApiHttpService(endPoint);
         this.token = token;
-        this.endpoint = "template/";
+        this.endpoint = endPoint + "template/";
     }
 
     async get(id: string): Promise<TTemplate> {

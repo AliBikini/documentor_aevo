@@ -3,6 +3,7 @@ import { IRepositoryProject, TProject } from "../../../../documentor-core/docume
 import { DependencyMappingService } from "./dependency.mapping.service";
 import { RepositoryProjectApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { Observable, from } from "rxjs";
+import { environment } from "../environments/environment";
 
 @Injectable()
 export class ProjectService
@@ -12,7 +13,7 @@ export class ProjectService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        this.repoProject = new RepositoryProjectApi(tokenLocalStorage);
+        this.repoProject = new RepositoryProjectApi(environment.apiUrl, tokenLocalStorage);
     }
 
     public getAll(): Observable<TProject[]>
