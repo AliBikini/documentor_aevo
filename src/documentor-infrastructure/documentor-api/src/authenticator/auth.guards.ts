@@ -24,6 +24,8 @@ export class AuthGuardIsValidLogin implements CanActivate
             throw new UnauthorizedException('No bearer token found in header');
         }
         try {
+            Logger.log("secret: " + this.configService.get("DOCUMENTOR_API_SECRET", 'undefined'));
+
             const payload = await this.jwtService.verifyAsync(token, {
                 secret: this.configService.get("DOCUMENTOR_API_SECRET", 'undefined')
             });
