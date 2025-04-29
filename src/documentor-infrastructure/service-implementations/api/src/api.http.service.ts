@@ -47,4 +47,17 @@ export class ApiHttpService
 
         return result.data as T;
     }
+
+    public async post<T>(endPoint: string, token?: string | null, data?: any): Promise<T> {
+        const endPointTotal = this.apiUrl + "/" + endPoint;
+
+        const result: AxiosResponse = await axios.post(endPointTotal, data, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token,
+            },
+        });
+
+        return result.data as T;
+    }
 }

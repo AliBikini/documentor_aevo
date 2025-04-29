@@ -11,7 +11,7 @@ export class RepositoryTemplateApi implements IRepositoryTemplate
     {
         this.httpService = new ApiHttpService(endPoint);
         this.token = token;
-        this.endpoint = endPoint + "template/";
+        this.endpoint = "template/";
     }
 
     async get(id: string): Promise<TTemplate> {

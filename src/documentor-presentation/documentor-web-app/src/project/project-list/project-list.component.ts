@@ -1,33 +1,52 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ProjectService } from '../../services/project.service';
 import { DependencyMappingService } from '../../services/dependency.mapping.service';
 import { IRepositoryProject } from '../../../../../documentor-core/domain/services/irepository-project';
-import { TProject } from '../../../../../documentor-core/documentor-core';
+import { TProject, TUserLogin } from '../../../../../documentor-core/documentor-core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-project-list',
   imports: [CommonModule, RouterLink],
-  providers: [ProjectService],
+  providers: [ProjectService, UserService],
   templateUrl: './project-list.component.html',
   styleUrl: './project-list.component.css'
 })
 export class ProjectListComponent implements OnInit
 {
-  private projectService: ProjectService;
   projects: TProject[] | null = null;
   private sub: Subscription | undefined;
 
-  constructor(projectService: ProjectService)
+  constructor(private projectService: ProjectService, private userService: UserService)
   {
-    this.projectService = projectService;
   }
 
   ngOnInit(): void {
     this.sub = this.projectService.getAll().subscribe((result: TProject[]) => {
       this.projects = result;
     });
+  }
+
+  public loginAli()
+  {
+    this.login({email: 'ali@mail.com', password: 'aliPassword'});
+  }
+
+  public loginPietje()
+  {
+    this.login({email: 'pietje@mail.com', password: 'pietjePassword'});
+  }
+
+  private login(login: TUserLogin)
+  {
+    this.userService.login(login).subscribe();
+  }
+
+  public logout()
+  {
+    this.userService.logout();
   }
 }
