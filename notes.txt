@@ -16,5 +16,5 @@ Todos:
 -Bug: wanneer je doc opent, er uit gaat, er weer in gaat, naar een sub paragraaf navigeert, en weer terug naar base gaat, en daarna modules verplaats, could not find non sorted docmodule with position...
       Wss komt dit door subscription problemen of door incorrecte reset van docplateservice variabelen.
 
--Deployment Azure
--Environment variables Azure
+-Sql injectie fixen
+-Een keer de api, beide databases, droplet, en mogelijk azure controleren op security flaws. Check of random ips bij de databases of droplet kunnen.
