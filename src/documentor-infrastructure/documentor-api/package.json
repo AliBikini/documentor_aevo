@@ -25,6 +25,7 @@
     "@nestjs/core": "^10.0.0",
     "@nestjs/jwt": "^11.0.0",
     "@nestjs/platform-express": "^10.0.0",
+    "@types/mssql": "^9.1.7",
     "axios": "^1.7.9",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
@@ -32,8 +33,10 @@
     "docx-pdf-converter": "^1.2.2",
     "mongodb": "^6.13.0",
     "mongoose": "^8.13.2",
+    "mssql": "^11.0.1",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "tedious": "^18.6.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",

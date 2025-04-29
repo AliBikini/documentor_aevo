@@ -14,6 +14,8 @@ export class AuthenticatorService
 
         const userResult = await this.userService.getByEmail(userLogin.email);
 
+        Logger.log(userResult);
+
         if (!userResult || userResult.credentials.password != userLogin.password)
         {
             const errMsg = 'Email not found or password invalid';

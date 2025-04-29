@@ -3,3 +3,4 @@ Advies:
 
 Notes:
 -Op dit moment heb ik zelf een SSL certificate gegenereerd om HTTPS data verkeer te kunnen waarborgen tussen de frontend en backend. In de toekomst moeten we overstappen naar een echte SSL certificate.
+ Dit werkt niet op Firefox.

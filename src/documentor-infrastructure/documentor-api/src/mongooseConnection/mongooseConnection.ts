@@ -16,7 +16,7 @@ export class MongooseConnection
     {
         this._schemas = _schemas;
         this._deserializer = new MongoSchemaToCoreDeserializer(this);
-        this.connString = this.configService.get("DOCUMENTOR_MONGO_CONNSTRING")
+        this.connString = this.configService.get("DOCUMENTOR_MONGO_CONNSTRING");
         this.connectToDb();
     }
 
