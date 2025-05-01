@@ -1,19 +1,20 @@
 import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
-import { Logger } from "@nestjs/common";
-import { GeneratorModuleAlinea } from "./generator.module.alinea";
 
 export class GeneratorModuleDesignChoices extends GeneratorModule
 {
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private htmlToGeneratorModuleService: HtmlToGeneratorModuleService)
+    {
+        super(docplateModule, docplate);
+    }
+
     protected async createFileChildren(): Promise<FileChild[]> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
         
         let designChoices : TDesignChoice[] = docModule.getValue("designChoices", []);
-        const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
-        
         const tableRows: TableRow[] = [];
 
         const headerRow: TableRow = new TableRow({
@@ -55,9 +56,9 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
         {
             const element = designChoices[index];
 
-            const textRunsNumber = htmlToGeneratorModuleService.getTextRunsFromHTML(element.number);
-            const textRunsDesignChoice = htmlToGeneratorModuleService.getTextRunsFromHTML(element.designChoice);
-            const textRunsMotivation = htmlToGeneratorModuleService.getTextRunsFromHTML(element.motivation);
+            const textRunsNumber = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.number, this.docplate);
+            const textRunsDesignChoice = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.designChoice, this.docplate);
+            const textRunsMotivation = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.motivation, this.docplate);
             
             const cellNumber = new TableCell({
                 children: [

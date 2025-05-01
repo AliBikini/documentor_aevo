@@ -7,8 +7,6 @@ import { TemplateController } from './template-data/template.controller';
 import { DocplateController } from './docplate-data/docplate.controller';
 import { ModuleController } from './module-data/module.controller';
 import { UserController } from './user-data/user.controller';
-import { UserServiceMemory } from './user-data/user.service.memory';
-import { IUserService } from './user-data/iuser.service';
 import { AuthenticatorController } from './authenticator/authenticator.controller';
 import { AuthenticatorService } from './authenticator/authenticator.service';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -22,10 +20,11 @@ import { DocplateServiceMongo } from './docplate-data/docplate.service.mongo';
 import { ModuleServiceMongo } from './module-data/module.service.mongo';
 import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';
-import { MongoSchemaToCoreDeserializer } from './mongooseConnection/mongo.schema.to.core.deserializer';
-import { TextInjectionService } from './doc-generator/text-injection/text.injection.service';
 import { SqlConnection } from './sqlConnection/sql.connection';
 import { UserServiceSQL } from './user-data/user.service.sql';
+import { InjectorService } from './injector/injector.service';
+import { InjectorController } from './injector/injector.controller';
+import { HtmlToGeneratorModuleService } from './doc-generator/html.to.generator.module.service';
 
 @Module({
   imports: [
@@ -50,7 +49,8 @@ import { UserServiceSQL } from './user-data/user.service.sql';
     UserController,
     AuthenticatorController,
     RequirementController,
-    ProjectController
+    ProjectController,
+    InjectorController
   ],
   providers: 
   [
@@ -60,7 +60,8 @@ import { UserServiceSQL } from './user-data/user.service.sql';
     Schemas,
     MongooseConnection,
     SqlConnection,
-    TextInjectionService,
+    HtmlToGeneratorModuleService,
+    InjectorService,
     {provide: 'IUserService', useClass: UserServiceSQL},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},

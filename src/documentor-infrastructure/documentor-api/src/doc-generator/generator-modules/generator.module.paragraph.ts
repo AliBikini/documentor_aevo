@@ -1,10 +1,16 @@
 import { FileChild, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
+import { InjectorService } from "src/injector/injector.service";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private injectorService: InjectorService)
+    {
+        super(docplateModule, docplate);
+    }
+
     override async createFileChildren(): Promise<FileChild[]>
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
@@ -18,6 +24,8 @@ export class GeneratorModuleParagraph extends GeneratorModule
         {
             headingCorrected = "Heading" + headingNumber;
         }
+
+        text = await this.injectorService.processText(text, this.docplate);
 
         Logger.log(text);
 

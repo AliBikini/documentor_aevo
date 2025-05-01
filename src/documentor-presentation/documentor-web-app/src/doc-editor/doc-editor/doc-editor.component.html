@@ -128,7 +128,7 @@
 
         <ng-template #treeNode let-data>
 
-            <span class="toggle"><i class="bi bi-chevron-right"></i></span>
+            <span class="toggle"><i class=""></i></span>
             <li>
                 <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
                     <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''" 

@@ -1,12 +1,24 @@
-import { Logger } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { TGeneratorModuleText } from "./generator-modules/generator.module.text";
 import { TextRun } from "docx";
+import { InjectorService } from "src/injector/injector.service";
+import { TDocplate } from "../../../../documentor-core/documentor-core";
 
+@Injectable()
 export class HtmlToGeneratorModuleService
 {
-    getTextRunsFromHTML(html: string): TextRun[]
+    constructor(private injectorService: InjectorService)
+    {}
+
+    async getTextRunsFromHTML(html: string, docplate: TDocplate): Promise<TextRun[]>
     {
-        const moduleTexts = this.getGeneratorModuleTextsFromHTML(html);
+        const moduleTexts: TGeneratorModuleText[] = this.getGeneratorModuleTextsFromHTML(html);
+
+        for (let index = 0; index < moduleTexts.length; index++) 
+        {
+            const moduleText = moduleTexts[index];
+            moduleText.text = await this.injectorService.processText(moduleText.text, docplate);
+        }
         
         let textRuns : TextRun[] = [];
 

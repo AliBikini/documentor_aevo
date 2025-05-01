@@ -11,7 +11,6 @@ export class GeneratorService
     constructor()
     {
         const tokenLocalStorage = localStorage.getItem('token');
-        console.log(environment.apiUrl);
         this.generatorService = new GeneratorServiceApi(environment.apiUrl, tokenLocalStorage);
     }
 

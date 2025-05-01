@@ -6,3 +6,4 @@ export { RepositoryRequirementApi } from "./api/src/repository-requirement-api";
 export { RepositoryUserApi } from "./api/src/repository-user-api";
 
 export { GeneratorServiceApi } from "./api/src/generator-service-api";
+export { InjectorServiceApi } from "./api/src/injector-service-api";

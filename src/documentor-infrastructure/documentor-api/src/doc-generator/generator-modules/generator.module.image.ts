@@ -1,10 +1,16 @@
 import { FileChild, ImageRun, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import axios from "axios";
-import { DocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { InjectorService } from "src/injector/injector.service";
 
 export class GeneratorModuleImage extends GeneratorModule
 {
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private injectorService: InjectorService)
+    {
+        super(docplateModule, docplate);
+    }
+
     override async createFileChildren(): Promise<FileChild[]> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
@@ -15,6 +21,8 @@ export class GeneratorModuleImage extends GeneratorModule
         let height : number = docModule.getValue("height", 250);
         let response = await axios(imageUrl, { responseType: 'arraybuffer' })
         let buffer = Buffer.from(response.data, 'utf-8');
+
+        text = await this.injectorService.processText(text, this.docplate);
 
         const widthMax = 605;
         const heightMax = 900;

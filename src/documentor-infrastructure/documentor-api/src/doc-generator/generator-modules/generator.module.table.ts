@@ -1,19 +1,25 @@
 import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
+import { InjectorService } from "src/injector/injector.service";
 
 export class GeneratorModuleTable extends GeneratorModule
 {
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private injectorService: InjectorService, private htmlToGeneratorModuleService: HtmlToGeneratorModuleService)
+    {
+        super(docplateModule, docplate);
+    }
+
     override async createFileChildren(): Promise<FileChild[]>
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
         let cells : TTableCell[] = docModule.getValue("cells", []);
         let subText : string = docModule.getValue("subText", '');
-        Logger.log("cells: ");
-        Logger.log(cells);
+        
+        subText = await this.injectorService.processText(subText, this.docplate);
 
         let rowCount = 0;
 
@@ -41,7 +47,6 @@ export class GeneratorModuleTable extends GeneratorModule
         Logger.log("colCount: " + columnCount);
 
         const tableRows: TableRow[] = [];
-        const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
 
         for (let indexRow = 0; indexRow < rowCount; indexRow++) 
         {
@@ -56,7 +61,7 @@ export class GeneratorModuleTable extends GeneratorModule
                     continue;
                 }
 
-                let textRuns : TextRun[] = htmlToGeneratorModuleService.getTextRunsFromHTML(cell.value);
+                let textRuns : TextRun[] = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(cell.value, this.docplate);
 
                 const tableCell: TableCell = new TableCell({
                     children:[

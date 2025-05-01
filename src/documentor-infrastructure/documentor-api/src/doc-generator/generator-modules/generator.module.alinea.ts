@@ -3,13 +3,13 @@ import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
 import { Inject, Logger } from "@nestjs/common";
-import { TextInjectionService } from "../text-injection/text.injection.service";
+import { InjectorService } from "src/injector/injector.service";
 
 export class GeneratorModuleAlinea extends GeneratorModule
 {
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textInjectionService: TextInjectionService)
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private htmlToGeneratorModuleService: HtmlToGeneratorModuleService, private injectorService: InjectorService)
     {
-        super(docplateModule, docplate)
+        super(docplateModule, docplate);
     }
 
     override async createFileChildren(): Promise<FileChild[]>
@@ -17,10 +17,9 @@ export class GeneratorModuleAlinea extends GeneratorModule
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
         let text : string = docModule.getValue<string>("text");
-        text = await this.textInjectionService.handleInjections(text, this.docplate);
+        text = await this.injectorService.processText(text, this.docplate);
         
-        const htmlToGeneratorModuleService = new HtmlToGeneratorModuleService();
-        let textRuns : TextRun[] = htmlToGeneratorModuleService.getTextRunsFromHTML(text);
+        let textRuns : TextRun[] = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(text, this.docplate);
 
         let paragraph : Paragraph = new Paragraph({children: [
             ...textRuns,
