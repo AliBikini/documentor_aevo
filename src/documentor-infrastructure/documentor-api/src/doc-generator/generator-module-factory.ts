@@ -28,7 +28,7 @@ export class GeneratorModuleFactory
                 generatorModule = new GeneratorModuleParagraph(docplateModule, docplate, this.injectorService); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.htmlToGeneratorModuleService, this.injectorService); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.htmlToGeneratorModuleService); 
                 break;
             case 'image':
                 generatorModule = new GeneratorModuleImage(docplateModule, docplate, this.injectorService); 

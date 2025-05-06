@@ -4,6 +4,7 @@ import { TDocplateModule, TModuleDataValue } from '../../../../../../documentor-
 import { DocplateService } from '../../../services/docplate.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-doc-module-paragraph',
@@ -29,9 +30,9 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
   public dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
   public dataValueIsPageBreak: DocModuleComponentDataValue | undefined;
 
-  constructor (private docplateService: DocplateService)
+  constructor (private docplateService: DocplateService, toastService: ToastService)
   {
-    super(docplateService);
+    super(docplateService, toastService);
   }
 
   ngAfterViewInit(): void {

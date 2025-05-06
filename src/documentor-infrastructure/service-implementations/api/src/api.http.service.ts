@@ -60,4 +60,17 @@ export class ApiHttpService
 
         return result.data as T;
     }
+
+    public async delete<T>(endPoint: string, token?: string | null): Promise<T> {
+        const endPointTotal = this.apiUrl + "/" + endPoint;
+
+        const result: AxiosResponse = await axios.delete(endPointTotal, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token,
+            },
+        });
+
+        return result.data as T;
+    }
 }

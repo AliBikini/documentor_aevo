@@ -4,6 +4,7 @@ import { TDocplateModule, TModule, TModuleDataValue, TTemplate } from "../../../
 import { TDocplate, TDocplateData, TDocplateMetaData, TDocplateRevision } from "../../../../documentor-core/domain/entities/docplate";
 import { TModuleData, TModuleTemplateData } from "../../../../documentor-core/domain/entities/module-data";
 import { MongooseConnection } from "./mongooseConnection";
+import { Logger } from "@nestjs/common";
 
 export class MongoSchemaToCoreDeserializer
 {
@@ -38,7 +39,7 @@ export class MongoSchemaToCoreDeserializer
 
     public getModuleTemplateData(schema: ISchemaModuleTemplateData): TModuleTemplateData
     {
-        return { bindId: schema.bindId, isEditable: schema.isEditable, isEssential: schema.isEssential };
+        return { bindId: schema.bindId, isEditable: schema.isEditable, isDeletable: schema.isDeletable, isMovable: schema.isMovable };
     }
 
     public getModuleDataValue(document: ISchemaModuleDataValue): TModuleDataValue
@@ -98,6 +99,6 @@ export class MongoSchemaToCoreDeserializer
             docplateModules.push(this.getDocplateModule(element));
         });
 
-        return { id: schema.id.toString(), name: schema.name, docplateModules: docplateModules }
+        return { id: schema.id.toString(), name: schema.name, docplateModules: docplateModules };
     }
 }

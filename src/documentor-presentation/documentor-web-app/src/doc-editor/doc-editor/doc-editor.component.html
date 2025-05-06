@@ -7,10 +7,10 @@
                 <div class="col-auto">
                     <div class="row p-2">
                         <div class="col-auto">
-                            <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">Hiërarchie</button>
+                            <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"><i class="bi bi-list-columns-reverse pe-2"></i>Hiërarchie</button>
                         </div>
                         <div class="col-auto">
-                            <a class="btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()">Boven</a>
+                            <a class="btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()"><i class="bi bi-arrow-90deg-up"></i></a>
                         </div>
                     </div>
                 </div>

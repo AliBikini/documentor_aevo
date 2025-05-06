@@ -56,15 +56,15 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
         {
             const element = designChoices[index];
 
-            const textRunsNumber = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.number, this.docplate);
-            const textRunsDesignChoice = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.designChoice, this.docplate);
-            const textRunsMotivation = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(element.motivation, this.docplate);
+            const childsNumber = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.number, this.docplate);
+            const childsDesignChoice = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.designChoice, this.docplate);
+            const childsMotivation = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.motivation, this.docplate);
             
             const cellNumber = new TableCell({
                 children: [
                     new Paragraph({
                         children: [
-                            ...textRunsNumber
+                            ...childsNumber
                         ]
                     })
                 ],
@@ -78,7 +78,7 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
                 children: [
                     new Paragraph({
                         children: [
-                            ...textRunsDesignChoice
+                            ...childsDesignChoice
                         ]
                     })
                 ]
@@ -88,7 +88,7 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
                 children: [
                     new Paragraph({
                         children: [
-                            ...textRunsMotivation
+                            ...childsMotivation
                         ]
                     })
                 ]

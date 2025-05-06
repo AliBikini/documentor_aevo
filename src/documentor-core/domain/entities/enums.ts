@@ -1,10 +1,10 @@
 export enum UserRole {
-    member = 'Project Member',
-    leader = 'Project Leader',
-    admin = 'Admin'
+    member,
+    leader,
+    admin
 }
 
 export enum RevisionType{
-    concept = "Concept",
-    definitive = "Definitief"
+    concept,
+    definitive
 }

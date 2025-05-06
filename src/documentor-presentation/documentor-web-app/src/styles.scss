@@ -23,3 +23,11 @@ $myapp-theme: mat.m2-define-light-theme((
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background-color: white; }
+
+.tooltipCustom .tooltip-inner {
+  background-color: white;
+  border-style: solid;
+  border-width: 2px;
+  border-color: black;
+  color: black;
+}

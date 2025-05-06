@@ -3,6 +3,7 @@ import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { InjectorService } from "src/injector/injector.service";
+import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {

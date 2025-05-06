@@ -5,6 +5,7 @@ import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComp
 import { DocplateService } from '../../../services/docplate.service';
 import { NgClass } from '@angular/common';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-doc-module-alinea',
@@ -14,7 +15,6 @@ import { DocplateModuleEditor } from '../../docplate.module.editor';
 })
 export class DocModuleAlineaComponent extends DocModuleComponentBase implements AfterViewInit
 {
-
   public htmlContent: string | undefined;
   private textAreaComponent: TextAreaComponent | undefined;
 
@@ -22,9 +22,9 @@ export class DocModuleAlineaComponent extends DocModuleComponentBase implements 
   private valueDefaultTextValue: string = '';
   public dataValueText: DocModuleComponentDataValue | undefined;
 
-  constructor(private docplateService: DocplateService)
+  constructor(docplateService: DocplateService, toastService: ToastService)
   {
-    super(docplateService);
+    super(docplateService, toastService);
   }
 
   ngAfterViewInit(): void 

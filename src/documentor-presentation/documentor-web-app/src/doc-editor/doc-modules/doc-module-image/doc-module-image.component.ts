@@ -5,6 +5,7 @@ import { DocModuleComponentDataValue, DocModuleComponentBase, DocModuleComponent
 import { DocplateService } from '../../../services/docplate.service';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { Validators } from 'ngx-editor';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-doc-module-image',
@@ -35,9 +36,9 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
   private keyWidth: string = 'width';
   private keyHeight: string = 'height';
 
-  constructor(private docplateService: DocplateService)
+  constructor(private docplateService: DocplateService, toastService: ToastService)
   {
-    super(docplateService); 
+    super(docplateService, toastService); 
 
     this.widthCurrent = 500;
     this.heightCurrent = 500;

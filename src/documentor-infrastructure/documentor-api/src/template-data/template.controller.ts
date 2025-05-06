@@ -26,9 +26,14 @@ export class TemplateController {
   @Post('')
   async createTemplate(@Request() req: any, @Body() data: TTemplateCreate)
   {
-    if (req.role != UserRole.leader && req.role != UserRole.admin)
+    const roleIndex: number = req.role as number;
+    Logger.log(roleIndex);
+    Logger.log(typeof(roleIndex));
+    const role: UserRole = roleIndex as UserRole;
+
+    if (role != UserRole.leader && role != UserRole.admin)
     {
-      Logger.warn(`user (role: ${req.role}, from token) doesn't have authorization`)
+      Logger.warn(`user (role: ${role}, from token) doesn't have authorization`);
       throw new UnauthorizedException("Role doesn't have authorization");
     }
     

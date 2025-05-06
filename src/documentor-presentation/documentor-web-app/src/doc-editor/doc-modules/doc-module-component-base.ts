@@ -3,6 +3,7 @@ import { TDocplateModule, TModuleDataValue } from "../../../../../documentor-cor
 import { DocplateModuleEditor } from "../docplate.module.editor";
 import { DocplateService } from "../../services/docplate.service";
 import { Observable, Subject } from "rxjs";
+import { ToastService } from "../../services/toast.service";
 
 export enum DocModuleComponentBaseChangeType
 {
@@ -22,6 +23,7 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
     private _dataValues: DocModuleComponentDataValue[];
     private _dataValueTitle: DocModuleComponentDataValue | undefined;
     protected _docplateService: DocplateService;
+    protected _toastService: ToastService;
 
     protected _versionCount: number;
     protected _changeTypeCurrent: DocModuleComponentBaseChangeType;
@@ -34,9 +36,10 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
     private _stateDataSubject: Subject<TDocModuleComponentBaseStateData> = new Subject();
     public stateData$: Observable<TDocModuleComponentBaseStateData> = this._stateDataSubject.asObservable();
 
-    constructor(docplateService: DocplateService)
+    constructor(docplateService: DocplateService, toastService: ToastService)
     {
         this._docplateService = docplateService;
+        this._toastService = toastService;
         this._isUnappliedChanges = false;
         this._isEdited = false;
         this._dataValues = [];
@@ -125,6 +128,12 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
     {
         if (this._isUnappliedChanges)
         {
+            if (!this.docModuleEditor.isEditable)
+            {
+                this._toastService.showToast({text: 'Kan on-bewerkbare modules niet bewerken', classname: 'bg-danger text-white'});
+                return;
+            }
+
             this.handleApplyChanges();
 
             if (this._changeTypeCurrent == DocModuleComponentBaseChangeType.Change)
@@ -161,6 +170,11 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
 
     public undo()
     {
+        if (!this.docModuleEditor.isEditable)
+        {
+            return;
+        }
+
         this._indexVersionCurrent++;
 
         if (this._indexVersionCurrent > this._versionCount)
@@ -173,6 +187,11 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
 
     public redo()
     {
+        if (!this.docModuleEditor.isEditable)
+        {
+            return;
+        }
+
         this._indexVersionCurrent--;
 
         if (this._indexVersionCurrent < 0)

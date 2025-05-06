@@ -1,8 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { TGeneratorModuleText } from "./generator-modules/generator.module.text";
-import { TextRun } from "docx";
+import { TGeneratorModuleTextBookmark, TGeneratorModuleText } from "./generator-modules/generator.module.text";
+import { Bookmark, ParagraphChild, TextRun } from "docx";
 import { InjectorService } from "src/injector/injector.service";
 import { TDocplate } from "../../../../documentor-core/documentor-core";
+import { randomUUID } from "crypto";
 
 @Injectable()
 export class HtmlToGeneratorModuleService
@@ -10,28 +11,72 @@ export class HtmlToGeneratorModuleService
     constructor(private injectorService: InjectorService)
     {}
 
-    async getTextRunsFromHTML(html: string, docplate: TDocplate): Promise<TextRun[]>
+    async getParagraphChildsFromHTML(html: string, docplate: TDocplate): Promise<ParagraphChild[]>
     {
         const moduleTexts: TGeneratorModuleText[] = this.getGeneratorModuleTextsFromHTML(html);
+
+        // for (let index = 0; index < moduleTexts.length; index++) 
+        // {
+        //     const moduleText = moduleTexts[index];
+        //     moduleText.text = await this.injectorService.processText(moduleText.text, docplate);
+        // }
+        
+        let paragraphChilds : ParagraphChild[] = [];
 
         for (let index = 0; index < moduleTexts.length; index++) 
         {
             const moduleText = moduleTexts[index];
-            moduleText.text = await this.injectorService.processText(moduleText.text, docplate);
+            const textSlices: TTextSlice[] = [];
+
+            let indexCurrent = 0;
+
+            for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++) 
+            {
+                const bookmark = moduleText.bookmarks[iBookmarks];
+                textSlices.push({text: moduleText.text.slice(indexCurrent, bookmark.indexStart)});
+                textSlices.push({text: moduleText.text.slice(bookmark.indexStart, bookmark.indexEnd), bookmark: bookmark});
+                indexCurrent = bookmark.indexEnd;
+            }
+
+            textSlices.push({text: moduleText.text.slice(indexCurrent, moduleText.text.length)});
+
+            for (let index = 0; index < textSlices.length; index++) 
+            {
+                textSlices[index].text = await this.injectorService.processText(textSlices[index].text, docplate);
+            }
+
+            Logger.log(textSlices);
+
+            for (let index = 0; index < textSlices.length; index++) 
+            {
+                const textSlice = textSlices[index];
+                
+                const textRun : TextRun = new TextRun({
+                    text : textSlice.text,
+                    bold : moduleText.isBold,
+                    italics : moduleText.isItalics,
+                    break : moduleText.break,
+                });
+
+                if (textSlice.bookmark != undefined || textSlice.bookmark != null)
+                {
+                    const bookMark = new Bookmark({
+                        id: textSlice.bookmark.idBookmark,
+                        children: [
+                            textRun
+                        ]
+                    });
+    
+                    paragraphChilds.push(bookMark);
+                }
+                else
+                {
+                    paragraphChilds.push(textRun);
+                }
+            }
         }
-        
-        let textRuns : TextRun[] = [];
 
-        moduleTexts.forEach(element => {
-            textRuns.push(new TextRun({
-                text : element.text,
-                bold : element.isBold,
-                italics : element.isItalics,
-                break : element.break,
-            }));
-        });
-
-        return textRuns;
+        return paragraphChilds;
     }
 
     getGeneratorModuleTextsFromHTML(html: string) : TGeneratorModuleText[]
@@ -69,11 +114,27 @@ export class HtmlToGeneratorModuleService
                 isBreak = 1;
             }
 
+            const bookmarks = this.getBookmarksCommandsFromText(text);
+            console.log('pow');
+
+            // if (text.length >= 4)
+            // {
+            //     const results = text.split('{{').pop().split('}}');
+            //     Logger.log('resultsCmds:');
+            //     Logger.log(results);
+
+            //     for (let index = 0; index < results.length; index++) {
+            //         const element = results[index];
+            //         idBookmark = element + "|" + randomUUID();
+            //     }
+            // }
+
             const moduleText: TGeneratorModuleText = {text: text};
 
             moduleText.isBold = isStrong;
             moduleText.isItalics = isItalic;
             moduleText.break = isBreak;
+            moduleText.bookmarks = bookmarks;
 
             moduleTexts.push(moduleText);
         }
@@ -342,6 +403,8 @@ export class HtmlToGeneratorModuleService
         const textPieces: TTextPiece[] = [];
         const chars = [...html];
 
+        const charsCmdOpen = [...this.injectorService.getCharsCommandoOpen()];
+
         for (let i1 = 0; i1 < chars.length; i1++) 
         {
             const charA = chars[i1];
@@ -363,13 +426,157 @@ export class HtmlToGeneratorModuleService
                             indexEnd: i2
                         });
 
+                        i1 = i2;
                         break;
                     }
                 }
             }
+
+            // if (charA == charsCmdOpen[0])
+            // {
+            //     const cmdResult = this.handlePossibleCmd(chars, i1);
+
+            //     if (cmdResult != undefined)
+            //     {
+            //         textPieces.push(cmdResult);
+            //         i1 = cmdResult.indexEnd;
+            //         console.log('indexEnd:' + i1);
+            //     }
+            // }
         }
 
         return textPieces;
+    }
+
+    private handlePossibleCmd(chars: string[], indexCurrent: number) : TTextPiece | undefined
+    {
+        const indexOpen = indexCurrent;
+        let indexClose = -1;
+
+        const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
+        const charsCmdClose = this.injectorService.getCharsCommandoClose();
+        Logger.log("charsCmdOpen:");
+        Logger.log(charsCmdOpen);
+
+        let isOpened: boolean = false;
+        let iCharOpen = 0;
+
+        for (let i = indexCurrent; i < chars.length; i++) 
+        {
+            const char = chars[i];
+            const charOpen = charsCmdOpen[iCharOpen];
+
+            Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charOpen);
+
+            if (char != charOpen)
+            {
+                break;
+            }
+
+            if (iCharOpen == charsCmdOpen.length - 1)
+            {
+                isOpened = true;
+                break;
+            }
+
+            iCharOpen++;
+        }
+
+        if (!isOpened)
+        {
+            return undefined;
+        }
+
+        let indexCloseStart = -1;
+
+        for (let index = 0; index < chars.length; index++) 
+        {
+            const char = chars[index];
+            
+            if (char == charsCmdClose[0])
+            {
+                indexCloseStart = index;
+                break;
+            }
+        }
+
+        if (indexCloseStart == -1)
+        {
+            return undefined;
+        }
+
+        let isClosed: boolean = false;
+        let iCharClosed = 0;
+
+        for (let i = indexCloseStart; i < chars.length; i++) 
+        {
+            const char = chars[i];
+            const charClosed = charsCmdClose[iCharClosed];
+
+            Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charClosed);
+
+            if (char != charClosed)
+            {
+                break;
+            }
+
+            if (iCharClosed == charsCmdClose.length - 1)
+            {
+                isClosed = true;
+                indexClose = i;
+                break;
+            }
+
+            iCharClosed++;
+        }
+
+        if (!isClosed)
+        {
+            return undefined;
+        }
+
+        Logger.log("success");
+
+        return { indexStart: indexOpen, indexEnd: indexClose };
+    }
+
+    private getBookmarksCommandsFromText(text: string): TGeneratorModuleTextBookmark[]
+    {
+        const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
+        const charsCmdClose = this.injectorService.getCharsCommandoClose();
+
+        const bookmarks: TGeneratorModuleTextBookmark[] = [];
+        let indexCurrent = 0;
+
+        while (indexCurrent < text.length)
+        {
+            const indexOpen = text.indexOf(charsCmdOpen, indexCurrent);
+
+            if (indexOpen == -1)
+            {
+                break;
+            }
+
+            indexCurrent = indexOpen + charsCmdOpen.length;
+
+            const indexClose = text.indexOf(charsCmdClose, indexCurrent);
+
+            if (indexClose == -1)
+            {
+                continue;
+            }
+
+            indexCurrent = indexClose + charsCmdClose.length;
+
+            const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
+            const idBookmark = content + '|' + randomUUID();
+
+            bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, idBookmark: idBookmark})
+            console.log(bookmarks[bookmarks.length - 1]);
+        }
+
+        Logger.debug(bookmarks);
+        return bookmarks;
     }
 }
 
@@ -377,4 +584,10 @@ export type TTextPiece =
 {
     indexStart: number;
     indexEnd: number;
+}
+
+export type TTextSlice =
+{
+    text: string;
+    bookmark?: TGeneratorModuleTextBookmark;
 }

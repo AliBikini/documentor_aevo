@@ -51,8 +51,9 @@ export class Schemas
 
         this.schemaModuleTemplateData = new mongoose.Schema({
             bindId: { type: String, required: false },
-            isEssential: {type: Boolean, required: true},
+            isDeletable: {type: Boolean, required: true},
             isEditable: {type: Boolean, required: true},
+            isMovable: {type: Boolean, required: true},
         },
         {
             _id: false
@@ -119,7 +120,7 @@ export class Schemas
         this.schemaDocplateRevision = new mongoose.Schema({
             code: {type: String, required: true, validate: [this.validateRevisionCode, 'Please enter a valid revision code']},
             description: {type: String, validate: [this.validateRevisionDescription, 'Please enter a valid revision description']},
-            revisionType: {type: String, enum: RevisionType, required: true},
+            revisionType: {type: Number, enum: RevisionType, required: true},
             docplateData: {type: this.schemaDocplateData}
         });
 

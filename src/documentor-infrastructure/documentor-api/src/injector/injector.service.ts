@@ -7,6 +7,7 @@ import { InjectionMappingStrategyRequirements as InjectionMappingStrategyRequire
 @Injectable()
 export class InjectorService
 {
+    private docplate: TDocplate;
     private injectionMappings: TInjectionMapping[] = [];
     private charsCommandoOpen = '{{';
     private charCommandoClose = '}}';
@@ -18,6 +19,11 @@ export class InjectorService
     constructor (@Inject('IRequirementService')requirementService: IRequirementService)
     {
         this.injectionMappingStrategies.push(new InjectionMappingStrategyRequirements(requirementService));
+    }
+
+    public setDocplate(docplate: TDocplate)
+    {
+        this.docplate = docplate;
     }
 
     public async processText(text: string, docplate: TDocplate) : Promise<string>

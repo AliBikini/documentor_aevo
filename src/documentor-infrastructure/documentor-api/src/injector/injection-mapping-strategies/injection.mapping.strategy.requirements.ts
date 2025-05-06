@@ -69,9 +69,6 @@ export class InjectionMappingStrategyRequirements extends InjectionMappingStrate
                 req.title
             ]
         });
-
-        Logger.log("createTitleCommando:");
-        Logger.log(commandoPath);
     }   
 
     private createRequirementMappingDescription(injectionMappings: TInjectionMapping[], state: TInjectorState, req: TRequirement)
@@ -93,8 +90,5 @@ export class InjectionMappingStrategyRequirements extends InjectionMappingStrate
                 req.description
             ]
         });
-
-        Logger.log("createRequirementCommando:");
-        Logger.log(commandoPath);
     }
 }

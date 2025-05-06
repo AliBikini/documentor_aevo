@@ -42,8 +42,11 @@ export class DocplateServiceMongo implements IDocplateService
     
         if (template == undefined)
         {
+            Logger.error(`Could not find Template with id ${data.idTemplate} to create Docplate out of`);
             throw new NotFoundException(`Could not find Template with id ${data.idTemplate} to create Docplate out of`)
         }
+
+        Logger.debug(template);
         
         const docplateCreate : TDocplateCreate = {
             docplateData: {
@@ -104,10 +107,13 @@ export class DocplateServiceMongo implements IDocplateService
         try
         {
             await docplateNew.save();
+            Logger.debug('saved');
             return await this.get(docplateNew.id);
         }
         catch(error:any)
         {
+            Logger.error('Create docplate error: ');
+            Logger.error(error);
             throw new ConflictException(error._message, error.message);
         }
     }
@@ -135,12 +141,37 @@ export class DocplateServiceMongo implements IDocplateService
         }
         catch (error)
         {
+            Logger.error(error);
             throw new ConflictException(error._message);
         }
     }
     
-    delete(id: string): Promise<boolean> {
-        throw new Error("Method not implemented.");
+    async delete(id: string): Promise<boolean> {
+        const docplateToDelete = await this.get(id);
+
+        if (!docplateToDelete)
+        {
+            Logger.error('Could not find docplate to delete');
+            throw new NotFoundException();
+        }
+
+        try
+        {
+            const result = await this.conn.schemas.modelDocplate.deleteOne({_id : id}).exec();
+
+            if (result.deletedCount == 1)
+            {
+                return true;
+            }
+    
+            return false;
+        }
+        catch(err)
+        {
+            Logger.error('Docplate delete error: ');
+            Logger.error(err);
+            throw new ConflictException();
+        }
     }
 
     private removeUndefinedDocplateModules(docplateModules: TDocplateModule[])

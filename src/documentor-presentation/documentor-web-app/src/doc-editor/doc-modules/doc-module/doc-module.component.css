@@ -35,16 +35,24 @@
     border-width: 2px;
 } */
 
-.docModuleHeaderEdited {
+.docModuleHeaderEdited 
+{
     background-color: #ffba00;
 }
 
-.docModuleHeaderAdded {
+.docModuleHeaderAdded 
+{
     background-color: #61db48;
 }
 
-.docModuleHeaderDeleted {
+.docModuleHeaderDeleted 
+{
     background-color: #ff4f4f;
+}
+
+.docModuleHeaderEssential 
+{
+    background-color: #b5d6ff;
 }
 
 .docModuleBody {
@@ -52,6 +60,7 @@
     border-color: white;
     background-color: white;
     border-top: none;
+    border-width: 6px;
 }
 
 /* .docModuleBodyUnsaved {
@@ -74,6 +83,11 @@
 .docModuleBodyAdded {
     border-top: none;
     border-color: #61db48;
+}
+
+.docModuleBodyEssential {
+    border-top: none;
+    border-color: #b5d6ff;
 }
 
 @keyframes unsavedChangesAnimation 

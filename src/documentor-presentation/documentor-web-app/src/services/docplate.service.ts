@@ -1,12 +1,12 @@
 import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TModule } from "../../../../documentor-core/documentor-core";
+import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TModule, TTemplate } from "../../../../documentor-core/documentor-core";
 import { from, lastValueFrom, Observable, Subject, Subscription } from "rxjs";
 import { DocModuleComponentBase } from "../doc-editor/doc-modules/doc-module-component-base";
 import { ModuleService } from "./module.service";
 import { ApiHttpService } from "../../../../documentor-infrastructure/service-implementations/api/src/api.http.service";
 import axios, { AxiosResponse } from "axios";
-import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
+import { TDocplateCreate, TDocplateCreateBasedOnTemplate, TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
 import { DocplateModuleEditor } from "../doc-editor/docplate.module.editor";
 import { GeneratorService } from "./generator.service";
 import { GlobalModalService } from "./global.modal.service";
@@ -551,5 +551,15 @@ export class DocplateService
         }
 
         return false;
+    }
+
+    public createDocplateBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate) : Observable<TDocplate>
+    {
+        return from(this.repo.createBasedOnTemplate(docplateCreate));
+    }
+
+    public deleteDocplate(idDocplate: string) : Observable<boolean>
+    {
+        return from (this.repo.delete(idDocplate));
     }
 }

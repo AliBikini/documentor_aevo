@@ -24,11 +24,13 @@ export class InjectorController
       throw new NotFoundException("Could not find injection mapping");
     }
 
+    const commandoIdFull: string = this.injectorService.getCharsCommandoOpen() + injectionMapping.commando.commandoId + this.injectorService.getCharsCommandoClose();
+
     const dtoInjectionCommando: TDtoInjectionCommando = {
       commandoId: injectionMapping.commando.commandoId,
       commandoPath: injectionMapping.commando.commandoPath,
       semanticPath: injectionMapping.commando.semanticPath,
-      commandoIdFull: this.injectorService.getCharsCommandoOpen() + injectionMapping.commando.commandoId + this.injectorService.getCharsCommandoClose()
+      commandoIdFull: commandoIdFull
     };
 
     return dtoInjectionCommando;
@@ -45,11 +47,13 @@ export class InjectorController
       throw new NotFoundException("Could not find injection mapping with idCommando");
     }
 
+    const commandoIdFull: string = this.injectorService.getCharsCommandoOpen() + injectionMapping.commando.commandoId + this.injectorService.getCharsCommandoClose();
+
     const dtoInjectionCommando: TDtoInjectionCommando = {
       commandoId: injectionMapping.commando.commandoId,
       commandoPath: injectionMapping.commando.commandoPath,
       semanticPath: injectionMapping.commando.semanticPath,
-      commandoIdFull: this.injectorService.getCharsCommandoOpen() + injectionMapping.commando.commandoId + this.injectorService.getCharsCommandoClose()
+      commandoIdFull: commandoIdFull
     };
 
     return dtoInjectionCommando;

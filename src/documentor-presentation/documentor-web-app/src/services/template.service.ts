@@ -4,7 +4,7 @@ import { RepositoryTemplateApi } from "../../../../documentor-infrastructure/doc
 import { from, Observable } from "rxjs";
 import { environment } from "../environments/environment";
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class TemplateService
 {
     private repo: IRepositoryTemplate;

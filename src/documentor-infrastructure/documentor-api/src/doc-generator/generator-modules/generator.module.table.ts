@@ -1,4 +1,4 @@
-import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
+import { FileChild, Paragraph, ParagraphChild, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
@@ -61,13 +61,13 @@ export class GeneratorModuleTable extends GeneratorModule
                     continue;
                 }
 
-                let textRuns : TextRun[] = await this.htmlToGeneratorModuleService.getTextRunsFromHTML(cell.value, this.docplate);
+                let childs : ParagraphChild[] = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(cell.value, this.docplate);
 
                 const tableCell: TableCell = new TableCell({
                     children:[
                         new Paragraph({
                             children: [
-                                ...textRuns
+                                ...childs
                             ]
                         })
                     ]

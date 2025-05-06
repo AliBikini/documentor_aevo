@@ -15,6 +15,7 @@ export class GeneratorService
 {
     generatorModuleFactory: GeneratorModuleFactory;
     private modules: TModule[] = [];
+    private bookmarks: string[];
 
     constructor(@Inject('IModuleService')private moduleService: IModuleService, htmlToGeneratorModuleService: HtmlToGeneratorModuleService, injectorService: InjectorService)
     {
@@ -23,6 +24,7 @@ export class GeneratorService
 
     public async createDoc(docplate : TDocplate) : Promise<Buffer>
     {
+        this.bookmarks = [];
         this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
 
@@ -245,5 +247,15 @@ export class GeneratorService
         }
 
         return this.generatorModuleFactory.createGeneratorModule(docplateModule, docplate, module);
+    }
+
+    public addBookmark(idBookmark: string)
+    {
+        this.bookmarks.push(idBookmark);
+    }
+
+    public getBookmarks(): string[]
+    {
+        return this.bookmarks;
     }
 }

@@ -12,11 +12,17 @@
                     </div>
     
                     <div class="col d-grid gap-2">
-                        <a routerLink="/doc/{{doc.id}}" class="btn btn-primary">View</a>
-                        <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary">Edit</a>
+                        <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary">Open</a>
+                        <a (click)="deleteDoc(doc)" class="btn btn-danger">Verwijder</a>
                     </div>
                 </div>
             </li>
         </div>
     </ul>
+</div>
+
+<div>
+    <a class="col btn btn-link paragraph" (click)="createSDD()">
+        Maak SDD
+    </a>
 </div>

@@ -8,14 +8,25 @@ import { NgbToastModule } from '@ng-bootstrap/ng-bootstrap';
 	selector: 'app-toasts-container',
 	imports: [NgbToastModule, NgTemplateOutlet],
 	template: `
+		@for (toast of toastService.toastsTemplateRef; track toast) {
+			<ngb-toast
+				[class]="toast.classname"
+				[autohide]="true"
+				[delay]="toast.delay || 5000"
+				(hidden)="toastService.removeToastTemplateRef(toast)"
+			>
+				<ng-template [ngTemplateOutlet]="toast.template"></ng-template>
+			</ngb-toast>
+		}
+
 		@for (toast of toastService.toasts; track toast) {
 			<ngb-toast
 				[class]="toast.classname"
 				[autohide]="true"
 				[delay]="toast.delay || 5000"
-				(hidden)="toastService.remove(toast)"
+				(hidden)="toastService.removeToast(toast)"
 			>
-				<ng-template [ngTemplateOutlet]="toast.template"></ng-template>
+					<p>{{toast.text}}</p>
 			</ngb-toast>
 		}
 	`,

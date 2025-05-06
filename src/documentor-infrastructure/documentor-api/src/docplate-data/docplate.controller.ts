@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
 import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
@@ -52,5 +52,12 @@ export class DocplateController {
     data.idDocplate = idDocplate;
     let docplateUpdated : TDocplateRevision = await this.docplateService.revisionCreate(data);
     return docplateUpdated;
+  }
+
+  @Delete(':idDocplate')
+  async deleteDocplate(@Request() req: any, @Param('idDocplate') idDocplate: string): Promise<boolean>
+  {
+    const result = await this.docplateService.delete(idDocplate);
+    return result;
   }
 }

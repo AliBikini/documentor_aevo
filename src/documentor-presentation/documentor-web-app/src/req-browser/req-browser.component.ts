@@ -132,6 +132,6 @@ export class ReqBrowserComponent implements OnInit, OnDestroy
   copyToClipboard(text: string, template: TemplateRef<any>)
   {
     this.clipboard.copy(text);
-		this.toastService.show({ template: template, classname: 'bg-info border border-info' });
+		this.toastService.showToastTemplateRef({ template: template, classname: 'bg-info border border-info' });
   }
 }

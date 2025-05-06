@@ -21,8 +21,9 @@ export interface ISchemaModuleData
 export interface ISchemaModuleTemplateData
 {
     bindId: string;
-    isEssential: boolean;
+    isDeletable: boolean;
     isEditable: boolean;
+    isMovable: boolean;
 }
 
 export interface ISchemaDocplateModule

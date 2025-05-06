@@ -5,6 +5,7 @@ import { TDocModuleTableCell } from './doc-module-table-cell';
 import { NgFor, NgIf } from '@angular/common';
 import { TextAreaComponent } from '../text-area/text-area.component';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-doc-module-table',
@@ -27,9 +28,9 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
   private keyCells = "cells";
   private keySubText = "subText";
 
-  constructor (docplateService: DocplateService)
+  constructor (docplateService: DocplateService, toastService: ToastService)
   {
-    super(docplateService);
+    super(docplateService, toastService);
   }
 
   ngAfterViewInit(): void 

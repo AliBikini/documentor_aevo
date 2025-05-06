@@ -1,10 +1,10 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { TDocplateModule, TModule } from '../../../../../../documentor-core/documentor-core';
+import { TDocplate, TDocplateModule, TModule, TTemplate } from '../../../../../../documentor-core/documentor-core';
 import { ModuleService } from '../../../services/module.service';
 import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap'
+import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap'
 import { DocModuleAlineaComponent } from '../doc-module-alinea/doc-module-alinea.component';
-import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
 import { DocModuleImageComponent } from '../doc-module-image/doc-module-image.component';
 import { DocplateService } from '../../../services/docplate.service';
@@ -14,6 +14,7 @@ import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc
 import { delay } from 'rxjs';
 import { DocModuleTableComponent } from '../doc-module-table/doc-module-table.component';
 import { DocModuleDesignChoicesComponent } from '../doc-module-design-choices/doc-module-design-choices.component';
+import { TemplateService } from '../../../services/template.service';
 
 @Component({
   selector: 'app-doc-module',
@@ -24,6 +25,9 @@ import { DocModuleDesignChoicesComponent } from '../doc-module-design-choices/do
     DocModuleParagraphComponent,
     DocModuleTableComponent,
     DocModuleDesignChoicesComponent,
+    CdkDrag,
+    CdkDropList,
+    NgbTooltipModule
   ],
   templateUrl: './doc-module.component.html',
   styleUrl: './doc-module.component.css'
@@ -32,16 +36,30 @@ export class DocModuleComponent implements OnInit
 {
   @Input()
   public docModuleEditor: DocplateModuleEditor | undefined;
+  public isTemplateModule: boolean = false;
+  public template: TTemplate | undefined;
   private stateDataOnDestroy: TDocModuleComponentBaseStateData | undefined;
   public isCollapsed: boolean = true;
 
   public isShow: boolean = false;
 
-  constructor(private moduleService: ModuleService, private docplateService: DocplateService)
+  constructor(private moduleService: ModuleService, private docplateService: DocplateService, private templateService: TemplateService)
   {
   }
 
-  async ngOnInit(): Promise<void> {
+  async ngOnInit(): Promise<void> 
+  {
+    if (this.docModuleEditor?.docplateModule.moduleTemplateData != undefined)
+    {
+      this.isTemplateModule = true;
+    }
+
+    const docplate: TDocplate = this.docplateService.getDocplateEditing()!;
+
+    this.templateService.get(docplate.idTemplate).subscribe((result) => {
+      this.template = result;
+    });
+
     if (this.docModuleEditor)
     {
       this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: DocModuleComponentBase) => {

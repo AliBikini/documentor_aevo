@@ -12,6 +12,7 @@ export type TModuleDataValue =
 export type TModuleTemplateData = 
 {
     bindId: string;
-    isEssential: boolean;
+    isDeletable: boolean;
     isEditable: boolean;
+    isMovable: boolean;
 }

@@ -1,6 +1,6 @@
 <div class="docModule dragDrop-box mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
         [class.docModuleUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges"
-
+        [cdkDragDisabled]="!docModuleEditor.isMovable"
     >
     <div class="docModuleHeader row mx-0 py-2"
         [class.docModuleHeaderUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges" 
@@ -19,31 +19,49 @@
                 </a>
         </div>
 
-        <div class="col-auto d-flex justify-content-end">
-            <div class="row">
-                <!-- <div class="col">
-                    <a class="btn btn-warning me-2" *ngIf="docModuleEditor.isEdited" (click)="reset()" [ngClass]="docModuleEditor.docModuleComponent?.isEdited ? 'btn-primary' : 'disabled'">Reset</a>
-                </div> -->
+        <div class="col-4">
+            <div class="row d-flex justify-content-end">
 
-                <div class="col">
-                    <a class="btn btn-primary" (click)="undo()" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'">Undo</a>
+                <div class="col-6 pt-1">
+                    <div class="row d-flex justify-content-end">
+                        <div *ngIf="!docModuleEditor.isEditable" class="col-auto">
+                            <h5><i class="bi bi-send-slash-fill" placement="top" ngbTooltip="Module kan niet bewerkt worden" container="body" tooltipClass="tooltipCustom"></i></h5>
+                        </div>
+
+                        <div *ngIf="!docModuleEditor.isMovable" class="col-auto">
+                            <h5><i class="bi bi-lock-fill" placement="top" ngbTooltip="Module kan niet verplaatst worden" container="body" tooltipClass="tooltipCustom"></i></h5>
+                        </div>
+                        
+                        <div *ngIf="!docModuleEditor.isDeletable" class="col-auto">
+                            <h5><i class="bi bi-asterisk" placement="top" ngbTooltip="Module kan niet verwijderd worden" container="body" tooltipClass="tooltipCustom"></i></h5>
+                        </div>
+        
+                        <div *ngIf="isTemplateModule" class="col-auto">
+                            <h5><i class="bi bi-file-earmark-medical-fill" placement="top" ngbTooltip="Module is onderdeel van de {{template?.name}} template" container="body" tooltipClass="tooltipCustom">{{template?.name}}</i></h5>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="col">
-                    <a class="btn btn-primary" (click)="redo()" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'">Redo</a>
+                <div class="col-4 border-start">
+                    <div class="row">
+                        <div class="col dragDrop-handle pe-2" cdkDragHandle>
+                            <button type="button" class="btn btn-primary w-100" [class.btn-secondary]="!docModuleEditor.isMovable" [disabled]="!docModuleEditor.isMovable"><i class="bi bi-arrows-vertical"></i></button>
+                        </div>
+        
+                        <div class="col ps-0">
+                            <button type="button" class="btn w-100" 
+                            [class.btn-danger]="!docModuleEditor.isSetToDelete && docModuleEditor.isDeletable" 
+                            [class.btn-warning]="docModuleEditor.isSetToDelete && docModuleEditor.isDeletable" 
+                            [class.btn-secondary]="!docModuleEditor.isMovable" 
+                            [disabled]="!docModuleEditor.isDeletable" 
+                                (click)="delete()">
+                                <i *ngIf="!docModuleEditor.isSetToDelete" class="bi bi-trash"></i>
+                                <i *ngIf="docModuleEditor.isSetToDelete" class="bi bi-trash2"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="col-auto d-flex justify-content-end">
-            <div class="row">
-                <div class="col dragDrop-handle me-3" cdkDragHandle>
-                    <a class="btn btn-primary">D</a>
-                </div>
-
-                <div class="col">
-                    <a class="btn btn-primary" (click)="delete()">X</a>
-                </div>
             </div>
         </div>
     </div>
@@ -67,6 +85,10 @@
             <div class="col">
                 <a class="btn btn-primary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()">Toepassen</a>
                 <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
+            </div>
+            <div class="col" *ngIf="docModuleEditor.isEdited">
+                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'" (click)="undo()">Undo</a>
+                <a class="btn btn-secondary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'" (click)="redo()">Redo</a>
             </div>
         </div>
 

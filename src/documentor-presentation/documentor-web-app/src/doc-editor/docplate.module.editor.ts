@@ -12,6 +12,10 @@ export class DocplateModuleEditor
     private _docModuleComponent : DocModuleComponentBase | undefined;
     private _positionOriginal : number;
 
+    private _isEditable: boolean = false;
+    private _isDeletable: boolean = false;
+    private _isMovable: boolean = false;
+
     constructor(docplateModule: TDocplateModule, docplateModuleEditorParent: DocplateModuleEditor | undefined, module: TModule)
     {
         this.docplateModule = docplateModule;
@@ -26,6 +30,19 @@ export class DocplateModuleEditor
         }
 
         this._positionOriginal = docplateModule.position;
+        
+        if (docplateModule.moduleTemplateData != undefined)
+        {
+            this._isEditable = docplateModule.moduleTemplateData!.isEditable;
+            this._isDeletable = docplateModule.moduleTemplateData!.isDeletable;
+            this._isMovable = docplateModule.moduleTemplateData!.isMovable;
+        }
+        else
+        {
+            this._isEditable = true;
+            this._isDeletable = true;
+            this._isMovable = true;
+        }
     }
     
     public get isNewlyAdded() : boolean 
@@ -46,6 +63,21 @@ export class DocplateModuleEditor
         }
 
         return this._docModuleComponent!.isEdited;
+    }
+
+    public get isEditable() : boolean
+    {
+        return this._isEditable;
+    }
+
+    public get isDeletable() : boolean
+    {
+        return this._isDeletable;
+    }
+
+    public get isMovable() : boolean
+    {
+        return this._isDeletable;
     }
 
     public get docModuleComponent() : DocModuleComponentBase | undefined {

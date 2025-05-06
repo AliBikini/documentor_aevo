@@ -1,4 +1,4 @@
-import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate } from "../../../../documentor-core/documentor-core";
+import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryDocplateApi implements IRepositoryDocplate
@@ -31,16 +31,22 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
 
         return result;
     }
+
     create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
         throw new Error("Method not implemented.");
+    }
+
+    async createBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate): Promise<TDocplate> {
+        return await this.httpService.post('docplate/template', this.token, docplateCreate)
     }
 
     async update(docplateUpdate: TDocplateUpdate): Promise<TDocplate | undefined> {
         const result: TDocplate | undefined = await this.httpService.update<TDocplate>('docplate/' + docplateUpdate.idDocplate, this.token, docplateUpdate);
         return result;
     }
-    delete(id: string): Promise<boolean> {
-        throw new Error("Method not implemented.");
+
+    async delete(id: string): Promise<boolean> {
+        return await this.httpService.delete('docplate/' + id, this.token);
     }
 
     public setToken(token: string)

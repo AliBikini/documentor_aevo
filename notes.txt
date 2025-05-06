@@ -18,3 +18,4 @@ Todos:
 
 -Sql injectie fixen
 -Een keer de api, beide databases, droplet, en mogelijk azure controleren op security flaws. Check of random ips bij de databases of droplet kunnen.
+-Bug: nieuwe impl voor bookmarks geeft java memory error? Gebeurt alleen met 2 (of meer) reqs in text.

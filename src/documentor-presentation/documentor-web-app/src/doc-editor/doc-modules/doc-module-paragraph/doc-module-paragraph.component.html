@@ -6,7 +6,7 @@
 
         <div class="row">
             <div class="col">
-                <input type="text" id="fcHeader" class="form-control" [formControl]="fcHeader" placeholder="Titel van paragraaf...">
+                <input type="text" id="fcHeader" class="form-control" [formControl]="fcHeader" placeholder="Titel van paragraaf..." [readonly]="!docModuleEditor.isEditable">
             </div>
             <div class="col-auto">
                 <div class="col-auto justify-content-end">
@@ -17,7 +17,7 @@
         </div>
 
         <div class="form-check mt-2">
-            <input type="checkbox" class="form-check-input" [formControl]="fcIsPageBreak" id="checkChecked" checked>
+            <input type="checkbox" class="form-check-input" [formControl]="fcIsPageBreak" [disabled]="!docModuleEditor.isEditable">
             <label class="form-check-label" for="checkChecked">
               Nieuwe pagina
             </label>
