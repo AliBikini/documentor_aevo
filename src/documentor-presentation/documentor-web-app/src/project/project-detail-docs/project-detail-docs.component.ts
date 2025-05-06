@@ -66,7 +66,7 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
   {
     const docplate: TDocplateCreateBasedOnTemplate = {
       idProject: this.project!.id,
-      idTemplate: '6818a0356c2bca1e8134b2c9',
+      idTemplate: '681a10650a9d5d1a026802da',
       name: 'Test',
       metaData: {
         title: 'Test Document'

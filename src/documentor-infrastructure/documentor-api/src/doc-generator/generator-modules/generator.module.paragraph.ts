@@ -3,7 +3,6 @@ import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { InjectorService } from "src/injector/injector.service";
-import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
@@ -26,6 +25,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
             headingCorrected = "Heading" + headingNumber;
         }
 
+        Logger.debug("1typeof injectorservice: " + typeof(this.injectorService));
         text = await this.injectorService.processText(text, this.docplate);
 
         Logger.log(text);

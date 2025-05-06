@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { DocplateModule, TModule, TDocplate, TDocplateModule } from "../../../../documentor-core/documentor-core";
+import { TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -18,11 +18,11 @@ export class GeneratorModuleFactory
 
     }
 
-    createGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate, module: TModule) : GeneratorModule
+    createGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule
     {
         let generatorModule: GeneratorModule;
 
-        switch (module.uid)
+        switch (docplateModule.uidModule)
         {
             case 'paragraph':
                 generatorModule = new GeneratorModuleParagraph(docplateModule, docplate, this.injectorService); 

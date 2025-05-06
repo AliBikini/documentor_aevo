@@ -1,12 +1,11 @@
 import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
 import * as fs from "fs";
 import axios from 'axios';
-import { DocplateModule, TModule, TDocplate, TDocplateModule } from "../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactory } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
 import { Inject, Logger } from "@nestjs/common";
-import { IModuleService } from "src/module-data/imodule.service";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
 import { InjectorService } from "src/injector/injector.service";
 import { HtmlToGeneratorModuleService } from "./html.to.generator.module.service";
@@ -14,22 +13,22 @@ import { HtmlToGeneratorModuleService } from "./html.to.generator.module.service
 export class GeneratorService
 {
     generatorModuleFactory: GeneratorModuleFactory;
-    private modules: TModule[] = [];
     private bookmarks: string[];
 
-    constructor(@Inject('IModuleService')private moduleService: IModuleService, htmlToGeneratorModuleService: HtmlToGeneratorModuleService, injectorService: InjectorService)
+    constructor(htmlToGeneratorModuleService: HtmlToGeneratorModuleService, @Inject()injectorService: InjectorService)
     {
+        Logger.debug("xxxxxxxxxxxxxxtypeof injectorservice: " + typeof(injectorService));
         this.generatorModuleFactory = new GeneratorModuleFactory(htmlToGeneratorModuleService, injectorService);
     }
 
     public async createDoc(docplate : TDocplate) : Promise<Buffer>
     {
         this.bookmarks = [];
-        this.modules = await this.moduleService.getAll();
         let fileChildren : FileChild[] = [];
 
         this.sortDocModules(docplate.docplateData.docplateModules);
         const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
+        Logger.debug('docmodulehierarchy length:' + docModulesHierarchy.length);
         await this.generateDocModulesHierarchy(docModulesHierarchy, docplate, fileChildren);
 
         const doc = new Document({
@@ -230,23 +229,7 @@ export class GeneratorService
 
     getGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule | undefined
     {
-        let module : TModule | undefined = undefined;
-
-        this.modules.forEach(element => {
-            if (element.id == docplateModule.idModule)
-            {
-                module = element;
-                return;
-            }
-        });
-
-        if (module == undefined)
-        {
-            Logger.warn("Couldn't find Module bound to id: " + docplateModule.idModule);
-            return undefined;
-        }
-
-        return this.generatorModuleFactory.createGeneratorModule(docplateModule, docplate, module);
+        return this.generatorModuleFactory.createGeneratorModule(docplateModule, docplate);
     }
 
     public addBookmark(idBookmark: string)
@@ -257,5 +240,22 @@ export class GeneratorService
     public getBookmarks(): string[]
     {
         return this.bookmarks;
+    }
+
+    public getValidUidModules(): TDtoModuleUidList
+    {
+        const result: TDtoModuleUidList = {
+            validUids: [
+                'paragraph',
+                'alinea',
+                'image',
+                'toc',
+                'cover',
+                'table',
+                'designChoices'
+            ]
+        }
+
+        return result;
     }
 }

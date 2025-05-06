@@ -39,6 +39,7 @@ export class HtmlToGeneratorModuleService
             }
 
             textSlices.push({text: moduleText.text.slice(indexCurrent, moduleText.text.length)});
+            Logger.debug("2typeof injectorservice: " + typeof(this.injectorService));
 
             for (let index = 0; index < textSlices.length; index++) 
             {

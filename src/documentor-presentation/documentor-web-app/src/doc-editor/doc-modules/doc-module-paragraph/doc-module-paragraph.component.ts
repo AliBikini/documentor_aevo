@@ -80,4 +80,11 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
     this.dataValueHeaderNumber!.setValue(this.getHeadingNumber());
     this.dataValueIsPageBreak!.setValue(this.fcIsPageBreak.value);
   }
+
+  protected override getNameModule(): string {
+    return 'Paragraaf';
+  }
+  protected override getIsOpenable(): boolean {
+    return true;
+  } 
 }

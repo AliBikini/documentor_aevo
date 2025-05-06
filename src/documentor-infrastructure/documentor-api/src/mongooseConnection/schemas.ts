@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import mongoose, { Schema } from "mongoose";
-import * as schemaInterfaces from "./schema.interfaces";
 import { RevisionType } from "../../../../documentor-core/domain/entities/enums";
-import { TDocplate, TDocplateModule, TModule, TModuleDataValue, TTemplate } from "../../../../documentor-core/documentor-core";
-import { TModuleData, TModuleTemplateData } from "../../../../documentor-core/domain/entities/module-data";
-import { TDocplateData, TDocplateMetaData, TDocplateRevision } from "../../../../documentor-core/domain/entities/docplate";
 import { ISchemaDocplate, ISchemaDocplateData, ISchemaDocplateMetaData, ISchemaDocplateModule, ISchemaDocplateRevision, ISchemaModule, ISchemaModuleData, ISchemaModuleDataValue, ISchemaModuleTemplateData, ISchemaTemplate } from "./schema.interfaces";
-import { ObjectId } from "mongodb";
 
 @Injectable()
 export class Schemas
@@ -62,7 +57,7 @@ export class Schemas
         this.schemaDocplateModule = new mongoose.Schema({
             uid: { type: Number },
             uidParent: { type: Number },
-            idModule: { type: Schema.Types.ObjectId },
+            uidModule: { type: String, required: true },
             position: { type: Number, required: true },
             moduleData: { type: this.schemaModuleData, required: false },
             moduleTemplateData: { type: this.schemaModuleTemplateData, required: false },

@@ -1,11 +1,11 @@
-import { TDocplateModule, TModule } from "../../../../documentor-core/documentor-core";
+import { Observable, Subject } from "rxjs";
+import { TDocplateModule } from "../../../../documentor-core/documentor-core";
 import { DocModuleComponentBase, DocModuleComponentDataValue } from "./doc-modules/doc-module-component-base";
 
 export class DocplateModuleEditor
 {
     public docplateModule: TDocplateModule;
     public docplateModuleEditorParent: DocplateModuleEditor | undefined;
-    public module: TModule;
 
     private _isSetToDelete : boolean;
     private _isNewlyAdded : boolean;
@@ -15,19 +15,21 @@ export class DocplateModuleEditor
     private _isEditable: boolean = false;
     private _isDeletable: boolean = false;
     private _isMovable: boolean = false;
+    
+    private docModuleComponentSetSubject: Subject<DocModuleComponentBase | undefined> = new Subject<DocModuleComponentBase | undefined>();
+    public docModuleComponentSet$: Observable<DocModuleComponentBase | undefined> = this.docModuleComponentSetSubject.asObservable();
 
-    constructor(docplateModule: TDocplateModule, docplateModuleEditorParent: DocplateModuleEditor | undefined, module: TModule)
+    constructor(docplateModule: TDocplateModule, docplateModuleEditorParent: DocplateModuleEditor | undefined)
     {
         this.docplateModule = docplateModule;
         this.docplateModuleEditorParent = docplateModuleEditorParent;
-        this.module = module;
         this._isSetToDelete = false;
         this._isNewlyAdded = false;
 
-        if (this.docplateModule.moduleData?.values.length == 0)
-        {
-            this._isNewlyAdded = true;
-        }
+        // if (this.docplateModule.moduleData?.values.length == 0)
+        // {
+        //     this._isNewlyAdded = true;
+        // }
 
         this._positionOriginal = docplateModule.position;
         
@@ -85,6 +87,7 @@ export class DocplateModuleEditor
     }
     public set docModuleComponent(v : DocModuleComponentBase | undefined) {
         this._docModuleComponent = v;
+        this.docModuleComponentSetSubject.next(v);
     }
     
     public get isSetToDelete() : boolean {

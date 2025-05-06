@@ -127,4 +127,12 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
     this.widthPercentageCurrent = (this.widthCurrent / this.widthMax) * 100;
     this.heightPercentageCurrent = (this.heightCurrent / this.heightMax) * 100;
   }
+
+  
+  protected override getNameModule(): string {
+    return 'Afbeelding';
+  }
+  protected override getIsOpenable(): boolean {
+    return true;
+  } 
 }

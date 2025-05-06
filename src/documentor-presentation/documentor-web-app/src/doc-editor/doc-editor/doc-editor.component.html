@@ -45,7 +45,7 @@
             <div cdkDropList class="dragDrop-list container" (cdkDropListDropped)="drop($event)">
                 <div *ngFor="let docModuleEditor of docModulesEditorAll">
                     <div>
-                        <app-doc-module [docModuleEditor]="docModuleEditor"></app-doc-module>
+                        <app-doc-module-container [docModuleEditor]="docModuleEditor"></app-doc-module-container>
                     </div>
                 </div>
             </div>
@@ -130,7 +130,7 @@
 
             <span class="toggle"><i class=""></i></span>
             <li>
-                <div *ngIf="data.docModuleEditor.module.uid == 'paragraph';else other">
+                <div *ngIf="data.docModuleEditor.docplateModule.uidModule == 'paragraph';else other">
                     <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''" 
                         [class.treeDeletedItem]="data.docModuleEditor?.isSetToDelete"
                         [class.treeAddedItem]="data.docModuleEditor?.isNewlyAdded"

@@ -1,15 +1,14 @@
 import { afterRender, AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, TemplateRef, ViewEncapsulation, WritableSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DocplateService } from '../../services/docplate.service';
-import { TDocplate, TDocplateModule, TModule } from '../../../../../documentor-core/documentor-core';
+import { TDocplate, TDocplateModule } from '../../../../../documentor-core/documentor-core';
 import { AsyncPipe, NgClass, NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { DocEditorBarComponent } from '../doc-editor-bar/doc-editor-bar.component';
-import { DocModuleComponent } from '../doc-modules/doc-module/doc-module.component';
+import { DocModuleComponent } from '../doc-module-container/doc-module-container.component';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import {CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray, DragDropModule, CdkDragHandle} from '@angular/cdk/drag-drop';
 import {MatButtonModule} from '@angular/material/button'
 import { ModalDismissReasons, NgbAccordionBody, NgbAccordionModule, NgbModal, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
-import { ModuleService } from '../../services/module.service';
 import { delay, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { DocplateModuleEditor } from '../docplate.module.editor';
 import { TDocModuleEditorHierarchy } from './doc-editor-module-hierarchy';
@@ -46,7 +45,7 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private subs: Subscription[] = [];
 
-  constructor(private docplateService: DocplateService, private moduleService: ModuleService, private route: ActivatedRoute, private elementRef: ElementRef)
+  constructor(private docplateService: DocplateService, private route: ActivatedRoute, private elementRef: ElementRef)
   {
   }
 
@@ -318,68 +317,51 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
 		}
 	}
 
-  public addModule(uidModule: string)
+  public async addModule(uidModule: string)
   {
-    const sub = this.moduleService.getAll().subscribe((result) => {
-        let moduleFound: TModule | undefined = undefined;
+    let positionHighest = -1;
+    let uidHighest = -1;
 
-        for (let index = 0; index < result.length; index++) {
-            const module: TModule = result[index];
-            
-            if (module.uid == uidModule)
-            {
-                moduleFound = module;
-                break;
-            }
-        }
-
-        if (!moduleFound)
+    if (this.docModulesEditorShowing)
+    {
+      this.docModulesEditorShowing!.forEach(element => {
+        if (element.docplateModule.position > positionHighest)
         {
-          console.error("Could not find module in backend: " + uidModule);
+          positionHighest = element.docplateModule.position;
         }
+      });
+    }
 
-        if (moduleFound)
-        {
-            let positionHighest = -1;
-            let uidHighest = -1;
-
-            if (this.docModulesEditorShowing)
-            {
-              this.docModulesEditorShowing!.forEach(element => {
-                if (element.docplateModule.position > positionHighest)
-                {
-                  positionHighest = element.docplateModule.position;
-                }
-              });
-            }
-
-            this.doc!.docplateData.docplateModules.forEach(element => {
-              if (element.uid > uidHighest)
-              {
-                uidHighest = element.uid;
-              }
-            });
-
-            this.docplateService.saveSnapshotCurrent();
-
-            const docplateModuleNew: TDocplateModule = {
-              uid: uidHighest + 1,
-              uidParent: this.docModuleEditorCurrent?.docplateModule.uid,
-              idModule: moduleFound.id,
-              position: positionHighest + 1,
-              moduleData: {
-                  values: []
-              },
-              moduleTemplateData: undefined
-            }
-
-            this.docplateService.getDocplateEditing()!.docplateData.docplateModules.push(docplateModuleNew);
-            this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
-            this.docplateService.emitEdited();
-            //this.updateDocModulesToShow();
-            sub.unsubscribe();
-        }
+    this.doc!.docplateData.docplateModules.forEach(element => {
+      if (element.uid > uidHighest)
+      {
+        uidHighest = element.uid;
+      }
     });
+
+    this.docplateService.saveSnapshotCurrent();
+
+    const docplateModuleNew: TDocplateModule = {
+      uid: uidHighest + 1,
+      uidParent: this.docModuleEditorCurrent?.docplateModule.uid,
+      uidModule: uidModule,
+      position: positionHighest + 1,
+      moduleData: {
+          values: []
+      },
+      moduleTemplateData: undefined
+    }
+
+    this.docplateService.getDocplateEditing()!.docplateData.docplateModules.push(docplateModuleNew);
+    const docModuleEditor = await this.docplateService.createAndAddDocModuleEditor(docplateModuleNew);
+
+    if (docModuleEditor)
+    {
+      docModuleEditor.isNewlyAdded = true;
+    }
+
+    this.docplateService.emitEdited();
+    //this.updateDocModulesToShow();
   }
 
   public goToParent()
@@ -388,11 +370,6 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
     {
       this.docplateService.setDocModuleCurrent(this.docModuleEditorCurrent.docplateModule.uidParent);
     }
-  }
-
-  public getModule(idModule: string) : Promise<TModule | undefined>
-  {
-    return lastValueFrom(this.moduleService.get(idModule));
   }
 
   public setCurrentModule(docModuleEditor: DocplateModuleEditor | undefined)

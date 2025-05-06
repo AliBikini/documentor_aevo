@@ -50,7 +50,8 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
     }
 
     ngOnInit(): void {
-        this._docplateService.registerDocModuleComponentEditing(this);
+        this.docModuleEditor.docModuleComponent = this;
+        //this._docplateService.registerDocModuleComponentEditing(this);
     }
 
     ngOnDestroy(): void 
@@ -288,17 +289,20 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
             return this._dataValueTitle.getValueDataValue();
         }
 
-        return this.typeDocModule;
+        return this.getNameModule();
     }
 
-    public get typeDocModule() : string
+    protected abstract getNameModule(): string;
+    protected abstract getIsOpenable(): boolean;
+
+    public get isOpenable(): boolean
     {
-        return this.docModuleEditor.module.name;
+        return this.getIsOpenable();
     }
 
     public get nameDocModule() : string
     {
-        let name: string = this.typeDocModule;
+        let name: string = this.getNameModule();
 
         if (this._dataValueTitle)
         {

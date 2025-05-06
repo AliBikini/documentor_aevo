@@ -13,7 +13,7 @@ export class DocplateModule implements TDocplateModule
     {
         this._uid = tDocplateModule.uid;
         this._uidParent = tDocplateModule.uidParent;
-        this._idModule = tDocplateModule.idModule;
+        this._idModule = tDocplateModule.uidModule;
         this._position = tDocplateModule.position;
         this._moduleData = tDocplateModule.moduleData;
         this._moduleTemplateData = tDocplateModule.moduleTemplateData;
@@ -87,10 +87,10 @@ export class DocplateModule implements TDocplateModule
         return this._uidParent;
     }
 
-    public get idModule() : string {
+    public get uidModule() : string {
         return this._idModule;
     }
-    public set idModule(v : string) {
+    public set uidModule(v : string) {
         this._idModule = v;
     }
 
@@ -119,7 +119,7 @@ export class DocplateModule implements TDocplateModule
 export type TDocplateModule = {
     uid: number;
     uidParent: number | undefined;
-    idModule: string;
+    uidModule: string;
     position: number;
     moduleData: TModuleData | undefined;
     moduleTemplateData: TModuleTemplateData | undefined;

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Inject, Post, UseGuards, Request, Logger, UnauthorizedException, Param, NotFoundException, ConflictException } from '@nestjs/common';
-import { TDtoCommandoReq, TModule, TModuleCreate, UserRole } from '../../../../documentor-core/documentor-core';
+import { TDtoCommandoReq } from '../../../../documentor-core/documentor-core';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { InjectorService, TInjectionMapping } from './injector.service';
 import { TDtoInjectionCommando } from '../../../../documentor-core/domain/dtos/injector';

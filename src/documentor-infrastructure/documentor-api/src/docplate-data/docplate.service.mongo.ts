@@ -1,10 +1,9 @@
 import { ConflictException, Inject, Logger, NotFoundException } from "@nestjs/common";
-import { TDocplateCreate, TDocplateUpdate, TDocplate, TModuleDataValue, TDocplateModule, TModule, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevision } from "../../../../documentor-core/documentor-core";
+import { TDocplateCreate, TDocplateUpdate, TDocplate, TDocplateModule, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevision } from "../../../../documentor-core/documentor-core";
 import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 import { IDocplateService } from "./idocplate.service";
 import mongoose from "mongoose";
 import { ITemplateService } from "src/template-data/itemplate.service";
-import { ISchemaDocplate } from "src/mongooseConnection/schema.interfaces";
 import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
 
 export class DocplateServiceMongo implements IDocplateService

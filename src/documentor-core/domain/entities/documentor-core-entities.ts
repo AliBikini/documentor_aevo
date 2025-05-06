@@ -1,4 +1,3 @@
-export { type TModuleCreate, type TModuleUpdate, type TModule } from './module';
 export { type TTemplateCreate, type TTemplateUpdate, type TTemplate } from './template';
 export { type TDocplateCreate, type TDocplateCreateBasedOnTemplate, type TDocplateUpdate, type TDocplate, type TDocplateRevision, type TDocplateRevisionCreate, type TDocplateRevisionUpdate } from './docplate';
 export { DocplateModule, type TDocplateModule } from './docplate-module';

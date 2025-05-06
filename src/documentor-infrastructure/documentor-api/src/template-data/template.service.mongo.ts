@@ -88,7 +88,7 @@ export class TemplateServiceMongo implements ITemplateService
         {
             await this.conn.schemas.modelTemplate.updateOne({ _id : templateToUpdate.id }, {
                 name: templateUpdate.name,
-                templateModules: templateUpdate.docplateModules
+                docplateModules: templateUpdate.docplateModules
             })
 
             return await this.get(id);

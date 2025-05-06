@@ -7,6 +7,7 @@
         [class.docModuleHeaderAdded]="docModuleEditor.isNewlyAdded"
         [class.docModuleHeaderEdited]="docModuleEditor.isEdited && !docModuleEditor.isSetToDelete" 
         [class.docModuleHeaderDeleted]="docModuleEditor.isSetToDelete"
+        [class.docModuleHeaderOpened]="!isCollapsed"
     >
         <div class="col">
                 <a class="btn p-2 w-100 text-start"
@@ -15,7 +16,16 @@
                     aria-controls="collapseExample"
                     >
                     
-                    <h6 class="mb-0">{{docModuleEditor.docModuleComponent?.nameDocModule}}</h6>
+                    <h6 class="mb-0">
+                        <div *ngIf="docModuleEditor!.docModuleComponent?.isOpenable">
+                            <i *ngIf="isCollapsed" class="bi bi-caret-right-fill"></i>
+                            <i *ngIf="!isCollapsed" class="bi bi-caret-down-fill"></i>
+                            {{docModuleEditor.docModuleComponent?.nameDocModule}}
+                        </div>
+                        <div *ngIf="!docModuleEditor!.docModuleComponent?.isOpenable">
+                            {{docModuleEditor.docModuleComponent?.nameDocModule}}
+                        </div>
+                    </h6>
                 </a>
         </div>
 
@@ -24,7 +34,7 @@
 
                 <div class="col-6 pt-1">
                     <div class="row d-flex justify-content-end">
-                        <div *ngIf="!docModuleEditor.isEditable" class="col-auto">
+                        <!-- <div *ngIf="!docModuleEditor.isEditable" class="col-auto">
                             <h5><i class="bi bi-send-slash-fill" placement="top" ngbTooltip="Module kan niet bewerkt worden" container="body" tooltipClass="tooltipCustom"></i></h5>
                         </div>
 
@@ -35,9 +45,9 @@
                         <div *ngIf="!docModuleEditor.isDeletable" class="col-auto">
                             <h5><i class="bi bi-asterisk" placement="top" ngbTooltip="Module kan niet verwijderd worden" container="body" tooltipClass="tooltipCustom"></i></h5>
                         </div>
-        
+         -->
                         <div *ngIf="isTemplateModule" class="col-auto">
-                            <h5><i class="bi bi-file-earmark-medical-fill" placement="top" ngbTooltip="Module is onderdeel van de {{template?.name}} template" container="body" tooltipClass="tooltipCustom">{{template?.name}}</i></h5>
+                            <h5><i class="bi bi-file-earmark-medical-fill" placement="top" [ngbTooltip]="tipContentTemplate" container="body" tooltipClass="tooltipCustom">{{template?.name}}</i></h5>
                         </div>
                     </div>
                 </div>
@@ -74,11 +84,13 @@
         [class.docModuleBodyDeleted]="docModuleEditor.isSetToDelete"
     >
         <div class="">
-            <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'alinea'"></app-doc-module-alinea>
-            <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'image'"></app-doc-module-image>
-            <app-doc-module-paragraph [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'paragraph'"></app-doc-module-paragraph>
-            <app-doc-module-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'table'"></app-doc-module-table>
-            <app-doc-module-design-choices [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.module.uid == 'designChoices'"></app-doc-module-design-choices>
+            <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'alinea'"></app-doc-module-alinea>
+            <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'image'"></app-doc-module-image>
+            <app-doc-module-paragraph [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'paragraph'"></app-doc-module-paragraph>
+            <app-doc-module-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'table'"></app-doc-module-table>
+            <app-doc-module-design-choices [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'designChoices'"></app-doc-module-design-choices>
+            <app-doc-module-toc [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'toc'"></app-doc-module-toc>
+            <app-doc-module-cover [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'cover'"></app-doc-module-cover>
         </div>
 
         <div class="row mt-2">
@@ -94,3 +106,22 @@
 
     </div>
 </div>
+
+<ng-template #tipContentTemplate>
+
+	<p>Deze module is onderdeel van de {{this.template?.name}} template.</p>
+
+    <div>
+	    <p>De module is:</p>
+        <ul>
+            <li *ngIf="docModuleEditor!.isEditable" style="color: green">Bewerkbaar</li>
+            <li *ngIf="docModuleEditor!.isMovable" style="color: green">Verplaatsbaar</li>
+            <li *ngIf="docModuleEditor!.isDeletable" style="color: green">Verwijderbaar</li>
+
+            <li *ngIf="!docModuleEditor!.isEditable" style="color: red">Niet bewerkbaar</li>
+            <li *ngIf="!docModuleEditor!.isMovable" style="color: red">Niet verplaatsbaar</li>
+            <li *ngIf="!docModuleEditor!.isDeletable" style="color: red">Niet verwijderbaar</li>
+        </ul>
+    </div>
+
+</ng-template>

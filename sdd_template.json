@@ -1,0 +1,508 @@
+{
+    "name": "SDD",
+    "docplateModules": 
+    [ 
+        {
+            "uid": 0,
+            "uidParent": null,
+            "uidModule": "cover",
+            "position": 0,
+            "moduleData": {
+                "values": []
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 1,
+            "uidParent": null,
+            "uidModule": "toc",
+            "position": 1,
+            "moduleData": {
+                "values": []
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 3,
+            "uidParent": null,
+            "uidModule": "paragraph",
+            "position": 3,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Inleiding"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 1
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": true
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 4,
+            "uidParent": 3,
+            "uidModule": "paragraph",
+            "position": 0,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Identificatie"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 100,
+            "uidParent": 4,
+            "uidModule": "alinea",
+            "position": 0,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "<p><i>Beschrijf hier de identificatie...</i></p>"
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": true,
+                "isEditable": true,
+                "isMovable": true
+            }
+        },
+        {
+            "uid": 5,
+            "uidParent": 3,
+            "uidModule": "paragraph",
+            "position": 1,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Systeemoverzicht"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 6,
+            "uidParent": 3,
+            "uidModule": "paragraph",
+            "position": 2,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Documentoverzicht"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 7,
+            "uidParent": 6,
+            "uidModule": "paragraph",
+            "position": 0,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Leeswijzer"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 3
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 8,
+            "uidParent": 6,
+            "uidModule": "paragraph",
+            "position": 1,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Documentstructuur"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 3
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 9,
+            "uidParent": 6,
+            "uidModule": "paragraph",
+            "position": 2,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Aanwijzing voor het lezen"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 3
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 10,
+            "uidParent": 3,
+            "uidModule": "paragraph",
+            "position": 3,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Openstaande punten"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 11,
+            "uidParent": 3,
+            "uidModule": "paragraph",
+            "position": 4,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "((Hier Eisen-index tabel))"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 12,
+            "uidParent": null,
+            "uidModule": "paragraph",
+            "position": 4,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Aangehaalde documenten"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 1
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": true
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 13,
+            "uidParent": 12,
+            "uidModule": "paragraph",
+            "position": 0,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Normatieve documenten"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 14,
+            "uidParent": 12,
+            "uidModule": "paragraph",
+            "position": 1,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Informatieve documenten"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 2
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": false
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 15,
+            "uidParent": null,
+            "uidModule": "designChoices",
+            "position": 5,
+            "moduleData": {
+                "values": 
+                []
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": true,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 16,
+            "uidParent": null,
+            "uidModule": "paragraph",
+            "position": 6,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Software architectuur"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 1
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": true
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 17,
+            "uidParent": null,
+            "uidModule": "paragraph",
+            "position": 7,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Detailontwerp"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 1
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": true
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        },
+        {
+            "uid": 18,
+            "uidParent": null,
+            "uidModule": "paragraph",
+            "position": 8,
+            "moduleData": {
+                "values": 
+                [
+                    {
+                        "key": "text",
+                        "value": "Opmerkingen"
+                    },
+                    {
+                        "key": "heading",
+                        "value": 1
+                    },
+                    {
+                        "key": "isPageBreak",
+                        "value": true
+                    }
+                ]
+            },
+            "moduleTemplateData": {
+                "bindId": "0",
+                "isDeletable": false,
+                "isEditable": false,
+                "isMovable": false
+            }
+        }
+    ]
+}

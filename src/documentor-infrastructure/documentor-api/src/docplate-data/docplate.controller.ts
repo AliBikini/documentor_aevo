@@ -1,14 +1,17 @@
 import { Body, Controller, Delete, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
-import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision } from '../../../../documentor-core/documentor-core';
+import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision, TDtoModuleUidList } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { ITemplateService } from 'src/template-data/itemplate.service';
+import { GeneratorService } from 'src/doc-generator/generator.service';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('docplate')
 export class DocplateController {
   constructor(@Inject('IDocplateService')private readonly docplateService: IDocplateService,
-              @Inject('ITemplateService')private readonly templateService: ITemplateService) 
+              @Inject('ITemplateService')private readonly templateService: ITemplateService,
+              private readonly generatorService: GeneratorService,
+            ) 
   {}
 
   @Get('')
@@ -59,5 +62,11 @@ export class DocplateController {
   {
     const result = await this.docplateService.delete(idDocplate);
     return result;
+  }
+
+  @Get('/modules')
+  async getValidModules(@Request() req: any) : Promise<TDtoModuleUidList>
+  {
+    return this.generatorService.getValidUidModules();
   }
 }

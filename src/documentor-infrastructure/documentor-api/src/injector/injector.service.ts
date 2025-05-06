@@ -47,8 +47,6 @@ export class InjectorService
     {
         this.injectionMappings = [];
         await this.handleInjectionMappingStrategies();
-        Logger.log("InjectionMappings: ");
-        Logger.log(this.injectionMappings);
     }
 
     private async handleInjectionMappingStrategies()

@@ -30,7 +30,7 @@ export interface ISchemaDocplateModule
 {
     uid: number;
     uidParent: number | undefined;
-    idModule: ObjectId;
+    uidModule: string;
     position: number;
     moduleData: ISchemaModuleData | undefined;
     moduleTemplateData: ISchemaModuleTemplateData | undefined;

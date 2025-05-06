@@ -69,4 +69,11 @@ export class DocModuleAlineaComponent extends DocModuleComponentBase implements 
       }
     }
   }
+  
+  protected override getNameModule(): string {
+    return 'Alinea';
+  }
+  protected override getIsOpenable(): boolean {
+    return true;
+  } 
 }

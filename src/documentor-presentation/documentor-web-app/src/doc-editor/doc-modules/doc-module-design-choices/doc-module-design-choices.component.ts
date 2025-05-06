@@ -86,6 +86,13 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
   protected override handleVersionChange(indexVersion: number): void {
     this.designChoices = structuredClone(this.dataValueDesignChoices?.getValue(indexVersion));
   }
+
+  protected override getNameModule(): string {
+    return 'Ontwerpbeslissingen';
+  }
+  protected override getIsOpenable(): boolean {
+    return true;
+  } 
 }
 
 export type TDesignChoice = 

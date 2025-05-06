@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DocModuleComponent } from './doc-module.component';
+import { DocModuleComponent } from './doc-module-container.component';
 
 describe('DocModuleComponent', () => {
   let component: DocModuleComponent;

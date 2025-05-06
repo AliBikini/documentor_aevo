@@ -268,4 +268,12 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
     this.fcSubText?.setValue(this.dataValueSubText?.getValue(indexVersion));
     this.updateRowAndColumnCount();
   }
+
+  
+  protected override getNameModule(): string {
+    return 'Tabel';
+  }
+  protected override getIsOpenable(): boolean {
+    return true;
+  } 
 }

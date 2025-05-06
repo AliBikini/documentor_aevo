@@ -1,36 +1,37 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { TDocplate, TDocplateModule, TModule, TTemplate } from '../../../../../../documentor-core/documentor-core';
-import { ModuleService } from '../../../services/module.service';
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { TDocplate, TTemplate } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap'
-import { DocModuleAlineaComponent } from '../doc-module-alinea/doc-module-alinea.component';
+import { DocModuleAlineaComponent } from '../doc-modules/doc-module-alinea/doc-module-alinea.component';
 import { CdkDrag, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
-import { DocModuleImageComponent } from '../doc-module-image/doc-module-image.component';
-import { DocplateService } from '../../../services/docplate.service';
-import { DocModuleParagraphComponent } from '../doc-module-paragraph/doc-module-paragraph.component';
-import { DocplateModuleEditor } from '../../docplate.module.editor';
-import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-module-component-base';
+import { DocModuleImageComponent } from '../doc-modules/doc-module-image/doc-module-image.component';
+import { DocplateService } from '../../services/docplate.service';
+import { DocModuleParagraphComponent } from '../doc-modules/doc-module-paragraph/doc-module-paragraph.component';
+import { DocplateModuleEditor } from '../docplate.module.editor';
+import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-modules/doc-module-component-base';
 import { delay } from 'rxjs';
-import { DocModuleTableComponent } from '../doc-module-table/doc-module-table.component';
-import { DocModuleDesignChoicesComponent } from '../doc-module-design-choices/doc-module-design-choices.component';
-import { TemplateService } from '../../../services/template.service';
+import { DocModuleTableComponent } from '../doc-modules/doc-module-table/doc-module-table.component';
+import { DocModuleDesignChoicesComponent } from '../doc-modules/doc-module-design-choices/doc-module-design-choices.component';
+import { TemplateService } from '../../services/template.service';
+import { DocModuleAbsentComponent } from '../doc-modules/doc-module-absent/doc-module-absent.component';
+import { DocModuleTocComponent } from '../doc-modules/doc-module-toc/doc-module-toc.component';
+import { DocModuleCoverComponent } from '../doc-modules/doc-module-cover/doc-module-cover.component';
 
 @Component({
-  selector: 'app-doc-module',
-  providers: [ModuleService],
-  imports: [NgIf, NgClass, NgTemplateOutlet, NgbCollapseModule, CdkDragHandle, CdkDrag, MatButtonModule,
+  selector: 'app-doc-module-container',
+  imports: [NgIf, NgClass, NgTemplateOutlet, NgbCollapseModule, CdkDragHandle, CdkDrag, MatButtonModule, CdkDrag, CdkDropList, NgbTooltipModule,
     DocModuleAlineaComponent, 
     DocModuleImageComponent, 
     DocModuleParagraphComponent,
     DocModuleTableComponent,
     DocModuleDesignChoicesComponent,
-    CdkDrag,
-    CdkDropList,
-    NgbTooltipModule
+    DocModuleAbsentComponent,
+    DocModuleTocComponent,
+    DocModuleCoverComponent
   ],
-  templateUrl: './doc-module.component.html',
-  styleUrl: './doc-module.component.css'
+  templateUrl: './doc-module-container.component.html',
+  styleUrl: './doc-module-container.component.css'
 })
 export class DocModuleComponent implements OnInit
 {
@@ -40,12 +41,14 @@ export class DocModuleComponent implements OnInit
   public template: TTemplate | undefined;
   private stateDataOnDestroy: TDocModuleComponentBaseStateData | undefined;
   public isCollapsed: boolean = true;
+  public textTooltipTemplate: string = '';
 
   public isShow: boolean = false;
 
-  constructor(private moduleService: ModuleService, private docplateService: DocplateService, private templateService: TemplateService)
+  constructor(private docplateService: DocplateService, private templateService: TemplateService)
   {
   }
+
 
   async ngOnInit(): Promise<void> 
   {
@@ -58,27 +61,40 @@ export class DocModuleComponent implements OnInit
 
     this.templateService.get(docplate.idTemplate).subscribe((result) => {
       this.template = result;
+
+      this.textTooltipTemplate = `Module is onderdeel van het ${this.template.name} template.`;
+
+      if (!this.docModuleEditor?.isEditable)
+      {
+        this.textTooltipTemplate += '\n - Module mag niet bewerkt worden';
+      }
+      if (!this.docModuleEditor?.isMovable)
+      {
+        this.textTooltipTemplate += '\n - Module mag niet verplaatst worden';
+      }
+      if (!this.docModuleEditor?.isDeletable)
+      {
+        this.textTooltipTemplate += '\n - Module mag niet verwijderd worden';
+      }
     });
 
     if (this.docModuleEditor)
     {
-      this.docplateService.docModuleComponentRegistered$.subscribe((docModuleComponent: DocModuleComponentBase) => {
-        if (docModuleComponent.docModuleEditor == this.docModuleEditor)
+      this.docModuleEditor.docModuleComponentSet$.subscribe((docModuleComponent: DocModuleComponentBase | undefined) => {
+        if (docModuleComponent)
         {
-          this.docModuleEditor.docModuleComponent = docModuleComponent;
-
-          if (this.stateDataOnDestroy)
-          {
-            this.docModuleEditor.docModuleComponent.applyStateData(this.stateDataOnDestroy);
-            this.stateDataOnDestroy = undefined;
-          }
-
-          this.docModuleEditor.docModuleComponent.stateData$.subscribe((stateData) => {
-            this.stateDataOnDestroy = stateData;
-          });
-
-          this.docModuleEditor.docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
-          });
+            if (this.stateDataOnDestroy)
+            {
+              docModuleComponent.applyStateData(this.stateDataOnDestroy);
+              this.stateDataOnDestroy = undefined;
+            }
+  
+            docModuleComponent.stateData$.subscribe((stateData) => {
+              this.stateDataOnDestroy = stateData;
+            });
+  
+            docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
+            });
         }
       });
 
@@ -122,6 +138,11 @@ export class DocModuleComponent implements OnInit
 
   public toggleIsCollapsed(): void
   {
+    if (!this.docModuleEditor!.docModuleComponent?.isOpenable)
+    {
+      return;
+    }
+
     this.isCollapsed = !this.isCollapsed;
   }
 
