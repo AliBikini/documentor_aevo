@@ -1,26 +1,23 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { TGeneratorModuleTextBookmark, TGeneratorModuleText } from "./generator-modules/generator.module.text";
+import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+import { TGeneratorModuleTextBookmark, TGeneratorModuleText, TBookmark } from "./generator-modules/generator.module.text";
 import { Bookmark, ParagraphChild, TextRun } from "docx";
-import { InjectorService } from "src/injector/injector.service";
+import { InjectorService, TTextCommando, TTextCommandoInText } from "src/injector/injector.service";
 import { TDocplate } from "../../../../documentor-core/documentor-core";
 import { randomUUID } from "crypto";
+import { GeneratorService } from "./generator.service";
 
 @Injectable()
 export class HtmlToGeneratorModuleService
 {
-    constructor(private injectorService: InjectorService)
+    constructor(@Inject()private injectorService: InjectorService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService)
     {}
 
     async getParagraphChildsFromHTML(html: string, docplate: TDocplate): Promise<ParagraphChild[]>
     {
         const moduleTexts: TGeneratorModuleText[] = this.getGeneratorModuleTextsFromHTML(html);
+        Logger.log('moduleTexts:');
+        Logger.log(moduleTexts);
 
-        // for (let index = 0; index < moduleTexts.length; index++) 
-        // {
-        //     const moduleText = moduleTexts[index];
-        //     moduleText.text = await this.injectorService.processText(moduleText.text, docplate);
-        // }
-        
         let paragraphChilds : ParagraphChild[] = [];
 
         for (let index = 0; index < moduleTexts.length; index++) 
@@ -33,20 +30,25 @@ export class HtmlToGeneratorModuleService
             for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++) 
             {
                 const bookmark = moduleText.bookmarks[iBookmarks];
+
                 textSlices.push({text: moduleText.text.slice(indexCurrent, bookmark.indexStart)});
-                textSlices.push({text: moduleText.text.slice(bookmark.indexStart, bookmark.indexEnd), bookmark: bookmark});
-                indexCurrent = bookmark.indexEnd;
+
+                const indexStart = bookmark.indexStart;
+                const indexEnd = bookmark.indexEnd + this.injectorService.getCharsCommandoClose().length;
+
+                textSlices.push({text: moduleText.text.slice(indexStart, indexEnd), bookmark: bookmark});
+                indexCurrent = indexEnd;
             }
 
             textSlices.push({text: moduleText.text.slice(indexCurrent, moduleText.text.length)});
-            Logger.debug("2typeof injectorservice: " + typeof(this.injectorService));
+
+            Logger.log('slices:');
+            Logger.log(textSlices);
 
             for (let index = 0; index < textSlices.length; index++) 
             {
                 textSlices[index].text = await this.injectorService.processText(textSlices[index].text, docplate);
             }
-
-            Logger.log(textSlices);
 
             for (let index = 0; index < textSlices.length; index++) 
             {
@@ -62,13 +64,14 @@ export class HtmlToGeneratorModuleService
                 if (textSlice.bookmark != undefined || textSlice.bookmark != null)
                 {
                     const bookMark = new Bookmark({
-                        id: textSlice.bookmark.idBookmark,
+                        id: textSlice.bookmark.bookmark.idBookmark,
                         children: [
                             textRun
                         ]
                     });
     
                     paragraphChilds.push(bookMark);
+                    this.generatorService.addBookmark(textSlice.bookmark.bookmark);
                 }
                 else
                 {
@@ -543,41 +546,71 @@ export class HtmlToGeneratorModuleService
 
     private getBookmarksCommandsFromText(text: string): TGeneratorModuleTextBookmark[]
     {
-        const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
-        const charsCmdClose = this.injectorService.getCharsCommandoClose();
-
+        const commandosInText: TTextCommandoInText[] = this.injectorService.getTextCommandosInText(text);
         const bookmarks: TGeneratorModuleTextBookmark[] = [];
-        let indexCurrent = 0;
 
-        while (indexCurrent < text.length)
-        {
-            const indexOpen = text.indexOf(charsCmdOpen, indexCurrent);
+        for (let index = 0; index < commandosInText.length; index++) {
+            const element = commandosInText[index];
+            let category: 'general' | 'requirement' = 'general';
+            let data: any | undefined = undefined;
 
-            if (indexOpen == -1)
+            if (element.textCommando.commandoPath[0] == 'reqs')
             {
-                break;
+                category = 'requirement';
+            }
+            
+            const bookmark: TBookmark = 
+            {
+                idBookmark: element.textCommando.commandoText + '|' + randomUUID(),
+                content: element.textCommando.commandoTextFull,
+                category: category
             }
 
-            indexCurrent = indexOpen + charsCmdOpen.length;
-
-            const indexClose = text.indexOf(charsCmdClose, indexCurrent);
-
-            if (indexClose == -1)
-            {
-                continue;
-            }
-
-            indexCurrent = indexClose + charsCmdClose.length;
-
-            const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
-            const idBookmark = content + '|' + randomUUID();
-
-            bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, idBookmark: idBookmark})
-            console.log(bookmarks[bookmarks.length - 1]);
+            bookmarks.push({bookmark: bookmark, indexStart: element.indexStart, indexEnd: element.indexEnd });
         }
-
-        Logger.debug(bookmarks);
+        
         return bookmarks;
+
+        // const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
+        // const charsCmdClose = this.injectorService.getCharsCommandoClose();
+
+        // let indexCurrent = 0;
+
+        // while (indexCurrent < text.length)
+        // {
+        //     const indexOpen = text.indexOf(charsCmdOpen, indexCurrent);
+
+        //     if (indexOpen == -1)
+        //     {
+        //         break;
+        //     }
+
+        //     indexCurrent = indexOpen + charsCmdOpen.length;
+
+        //     const indexClose = text.indexOf(charsCmdClose, indexCurrent);
+
+        //     if (indexClose == -1)
+        //     {
+        //         continue;
+        //     }
+
+        //     indexCurrent = indexClose + charsCmdClose.length;
+
+        //     const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
+        //     const idBookmark = content + '|' + randomUUID();
+
+
+        //     const bookmark: TBookmark = {
+        //         idBookmark: idBookmark,
+        //         category: 
+        //     }
+
+        //     bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, bookmark: idBookmark})
+        //     console.log(bookmarks[bookmarks.length - 1]);
+        // }
+
+        // Logger.debug(bookmarks);
+        // return bookmarks;
     }
 }
 

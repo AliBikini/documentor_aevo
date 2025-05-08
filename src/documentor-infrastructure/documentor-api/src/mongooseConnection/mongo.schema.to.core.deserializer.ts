@@ -83,7 +83,14 @@ export class MongoSchemaToCoreDeserializer
             revisions.push(this.getDocplateRevision(element));
         });
 
-        return { id: schema.id.toString(), idProject: schema.idProject, idTemplate: schema.idTemplate.toString(), name: schema.name, revisions: revisions, docplateData: this.getDocplateData(schema.docplateData) };
+        let idTemplate: string | undefined = undefined;
+
+        if (schema.idTemplate != undefined)
+        {
+            idTemplate = schema.idTemplate.toString();
+        }
+
+        return { id: schema.id.toString(), idProject: schema.idProject, idTemplate: idTemplate, name: schema.name, revisions: revisions, docplateData: this.getDocplateData(schema.docplateData) };
     }
 
     public getTemplate(schema: ISchemaTemplate): TTemplate

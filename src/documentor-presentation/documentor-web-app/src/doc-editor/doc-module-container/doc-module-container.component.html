@@ -91,6 +91,7 @@
             <app-doc-module-design-choices [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'designChoices'"></app-doc-module-design-choices>
             <app-doc-module-toc [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'toc'"></app-doc-module-toc>
             <app-doc-module-cover [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'cover'"></app-doc-module-cover>
+            <app-doc-module-req-index [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'reqIndex'"></app-doc-module-req-index>
         </div>
 
         <div class="row mt-2">
@@ -112,7 +113,7 @@
 	<p>Deze module is onderdeel van de {{this.template?.name}} template.</p>
 
     <div>
-	    <p>De module is:</p>
+	    <p>Deze module is:</p>
         <ul>
             <li *ngIf="docModuleEditor!.isEditable" style="color: green">Bewerkbaar</li>
             <li *ngIf="docModuleEditor!.isMovable" style="color: green">Verplaatsbaar</li>

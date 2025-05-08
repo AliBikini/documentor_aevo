@@ -32,8 +32,8 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
         return result;
     }
 
-    create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
-        throw new Error("Method not implemented.");
+    async create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
+        return await this.httpService.post('docplate', this.token, docplateCreate);
     }
 
     async createBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate): Promise<TDocplate> {

@@ -121,7 +121,7 @@ export class Schemas
 
         this.schemaDocplate = new mongoose.Schema({
             idProject: { type: String, required: true },
-            idTemplate: { type: Schema.Types.ObjectId, required: true },
+            idTemplate: { type: Schema.Types.ObjectId, required: false },
             name: {type: String, required: true, validate: [this.validateDocplateName, 'Please enter a valid name']},
             revisions: [this.schemaDocplateRevision],
             docplateData: { type: this.schemaDocplateData },

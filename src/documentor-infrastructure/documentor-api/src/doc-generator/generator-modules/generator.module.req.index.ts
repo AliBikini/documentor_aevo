@@ -1,12 +1,142 @@
-import { FileChild } from "docx";
+import { FileChild, PageReference, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
+import { TDocplate, TDocplateModule, TRequirement } from "../../../../../documentor-core/documentor-core";
+import { GeneratorService } from "../generator.service";
+import { TBookmark } from "./generator.module.text";
+import { IRequirementService } from "src/requirement-data/irequirement.service";
+import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleReqIndex extends GeneratorModule
 {
-    
-    protected createFileChildren(): Promise<FileChild[]> 
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private generatorService: GeneratorService, private requirementService: IRequirementService)
     {
-        return undefined;
+        super(docplateModule, docplate);
     }
-    
+
+    protected async createFileChildren(): Promise<FileChild[]> 
+    {
+        const tableRows: TableRow[] = [];
+        
+        const headerRow: TableRow = new TableRow({
+            children: [
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun('Eis ID')
+                            ]
+                        })
+                    ]
+                }),
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun('Eis titel')
+                            ]
+                        })
+                    ]
+                }),
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun('Plaats in document')
+                            ]
+                        })
+                    ]
+                })
+            ],
+            tableHeader: true
+        });
+        
+        tableRows.push(headerRow);
+        const bookmarks: TBookmark[] = this.generatorService.getBookmarks();
+
+        for (let index = 0; index < bookmarks.length; index++) 
+        {
+            const bookmark = bookmarks[index];
+
+            if (bookmark.category != 'requirement')
+            {
+                continue;
+            }
+
+            const req: TRequirement | undefined = await this.requirementService.get(bookmark.content);
+
+            Logger.debug("reqBookmarkContent:");
+            Logger.debug(bookmark);
+
+            if (req == undefined)
+            {
+                continue;
+            }
+
+            const cellId = new TableCell({
+                children: [
+                    new Paragraph({
+                        children: [
+                            new TextRun({text: req.id})
+                        ]
+                    })
+                ],
+                width: {
+                    size: '15%',
+                    type: "pct"
+                }
+            });
+
+            const cellTitle = new TableCell({
+                children: [
+                    new Paragraph({
+                        children: [
+                            new TextRun({text: req.title})
+                        ]
+                    })
+                ]
+            });
+
+            const cellReference = new TableCell({
+                children: [
+                    new Paragraph({
+                        children:[
+                            new PageReference(bookmark.idBookmark)
+                        ]
+                    })
+                ]
+            });
+
+            const tableRow: TableRow = new TableRow({
+                children: [
+                    cellId, cellTitle, cellReference
+                ]
+            });
+
+            tableRows.push(tableRow);
+        }
+
+        const table: Table = new Table({
+            rows: tableRows,
+            width: {
+                size: '100%',
+            },
+        });
+
+        let subTextParagraph: Paragraph = new Paragraph({
+            numbering: {
+                reference: "table-numbering",
+                level: 0,
+            },
+
+            children: [
+                new TextRun({
+                    text: 'Eisen index tabel',
+                    italics: true,
+                    size: '8pt',
+                }),
+            ]
+        });
+
+        return [ table, subTextParagraph ];
+    }
 }

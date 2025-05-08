@@ -288,29 +288,18 @@
         {
             "uid": 11,
             "uidParent": 3,
-            "uidModule": "paragraph",
+            "uidModule": "reqIndex",
             "position": 4,
             "moduleData": {
                 "values": 
                 [
-                    {
-                        "key": "text",
-                        "value": "((Hier Eisen-index tabel))"
-                    },
-                    {
-                        "key": "heading",
-                        "value": 2
-                    },
-                    {
-                        "key": "isPageBreak",
-                        "value": false
-                    }
+                    
                 ]
             },
             "moduleTemplateData": {
                 "bindId": "0",
                 "isDeletable": false,
-                "isEditable": false,
+                "isEditable": true,
                 "isMovable": false
             }
         },

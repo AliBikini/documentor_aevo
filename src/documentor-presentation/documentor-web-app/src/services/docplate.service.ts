@@ -547,6 +547,11 @@ export class DocplateService
         return false;
     }
 
+    public createDocplate(docplateCreate: TDocplateCreate): Observable<TDocplate>
+    {
+        return from(this.repo.create(docplateCreate));
+    }
+
     public createDocplateBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate) : Observable<TDocplate>
     {
         return from(this.repo.createBasedOnTemplate(docplateCreate));

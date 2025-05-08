@@ -23,6 +23,7 @@ import { UserServiceSQL } from './user-data/user.service.sql';
 import { InjectorService } from './injector/injector.service';
 import { InjectorController } from './injector/injector.controller';
 import { HtmlToGeneratorModuleService } from './doc-generator/html.to.generator.module.service';
+import { GeneratorModuleFactoryService } from './doc-generator/generator-module-factory';
 
 @Module({
   imports: [
@@ -52,13 +53,14 @@ import { HtmlToGeneratorModuleService } from './doc-generator/html.to.generator.
   providers: 
   [
     AppService, 
-    GeneratorService, 
     AuthenticatorService,
     Schemas,
     MongooseConnection,
     SqlConnection,
     HtmlToGeneratorModuleService,
     InjectorService,
+    GeneratorModuleFactoryService,
+    GeneratorService, 
     {provide: 'IUserService', useClass: UserServiceSQL},
     {provide: 'IRequirementService', useClass: RequirementServiceMemory},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},

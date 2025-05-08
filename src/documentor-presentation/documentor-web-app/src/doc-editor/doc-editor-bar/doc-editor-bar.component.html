@@ -1,4 +1,4 @@
-<div class="editorBar" *ngIf="doc && project && template">
+<div class="editorBar" *ngIf="doc && project">
     <div class="container-fluid bg-light">
         <div class="row">
             <div class="col">
@@ -7,7 +7,8 @@
                         <a (click)="goBack()" class="btn btn-primary">Back</a>
                     </div>
                     <div class="col">
-                        <h3>{{doc.name}}: {{template.name}}</h3>
+                        <h3 *ngIf="!template">{{doc.name}}</h3>
+                        <h3 *ngIf="template">{{doc.name}}: {{template.name}}</h3>
                     </div>
                 </div>
                 <!-- <div class="row">

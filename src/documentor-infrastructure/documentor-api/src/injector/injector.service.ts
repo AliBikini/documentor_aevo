@@ -10,7 +10,7 @@ export class InjectorService
     private docplate: TDocplate;
     private injectionMappings: TInjectionMapping[] = [];
     private charsCommandoOpen = '{{';
-    private charCommandoClose = '}}';
+    private charsCommandoClose = '}}';
 
     private state: TInjectorState;
 
@@ -37,7 +37,7 @@ export class InjectorService
             this.state.isCreatedMappings = true;
         }
 
-        const commandosText = this.getCommandosInText(this.state.text);
+        const commandosText = this.getTextCommandosInText(this.state.text);
         await this.handleCommandosText(commandosText);
 
         return this.state.text;
@@ -58,69 +58,115 @@ export class InjectorService
         }
     }
 
-    private getCommandosInText(text: string) : TTextCommando[]
+    public getTextCommandosInText(text: string) : TTextCommandoInText[]
     {
-        let isCommando = false;
+        const commandos: TTextCommandoInText[] = [];
+        let indexCurrent = 0;
+        Logger.debug("text:");
+        Logger.debug(text);
 
-        let indexStart: number = -1;
-        let commandoString = '';
-
-        const commandos: TTextCommando[] = [];
-
-        for (let index = 0; index < text.length; index++) 
+        while (indexCurrent < text.length)
         {
-            if (index + 1 >= text.length)
+            const indexOpen = text.indexOf(this.charsCommandoOpen, indexCurrent);
+
+            if (indexOpen == -1)
             {
                 break;
             }
 
-            const element = text[index];
-            const elementNext = text[index + 1];
-            
-            if (isCommando)
+            indexCurrent = indexOpen + this.charsCommandoOpen.length;
+
+            const indexClose = text.indexOf(this.charsCommandoClose, indexCurrent);
+
+            if (indexClose == -1)
             {
-                if (element == this.charCommandoClose[0] && elementNext == this.charCommandoClose[1])
-                {
-                    const commandoText = commandoString;
-                    const commandoTextFull = this.charsCommandoOpen + commandoString + this.charCommandoClose;
-                    const commandoPath: string[] = commandoString.split('.');
-
-                    const commando: TTextCommando = {
-                        commandoText: commandoText,
-                        commandoTextFull: commandoTextFull,
-                        commandoPath: commandoPath
-                    };
-
-                    commandos.push(commando);
-
-                    isCommando = false;
-                    commandoString = '';
-                    indexStart = -1;
-                }
-                else
-                {
-                    commandoString += element;
-                }
+                continue;
             }
-            else
-            {
-                if (element == this.charsCommandoOpen[0] && elementNext == this.charsCommandoOpen[1])
-                {
-                    isCommando = true;
-                    index++;
-                    indexStart = index;
-                }
-            }
+
+            indexCurrent = indexClose + this.charsCommandoClose.length;
+
+            const commandoTextFull = text.slice(indexOpen, indexClose + this.charsCommandoClose.length);
+            const commandoText = commandoTextFull.slice(this.charsCommandoOpen.length, commandoTextFull.length - this.charsCommandoClose.length);
+            const commandoPath: string[] = commandoText.split('.');
+
+            const commando: TTextCommandoInText = {
+                textCommando: {
+                    commandoText: commandoText,
+                    commandoTextFull: commandoTextFull,
+                    commandoPath: commandoPath
+                },
+                textFull: text,
+                indexStart: indexOpen,
+                indexEnd: indexClose
+            };
+
+            commandos.push(commando);
         }
 
         return commandos;
+        
+        // let isCommando = false;
+
+        // let indexStart: number = -1;
+        // let commandoString = '';
+
+
+        // for (let index = 0; index < text.length; index++) 
+        // {
+        //     if (index + 1 >= text.length)
+        //     {
+        //         break;
+        //     }
+
+        //     const element = text[index];
+        //     const elementNext = text[index + 1];
+            
+        //     if (isCommando)
+        //     {
+        //         if (element == this.charsCommandoClose[0] && elementNext == this.charsCommandoClose[1])
+        //         {
+        //             const commandoText = commandoString;
+        //             const commandoTextFull = this.charsCommandoOpen + commandoString + this.charsCommandoClose;
+        //             const commandoPath: string[] = commandoString.split('.');
+
+        //             const commando: TTextCommando = {
+        //                 commandoText: commandoText,
+        //                 commandoTextFull: commandoTextFull,
+        //                 commandoPath: commandoPath
+        //             };
+
+        //             commandos.push(commando);
+
+        //             isCommando = false;
+        //             commandoString = '';
+        //             indexStart = -1;
+        //         }
+        //         else
+        //         {
+        //             commandoString += element;
+        //         }
+        //     }
+        //     else
+        //     {
+        //         if (element == this.charsCommandoOpen[0] && elementNext == this.charsCommandoOpen[1])
+        //         {
+        //             isCommando = true;
+        //             index++;
+        //             indexStart = index;
+        //         }
+        //     }
+        // }
+
+        // return commandos;
     }
 
-    private async handleCommandosText(commandosText: TTextCommando[])
+    private async handleCommandosText(commandosText: TTextCommandoInText[])
     {
         for (let index = 0; index < commandosText.length; index++) 
         {
-            const commandoText = commandosText[index];
+            const commandoText = commandosText[index].textCommando;
+            Logger.debug('commandoText:');
+            Logger.debug(commandoText);
             let injectionMapping = this.getInjectionMappingByCommandoId(commandoText.commandoText);
 
             if (!injectionMapping)
@@ -199,7 +245,7 @@ export class InjectorService
 
     public getCharsCommandoClose(): string
     {
-        return this.charCommandoClose;
+        return this.charsCommandoClose;
     }
 }
 
@@ -208,6 +254,7 @@ export class InjectorFunctions
     public replaceCommandoWithString(injectionMapping: TInjectionMapping, commando: TTextCommando)
     {
         injectionMapping.state.text = injectionMapping.state.text.replace(commando.commandoTextFull, injectionMapping.args[0]);
+        injectionMapping.state.text = `!@(${commando.commandoText})|${injectionMapping.state.text}|`;
     }
 }
 
@@ -216,6 +263,14 @@ export type TTextCommando =
     commandoText: string;
     commandoTextFull: string;
     commandoPath: string[];
+}
+
+export type TTextCommandoInText =
+{
+    textCommando: TTextCommando,
+    textFull: string;
+    indexStart: number;
+    indexEnd: number;
 }
 
 export type TInjectionMapping = 

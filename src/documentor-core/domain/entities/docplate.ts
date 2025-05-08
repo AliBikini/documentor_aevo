@@ -6,7 +6,7 @@ import { TDocplateModule } from "./docplate-module"
 export type TDocplate = {
     id: string;
     idProject: string;
-    idTemplate: string;
+    idTemplate: string | undefined;
     name: string;
     revisions: TDocplateRevision[];
     docplateData: TDocplateData;
@@ -14,7 +14,7 @@ export type TDocplate = {
 
 export type TDocplateCreate = {
     idProject: string;
-    idTemplate: string;
+    idTemplate: string | undefined;
     name: string;
     docplateData: TDocplateData;
 }

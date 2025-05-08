@@ -25,6 +25,7 @@ export class GeneratorModuleAlinea extends GeneratorModule
                 break: 1
             })
         ]});
+
         return [paragraph];
     }
 }

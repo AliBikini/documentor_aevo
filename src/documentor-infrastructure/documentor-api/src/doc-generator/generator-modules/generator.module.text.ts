@@ -9,8 +9,15 @@ export type TGeneratorModuleText =
 
 export type TGeneratorModuleTextBookmark = 
 {
-    idBookmark: string;
-    content: string;
+    bookmark: TBookmark;
     indexStart: number;
     indexEnd: number;
+}
+
+export type TBookmark = 
+{
+    idBookmark: string;
+    content: string;
+    category: 'general' | 'requirement';
+    data?: any;
 }

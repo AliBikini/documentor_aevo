@@ -1,4 +1,4 @@
-import { Logger } from "@nestjs/common";
+import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
@@ -10,10 +10,14 @@ import { GeneratorModuleTable } from "./generator-modules/generator.module.table
 import { GeneratorModuleDesignChoices } from "./generator-modules/generator.module.design.choices";
 import { InjectorService } from "src/injector/injector.service";
 import { HtmlToGeneratorModuleService } from "./html.to.generator.module.service";
+import { GeneratorModuleReqIndex } from "./generator-modules/generator.module.req.index";
+import { GeneratorService } from "./generator.service";
+import { IRequirementService } from "src/requirement-data/irequirement.service";
 
-export class GeneratorModuleFactory
+@Injectable()
+export class GeneratorModuleFactoryService
 {
-    constructor(private htmlToGeneratorModuleService: HtmlToGeneratorModuleService, private injectorService: InjectorService)
+    constructor(@Inject()private htmlToGeneratorModuleService: HtmlToGeneratorModuleService, @Inject()private injectorService: InjectorService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
     {
 
     }
@@ -44,6 +48,9 @@ export class GeneratorModuleFactory
                 break;
             case 'designChoices':
                 generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplate, this.htmlToGeneratorModuleService); 
+                break;
+            case 'reqIndex':
+                generatorModule = new GeneratorModuleReqIndex(docplateModule, docplate, this.generatorService, this.requirementService); 
                 break;
         }
 

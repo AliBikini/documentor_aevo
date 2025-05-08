@@ -1,6 +1,5 @@
 import { FileChild } from "docx";
 import { TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
-import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
 
 export abstract class GeneratorModule
 {

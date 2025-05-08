@@ -43,12 +43,15 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
       this.subProject = this.projectService.get(this.doc.idProject).subscribe((result : TProject | undefined) => {
         this.project = result;
         this.subProject?.unsubscribe();
-      })
+      });
 
-      this.subTemplate = this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
-        this.template = result;
-        this.subTemplate?.unsubscribe();
-      })
+      if (this.doc.idTemplate != undefined)
+      {
+        this.subTemplate = this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
+          this.template = result;
+          this.subTemplate?.unsubscribe();
+        });
+      }
 
       this.docplateService.previewCurrent$.subscribe((blob: Blob | undefined) => {
         if (blob)

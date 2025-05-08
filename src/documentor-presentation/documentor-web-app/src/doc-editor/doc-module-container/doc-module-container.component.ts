@@ -17,6 +17,7 @@ import { TemplateService } from '../../services/template.service';
 import { DocModuleAbsentComponent } from '../doc-modules/doc-module-absent/doc-module-absent.component';
 import { DocModuleTocComponent } from '../doc-modules/doc-module-toc/doc-module-toc.component';
 import { DocModuleCoverComponent } from '../doc-modules/doc-module-cover/doc-module-cover.component';
+import { DocModuleReqIndexComponent } from '../doc-modules/doc-module-req-index/doc-module-req-index.component';
 
 @Component({
   selector: 'app-doc-module-container',
@@ -28,7 +29,8 @@ import { DocModuleCoverComponent } from '../doc-modules/doc-module-cover/doc-mod
     DocModuleDesignChoicesComponent,
     DocModuleAbsentComponent,
     DocModuleTocComponent,
-    DocModuleCoverComponent
+    DocModuleCoverComponent,
+    DocModuleReqIndexComponent
   ],
   templateUrl: './doc-module-container.component.html',
   styleUrl: './doc-module-container.component.css'
@@ -59,24 +61,27 @@ export class DocModuleComponent implements OnInit
 
     const docplate: TDocplate = this.docplateService.getDocplateEditing()!;
 
-    this.templateService.get(docplate.idTemplate).subscribe((result) => {
-      this.template = result;
-
-      this.textTooltipTemplate = `Module is onderdeel van het ${this.template.name} template.`;
-
-      if (!this.docModuleEditor?.isEditable)
-      {
-        this.textTooltipTemplate += '\n - Module mag niet bewerkt worden';
-      }
-      if (!this.docModuleEditor?.isMovable)
-      {
-        this.textTooltipTemplate += '\n - Module mag niet verplaatst worden';
-      }
-      if (!this.docModuleEditor?.isDeletable)
-      {
-        this.textTooltipTemplate += '\n - Module mag niet verwijderd worden';
-      }
-    });
+    if (docplate.idTemplate != undefined)
+    {
+      this.templateService.get(docplate.idTemplate).subscribe((result) => {
+        this.template = result;
+  
+        this.textTooltipTemplate = `Module is onderdeel van het ${this.template.name} template.`;
+  
+        if (!this.docModuleEditor?.isEditable)
+        {
+          this.textTooltipTemplate += '\n - Module mag niet bewerkt worden';
+        }
+        if (!this.docModuleEditor?.isMovable)
+        {
+          this.textTooltipTemplate += '\n - Module mag niet verplaatst worden';
+        }
+        if (!this.docModuleEditor?.isDeletable)
+        {
+          this.textTooltipTemplate += '\n - Module mag niet verwijderd worden';
+        }
+      });
+    }
 
     if (this.docModuleEditor)
     {

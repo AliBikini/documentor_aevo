@@ -3,22 +3,20 @@ import * as fs from "fs";
 import axios from 'axios';
 import { DocplateModule, TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
-import { GeneratorModuleFactory } from "./generator-module-factory";
+import { GeneratorModuleFactoryService } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
-import { Inject, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Scope } from "@nestjs/common";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
 import { InjectorService } from "src/injector/injector.service";
-import { HtmlToGeneratorModuleService } from "./html.to.generator.module.service";
+import { TBookmark } from "./generator-modules/generator.module.text";
 
+@Injectable()
 export class GeneratorService
 {
-    generatorModuleFactory: GeneratorModuleFactory;
-    private bookmarks: string[];
+    private bookmarks: TBookmark[];
 
-    constructor(htmlToGeneratorModuleService: HtmlToGeneratorModuleService, @Inject()injectorService: InjectorService)
+    constructor(@Inject()private generatorModuleFactoryService: GeneratorModuleFactoryService)
     {
-        Logger.debug("xxxxxxxxxxxxxxtypeof injectorservice: " + typeof(injectorService));
-        this.generatorModuleFactory = new GeneratorModuleFactory(htmlToGeneratorModuleService, injectorService);
     }
 
     public async createDoc(docplate : TDocplate) : Promise<Buffer>
@@ -28,7 +26,6 @@ export class GeneratorService
 
         this.sortDocModules(docplate.docplateData.docplateModules);
         const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
-        Logger.debug('docmodulehierarchy length:' + docModulesHierarchy.length);
         await this.generateDocModulesHierarchy(docModulesHierarchy, docplate, fileChildren);
 
         const doc = new Document({
@@ -229,15 +226,15 @@ export class GeneratorService
 
     getGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule | undefined
     {
-        return this.generatorModuleFactory.createGeneratorModule(docplateModule, docplate);
+        return this.generatorModuleFactoryService.createGeneratorModule(docplateModule, docplate);
     }
 
-    public addBookmark(idBookmark: string)
+    public addBookmark(bookmark: TBookmark)
     {
-        this.bookmarks.push(idBookmark);
+        this.bookmarks.push(bookmark);
     }
 
-    public getBookmarks(): string[]
+    public getBookmarks(): TBookmark[]
     {
         return this.bookmarks;
     }

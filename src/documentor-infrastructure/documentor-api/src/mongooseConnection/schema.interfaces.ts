@@ -47,7 +47,7 @@ export interface ISchemaDocplate
 {
     id: ObjectId;
     idProject: string;
-    idTemplate: ObjectId;
+    idTemplate: ObjectId | undefined;
     name: string;
     revisions: ISchemaDocplateRevision[];
     docplateData: ISchemaDocplateData;

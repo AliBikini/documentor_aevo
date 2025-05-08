@@ -67,13 +67,34 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
     const docplate: TDocplateCreateBasedOnTemplate = {
       idProject: this.project!.id,
       idTemplate: '681a10650a9d5d1a026802da',
-      name: 'Test',
+      name: 'SDD',
       metaData: {
         title: 'Test Document'
       }
     }
 
     this.docplateService.createDocplateBasedOnTemplate(docplate).subscribe((result) => {
+        this.getAllDocs();
+        this.toastService.showToast({ text: 'Document aangemaakt' });
+    });
+  }
+
+  public async createBlank()
+  {
+    const docplate: TDocplateCreate = {
+      idProject: this.project!.id,
+      idTemplate: undefined,
+      name: 'Blanke document',
+      docplateData: 
+      {
+        docplateModules: [],
+        metaData: {
+          title: 'Blanke document'
+        }
+      }
+    }
+
+    this.docplateService.createDocplate(docplate).subscribe((result) => {
         this.getAllDocs();
         this.toastService.showToast({ text: 'Document aangemaakt' });
     });
