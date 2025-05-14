@@ -4,7 +4,7 @@ import { RequirementService } from '../services/requirement/requirement.service'
 import { TRequirementHierarchy } from '../services/requirement/req-hierarchy';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { TDtoInjectionCommando } from '../../../../documentor-core/domain/dtos/injector';
+import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/injector';
 import { InjectorService } from '../services/injector.service';
 import {ClipboardModule} from '@angular/cdk/clipboard';
 import {Clipboard} from '@angular/cdk/clipboard';
@@ -25,9 +25,9 @@ export class ReqBrowserComponent implements OnInit, OnDestroy
   public reqsHierarchy: TRequirementHierarchy[] | undefined;
   public reqSelected: TRequirement | undefined;
 
-  public commandoCode: TDtoInjectionCommando | undefined;
-  public commandoTitle: TDtoInjectionCommando | undefined;
-  public commandoDescription: TDtoInjectionCommando | undefined;
+  public commandoCode: TDtoTextCommando | undefined;
+  public commandoTitle: TDtoTextCommando | undefined;
+  public commandoDescription: TDtoTextCommando | undefined;
 
   private subCommandoCode: Subscription | undefined;
   private subCommandoTitle: Subscription | undefined;
@@ -93,7 +93,7 @@ export class ReqBrowserComponent implements OnInit, OnDestroy
       return;
     }
 
-    this.subCommandoCode = this.injectorService.getCommandoReq({ idReq: req!.id, field: 'code' }).subscribe((result: TDtoInjectionCommando | undefined) => 
+    this.subCommandoCode = this.injectorService.getCommandoReq({idReq: req!.id, field: 'code' }).subscribe((result: TDtoTextCommando | undefined) => 
     {
       if (result)
       {
@@ -106,7 +106,7 @@ export class ReqBrowserComponent implements OnInit, OnDestroy
 
     console.log(req);
 
-    this.subCommandoTitle = this.injectorService.getCommandoReq({ idReq: req!.id, field: 'title' }).subscribe((result: TDtoInjectionCommando | undefined) => 
+    this.subCommandoTitle = this.injectorService.getCommandoReq({ idReq: req!.id, field: 'title' }).subscribe((result: TDtoTextCommando | undefined) => 
       {
         if (result)
         {
@@ -117,7 +117,7 @@ export class ReqBrowserComponent implements OnInit, OnDestroy
         this.subCommandoTitle = undefined;
       });
       
-    this.subCommandoDescription = this.injectorService.getCommandoReq({ idReq: req!.id, field: 'description' }).subscribe((result: TDtoInjectionCommando | undefined) => 
+    this.subCommandoDescription = this.injectorService.getCommandoReq({ idReq: req!.id, field: 'description' }).subscribe((result: TDtoTextCommando | undefined) => 
     {
       if (result)
       {

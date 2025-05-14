@@ -1,16 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { InjectorController } from './injector.controller';
+import { TextCommandoController } from './text.commando.controller';
 
 describe('AppController', () => {
-  let injectorController: InjectorController;
+  let injectorController: TextCommandoController;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
-      controllers: [InjectorController],
+      controllers: [TextCommandoController],
       providers: [],
     }).compile();
 
-    injectorController = app.get<InjectorController>(InjectorController);
+    injectorController = app.get<TextCommandoController>(TextCommandoController);
   });
 
   describe('root', () => {

@@ -1,3 +1,25 @@
+Updates
+- Gesprek gehad met docent m.b.t. mijn planning
+- Mijlpaal 2 is should-have geworden in plaats van must-have, en Mijlpaal 3 is nu Mijlpaal 2 geworden
+- Één feature in Mijlpaal 2 is weg gevallen
+
+Ontwikkelingen
+- Mogelijkheid om commandos te kopieren naar klembord vanuit eisen browser
+- Deployment Azure afgerond
+- Template waarborging toegepast
+
+Problemen/uitdagingen:
+- Vast gelopen op eisen-index tabel, omdat het verwerken van bookmarks moeizamer gaat dan verwacht.
+- Nog niet aan toegekomen om de ontwerpbeslissing tabel bij te werkend
+- Nog niet aan toegekomen om de eisen een kleurtje of marker te geven als ze verwerkt zijn binnen het document
+
+Wat ga ik deze sprint doen:
+- Voorbereiden op presentatie op aanstaande maandag
+- Bookmarks werkend krijgen en eisen-index tabel afkrijgen
+- Ontwerpbeslissing tabel bijwerken
+- Eisen browser kleur/marker toevoegen bij toegepaste eisen
+- Beginnen aan revisies
+
 Advies:
 -Mogelijkheid om een module te maken die xml accepteerd of een stukje Word accepteerd of iets in die richting, waarmee gebruiker custom content kan uploaden.
 -De projecteisen injectie principe kan ook gebruikt worden velden in het algemeen
@@ -6,5 +28,5 @@ Notes:
 -Op dit moment heb ik zelf een SSL certificate gegenereerd om HTTPS data verkeer te kunnen waarborgen tussen de frontend en backend. In de toekomst moeten we overstappen naar een echte SSL certificate.
  Dit werkt niet op Firefox.
 
- Vragen:
- - Is de eisen injectie m.b.v. commando copy pasting goed genoeg? Zo ja, dan is "Eisen-injectie in textvelden" groen
+Vragen:
+-Is de eisen injectie m.b.v. commando copy pasting goed genoeg? Zo ja, dan is "Eisen-injectie in textvelden" groen

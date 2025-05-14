@@ -1,627 +1,627 @@
-import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
-import { TGeneratorModuleTextBookmark, TGeneratorModuleText, TBookmark } from "./generator-modules/generator.module.text";
-import { Bookmark, ParagraphChild, TextRun } from "docx";
-import { InjectorService, TTextCommando, TTextCommandoInText } from "src/injector/injector.service";
-import { TDocplate } from "../../../../documentor-core/documentor-core";
-import { randomUUID } from "crypto";
-import { GeneratorService } from "./generator.service";
+// import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+// import { TGeneratorModuleTextBookmark, TGeneratorModuleText, TBookmark } from "./generator-modules/generator.module.text";
+// import { Bookmark, ParagraphChild, TextRun } from "docx";
+// import { TextCommandoService, TCommandoText, TTextCommandoInText } from "src/text-commando/text.commando.service";
+// import { TDocplate } from "../../../../documentor-core/documentor-core";
+// import { randomUUID } from "crypto";
+// import { GeneratorService } from "./generator.service";
 
-@Injectable()
-export class HtmlToGeneratorModuleService
-{
-    constructor(@Inject()private injectorService: InjectorService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService)
-    {}
+// @Injectable()
+// export class HtmlToGeneratorModuleService
+// {
+//     constructor(@Inject()private injectorService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService)
+//     {}
 
-    async getParagraphChildsFromHTML(html: string, docplate: TDocplate): Promise<ParagraphChild[]>
-    {
-        const moduleTexts: TGeneratorModuleText[] = this.getGeneratorModuleTextsFromHTML(html);
-        Logger.log('moduleTexts:');
-        Logger.log(moduleTexts);
+//     async getParagraphChildsFromHTML(html: string, docplate: TDocplate): Promise<ParagraphChild[]>
+//     {
+//         const moduleTexts: TGeneratorModuleText[] = this.getGeneratorModuleTextsFromHTML(html);
+//         Logger.log('moduleTexts:');
+//         Logger.log(moduleTexts);
 
-        let paragraphChilds : ParagraphChild[] = [];
+//         let paragraphChilds : ParagraphChild[] = [];
 
-        for (let index = 0; index < moduleTexts.length; index++) 
-        {
-            const moduleText = moduleTexts[index];
-            const textSlices: TTextSlice[] = [];
+//         for (let index = 0; index < moduleTexts.length; index++) 
+//         {
+//             const moduleText = moduleTexts[index];
+//             const textSlices: TTextSlice[] = [];
 
-            let indexCurrent = 0;
+//             let indexCurrent = 0;
 
-            for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++) 
-            {
-                const bookmark = moduleText.bookmarks[iBookmarks];
+//             for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++) 
+//             {
+//                 const bookmark = moduleText.bookmarks[iBookmarks];
 
-                textSlices.push({text: moduleText.text.slice(indexCurrent, bookmark.indexStart)});
+//                 textSlices.push({text: moduleText.text.slice(indexCurrent, bookmark.indexStart)});
 
-                const indexStart = bookmark.indexStart;
-                const indexEnd = bookmark.indexEnd + this.injectorService.getCharsCommandoClose().length;
+//                 const indexStart = bookmark.indexStart;
+//                 const indexEnd = bookmark.indexEnd + this.injectorService.getCharsCommandoClose().length;
 
-                textSlices.push({text: moduleText.text.slice(indexStart, indexEnd), bookmark: bookmark});
-                indexCurrent = indexEnd;
-            }
+//                 textSlices.push({text: moduleText.text.slice(indexStart, indexEnd), bookmark: bookmark});
+//                 indexCurrent = indexEnd;
+//             }
 
-            textSlices.push({text: moduleText.text.slice(indexCurrent, moduleText.text.length)});
+//             textSlices.push({text: moduleText.text.slice(indexCurrent, moduleText.text.length)});
 
-            Logger.log('slices:');
-            Logger.log(textSlices);
+//             Logger.log('slices:');
+//             Logger.log(textSlices);
 
-            for (let index = 0; index < textSlices.length; index++) 
-            {
-                textSlices[index].text = await this.injectorService.processText(textSlices[index].text, docplate);
-            }
+//             for (let index = 0; index < textSlices.length; index++) 
+//             {
+//                 textSlices[index].text = await this.injectorService.processText(textSlices[index].text, docplate);
+//             }
 
-            for (let index = 0; index < textSlices.length; index++) 
-            {
-                const textSlice = textSlices[index];
+//             for (let index = 0; index < textSlices.length; index++) 
+//             {
+//                 const textSlice = textSlices[index];
                 
-                const textRun : TextRun = new TextRun({
-                    text : textSlice.text,
-                    bold : moduleText.isBold,
-                    italics : moduleText.isItalics,
-                    break : moduleText.break,
-                });
+//                 const textRun : TextRun = new TextRun({
+//                     text : textSlice.text,
+//                     bold : moduleText.isBold,
+//                     italics : moduleText.isItalics,
+//                     break : moduleText.break,
+//                 });
 
-                if (textSlice.bookmark != undefined || textSlice.bookmark != null)
-                {
-                    const bookMark = new Bookmark({
-                        id: textSlice.bookmark.bookmark.idBookmark,
-                        children: [
-                            textRun
-                        ]
-                    });
+//                 if (textSlice.bookmark != undefined || textSlice.bookmark != null)
+//                 {
+//                     const bookMark = new Bookmark({
+//                         id: textSlice.bookmark.bookmark.idBookmark,
+//                         children: [
+//                             textRun
+//                         ]
+//                     });
     
-                    paragraphChilds.push(bookMark);
-                    this.generatorService.addBookmark(textSlice.bookmark.bookmark);
-                }
-                else
-                {
-                    paragraphChilds.push(textRun);
-                }
-            }
-        }
+//                     paragraphChilds.push(bookMark);
+//                     this.generatorService.addBookmark(textSlice.bookmark.bookmark);
+//                 }
+//                 else
+//                 {
+//                     paragraphChilds.push(textRun);
+//                 }
+//             }
+//         }
 
-        return paragraphChilds;
-    }
+//         return paragraphChilds;
+//     }
 
-    getGeneratorModuleTextsFromHTML(html: string) : TGeneratorModuleText[]
-    {
-        const moduleTexts: TGeneratorModuleText[] = [];
+//     getGeneratorModuleTextsFromHTML(html: string) : TGeneratorModuleText[]
+//     {
+//         const moduleTexts: TGeneratorModuleText[] = [];
 
-        const textPieces = this.getTextPieces(html);
+//         const textPieces = this.getTextPieces(html);
 
-        for (let i = 0; i < textPieces.length; i++) 
-        {
-            const textPiece = textPieces[i];
+//         for (let i = 0; i < textPieces.length; i++) 
+//         {
+//             const textPiece = textPieces[i];
 
-            const tags: string[] = this.getValidTags(html, textPieces[i]);
+//             const tags: string[] = this.getValidTags(html, textPieces[i]);
 
-            const text: string = html.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
+//             const text: string = html.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
 
-            let isStrong: boolean = false;
+//             let isStrong: boolean = false;
 
-            if (this.isHasTag('strong', tags))
-            {
-                isStrong = true;
-            }
+//             if (this.isHasTag('strong', tags))
+//             {
+//                 isStrong = true;
+//             }
 
-            let isItalic: boolean = false;
+//             let isItalic: boolean = false;
 
-            if (this.isHasTag('em', tags))
-            {
-                isItalic = true;
-            }
+//             if (this.isHasTag('em', tags))
+//             {
+//                 isItalic = true;
+//             }
 
-            let isBreak: number = 0;
+//             let isBreak: number = 0;
 
-            if (this.isHasTag('br', tags))
-            {
-                isBreak = 1;
-            }
+//             if (this.isHasTag('br', tags))
+//             {
+//                 isBreak = 1;
+//             }
 
-            const bookmarks = this.getBookmarksCommandsFromText(text);
-            console.log('pow');
+//             const bookmarks = this.getBookmarksCommandsFromText(text);
+//             console.log('pow');
 
-            // if (text.length >= 4)
-            // {
-            //     const results = text.split('{{').pop().split('}}');
-            //     Logger.log('resultsCmds:');
-            //     Logger.log(results);
+//             // if (text.length >= 4)
+//             // {
+//             //     const results = text.split('{{').pop().split('}}');
+//             //     Logger.log('resultsCmds:');
+//             //     Logger.log(results);
 
-            //     for (let index = 0; index < results.length; index++) {
-            //         const element = results[index];
-            //         idBookmark = element + "|" + randomUUID();
-            //     }
-            // }
+//             //     for (let index = 0; index < results.length; index++) {
+//             //         const element = results[index];
+//             //         idBookmark = element + "|" + randomUUID();
+//             //     }
+//             // }
 
-            const moduleText: TGeneratorModuleText = {text: text};
+//             const moduleText: TGeneratorModuleText = {text: text};
 
-            moduleText.isBold = isStrong;
-            moduleText.isItalics = isItalic;
-            moduleText.break = isBreak;
-            moduleText.bookmarks = bookmarks;
+//             moduleText.isBold = isStrong;
+//             moduleText.isItalics = isItalic;
+//             moduleText.break = isBreak;
+//             moduleText.bookmarks = bookmarks;
 
-            moduleTexts.push(moduleText);
-        }
+//             moduleTexts.push(moduleText);
+//         }
 
-        return moduleTexts;
+//         return moduleTexts;
 
-        const htmlsSplitByP = html.split('</p>');
+//         const htmlsSplitByP = html.split('</p>');
 
-        for (let index = 0; index < htmlsSplitByP.length; index++) 
-        {
-            let htmlSplit = htmlsSplitByP[index];
-            htmlSplit = htmlSplit.replace('<p>', '');
+//         for (let index = 0; index < htmlsSplitByP.length; index++) 
+//         {
+//             let htmlSplit = htmlsSplitByP[index];
+//             htmlSplit = htmlSplit.replace('<p>', '');
 
-            Logger.log(htmlSplit);
-            const textPieces = this.getTextPieces(htmlSplit);
+//             Logger.log(htmlSplit);
+//             const textPieces = this.getTextPieces(htmlSplit);
 
-            for (let i = 0; i < textPieces.length; i++) 
-            {
-                const textPiece = textPieces[i];
+//             for (let i = 0; i < textPieces.length; i++) 
+//             {
+//                 const textPiece = textPieces[i];
     
-                Logger.debug('---Valid tags for textpiece: ' + htmlSplit.slice(textPiece.indexStart, textPiece.indexEnd))
-                const tags: string[] = this.getValidTags(htmlSplit, textPieces[i]);
-                Logger.debug(tags)
-                Logger.debug('---')
+//                 Logger.debug('---Valid tags for textpiece: ' + htmlSplit.slice(textPiece.indexStart, textPiece.indexEnd))
+//                 const tags: string[] = this.getValidTags(htmlSplit, textPieces[i]);
+//                 Logger.debug(tags)
+//                 Logger.debug('---')
     
-                const text: string = htmlSplit.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
+//                 const text: string = htmlSplit.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
     
-                let isStrong: boolean = false;
+//                 let isStrong: boolean = false;
     
-                if (this.isHasTag('strong', tags))
-                {
-                    isStrong = true;
-                }
+//                 if (this.isHasTag('strong', tags))
+//                 {
+//                     isStrong = true;
+//                 }
     
-                let isItalic: boolean = false;
+//                 let isItalic: boolean = false;
     
-                if (this.isHasTag('em', tags))
-                {
-                    isItalic = true;
-                }
+//                 if (this.isHasTag('em', tags))
+//                 {
+//                     isItalic = true;
+//                 }
     
-                let isBreak: number = 0;
+//                 let isBreak: number = 0;
     
-                if (this.isHasTag('br', tags))
-                {
-                    isBreak = 1;
-                }
+//                 if (this.isHasTag('br', tags))
+//                 {
+//                     isBreak = 1;
+//                 }
     
-                const moduleText: TGeneratorModuleText = {text: text};
+//                 const moduleText: TGeneratorModuleText = {text: text};
     
-                moduleText.isBold = isStrong;
-                moduleText.isItalics = isItalic;
-                moduleText.break = isBreak;
+//                 moduleText.isBold = isStrong;
+//                 moduleText.isItalics = isItalic;
+//                 moduleText.break = isBreak;
     
-                moduleTexts.push(moduleText);
-            }
+//                 moduleTexts.push(moduleText);
+//             }
 
-            if (index + 1 < htmlsSplitByP.length)
-            {
-                moduleTexts.push( { break: 1 } );
-            }
-        }
+//             if (index + 1 < htmlsSplitByP.length)
+//             {
+//                 moduleTexts.push( { break: 1 } );
+//             }
+//         }
 
-        return moduleTexts;
-    }
+//         return moduleTexts;
+//     }
 
-    private isHasTag(tag: string, tags: string[]) : boolean
-    {
-        for (let i = 0; i < tags.length; i++) {
-            if (tag == tags[i])
-            {
-                return true;
-            }
-        }
+//     private isHasTag(tag: string, tags: string[]) : boolean
+//     {
+//         for (let i = 0; i < tags.length; i++) {
+//             if (tag == tags[i])
+//             {
+//                 return true;
+//             }
+//         }
 
-        return false;
-    }
+//         return false;
+//     }
 
-    // createModuleTexts(html: string) : TGeneratorModuleText[]
-    // {
+//     // createModuleTexts(html: string) : TGeneratorModuleText[]
+//     // {
         
-    // }
+//     // }
 
-    private getTagsAroundTextPiece(textPiece: TTextPiece, html: string) : string[]
-    {
-        const tagsOpen = this.getTagsOpen(html, textPiece.indexStart);
-        const tagsClose = this.getTagsClose(html, textPiece.indexEnd);
+//     private getTagsAroundTextPiece(textPiece: TTextPiece, html: string) : string[]
+//     {
+//         const tagsOpen = this.getTagsOpen(html, textPiece.indexStart);
+//         const tagsClose = this.getTagsClose(html, textPiece.indexEnd);
 
-        for (let i = 0; i < tagsOpen.length; i++) {
-            tagsOpen[i] = tagsOpen[i].replace('<', '');
-            tagsOpen[i] = tagsOpen[i].replace('>', '');
-            tagsOpen[i] = tagsOpen[i].replace('/', '');
-        }
+//         for (let i = 0; i < tagsOpen.length; i++) {
+//             tagsOpen[i] = tagsOpen[i].replace('<', '');
+//             tagsOpen[i] = tagsOpen[i].replace('>', '');
+//             tagsOpen[i] = tagsOpen[i].replace('/', '');
+//         }
 
-        for (let i = 0; i < tagsClose.length; i++) {
-            tagsClose[i] = tagsClose[i].replace('<', '');
-            tagsClose[i] = tagsClose[i].replace('>', '');
-            tagsClose[i] = tagsClose[i].replace('/', '');
-        }
+//         for (let i = 0; i < tagsClose.length; i++) {
+//             tagsClose[i] = tagsClose[i].replace('<', '');
+//             tagsClose[i] = tagsClose[i].replace('>', '');
+//             tagsClose[i] = tagsClose[i].replace('/', '');
+//         }
 
-        // Logger.debug('---Tags from textPiece:' + html.slice(textPiece.indexStart, textPiece.indexEnd));
-        // Logger.debug(tagsOpen);
-        // Logger.debug('---');
-        // Logger.debug(tagsClose);
-        // Logger.debug('---');
+//         // Logger.debug('---Tags from textPiece:' + html.slice(textPiece.indexStart, textPiece.indexEnd));
+//         // Logger.debug(tagsOpen);
+//         // Logger.debug('---');
+//         // Logger.debug(tagsClose);
+//         // Logger.debug('---');
 
-        const tagsValid: string[] = [];
+//         const tagsValid: string[] = [];
 
-        for (let iOpen = 0; iOpen < tagsOpen.length; iOpen++) {
-            const tagOpen = tagsOpen[iOpen];
+//         for (let iOpen = 0; iOpen < tagsOpen.length; iOpen++) {
+//             const tagOpen = tagsOpen[iOpen];
             
-            for (let iClose = 0; iClose < tagsClose.length; iClose++) {
-                const tagClose = tagsClose[iClose];
+//             for (let iClose = 0; iClose < tagsClose.length; iClose++) {
+//                 const tagClose = tagsClose[iClose];
                 
-                if (tagOpen == tagClose)
-                {
-                    tagsValid.push(tagOpen);
-                    break;
-                }
-            }
-        }
+//                 if (tagOpen == tagClose)
+//                 {
+//                     tagsValid.push(tagOpen);
+//                     break;
+//                 }
+//             }
+//         }
 
-        return tagsValid;
-    }
+//         return tagsValid;
+//     }
 
-    private getValidTags(html: string, textPiece: TTextPiece): string[]
-    {
-        const tagsValid: string[] = [];
-        const chars = [...html];
+//     private getValidTags(html: string, textPiece: TTextPiece): string[]
+//     {
+//         const tagsValid: string[] = [];
+//         const chars = [...html];
 
-        for (let index = textPiece.indexStart; index >= 0; index--) {
-            const char = chars[index];
-            const charOneRight = chars[index + 1];
+//         for (let index = textPiece.indexStart; index >= 0; index--) {
+//             const char = chars[index];
+//             const charOneRight = chars[index + 1];
             
-            if (char == '<' && charOneRight != '/')
-            {
-                const indexTagOpenOpen = index;
-                let indexTagOpenClose = index;
+//             if (char == '<' && charOneRight != '/')
+//             {
+//                 const indexTagOpenOpen = index;
+//                 let indexTagOpenClose = index;
 
-                for (let indexTagOpenOpenToClose = indexTagOpenOpen; indexTagOpenOpenToClose < chars.length; indexTagOpenOpenToClose++) {
-                    const charOpenToClose = chars[indexTagOpenOpenToClose];
+//                 for (let indexTagOpenOpenToClose = indexTagOpenOpen; indexTagOpenOpenToClose < chars.length; indexTagOpenOpenToClose++) {
+//                     const charOpenToClose = chars[indexTagOpenOpenToClose];
 
-                    if (charOpenToClose == '>')
-                    {
-                        indexTagOpenClose = indexTagOpenOpenToClose;
-                        break;
-                    }
-                }
+//                     if (charOpenToClose == '>')
+//                     {
+//                         indexTagOpenClose = indexTagOpenOpenToClose;
+//                         break;
+//                     }
+//                 }
 
-                if (indexTagOpenOpen == indexTagOpenClose)
-                {
-                    continue;
-                }
+//                 if (indexTagOpenOpen == indexTagOpenClose)
+//                 {
+//                     continue;
+//                 }
 
-                const tagOpen = html.slice(indexTagOpenOpen + 1, indexTagOpenClose);
+//                 const tagOpen = html.slice(indexTagOpenOpen + 1, indexTagOpenClose);
 
-                if (tagOpen == "br")
-                {
-                    tagsValid.push(tagOpen);
-                }
-                else
-                {
-                    if (this.isValidClosingTag(html, tagOpen, indexTagOpenClose, textPiece))
-                    {
-                        tagsValid.push(tagOpen);
-                    }
-                }
-            }
-        }
+//                 if (tagOpen == "br")
+//                 {
+//                     tagsValid.push(tagOpen);
+//                 }
+//                 else
+//                 {
+//                     if (this.isValidClosingTag(html, tagOpen, indexTagOpenClose, textPiece))
+//                     {
+//                         tagsValid.push(tagOpen);
+//                     }
+//                 }
+//             }
+//         }
 
-        return tagsValid;
-    }
+//         return tagsValid;
+//     }
 
-    private isValidClosingTag(html: string, tagOpen: string, indexTagOpen: number, textPiece: TTextPiece): boolean
-    {
-        const chars = [...html];
+//     private isValidClosingTag(html: string, tagOpen: string, indexTagOpen: number, textPiece: TTextPiece): boolean
+//     {
+//         const chars = [...html];
 
-        for (let index = indexTagOpen; index < chars.length; index++) {
-            const char = chars[index];
-            const charPlusOne = chars[index + 1];
+//         for (let index = indexTagOpen; index < chars.length; index++) {
+//             const char = chars[index];
+//             const charPlusOne = chars[index + 1];
 
-            if (char == '<' && charPlusOne == '/')
-            {
-                const indexCloseOpen = index + 2;
+//             if (char == '<' && charPlusOne == '/')
+//             {
+//                 const indexCloseOpen = index + 2;
 
-                for (let indexFindClose = indexCloseOpen; indexFindClose < chars.length; indexFindClose++) {
-                    const charFindClose = chars[indexFindClose];
+//                 for (let indexFindClose = indexCloseOpen; indexFindClose < chars.length; indexFindClose++) {
+//                     const charFindClose = chars[indexFindClose];
                     
-                    if (charFindClose == '>')
-                    {
-                        const tagClose = html.slice(indexCloseOpen, indexFindClose);
+//                     if (charFindClose == '>')
+//                     {
+//                         const tagClose = html.slice(indexCloseOpen, indexFindClose);
 
-                        if (tagClose == tagOpen)
-                        {
-                            if (indexCloseOpen >= textPiece.indexEnd)
-                            {
-                                return true;
-                            }
+//                         if (tagClose == tagOpen)
+//                         {
+//                             if (indexCloseOpen >= textPiece.indexEnd)
+//                             {
+//                                 return true;
+//                             }
 
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
+//                             return false;
+//                         }
+//                     }
+//                 }
+//             }
+//         }
 
-        return false;
-    }
+//         return false;
+//     }
 
-    private getTagsOpen(html: string, indexLeft: number) : string[]
-    {
-        const chars = [...html];
-        const tagsOpen: string[] = [];
+//     private getTagsOpen(html: string, indexLeft: number) : string[]
+//     {
+//         const chars = [...html];
+//         const tagsOpen: string[] = [];
 
-        for (let iLeft = indexLeft; iLeft >= 0; iLeft--) 
-        {
-            const charLeft = chars[iLeft];
-            const charLeftOneRight = chars[iLeft + 1];
+//         for (let iLeft = indexLeft; iLeft >= 0; iLeft--) 
+//         {
+//             const charLeft = chars[iLeft];
+//             const charLeftOneRight = chars[iLeft + 1];
 
-            if (charLeft == '<' && charLeftOneRight != '/')
-            {
-                for (let iLeftToRight = iLeft; iLeftToRight < chars.length; iLeftToRight++) {
-                    const charLeftToRight = chars[iLeftToRight];
+//             if (charLeft == '<' && charLeftOneRight != '/')
+//             {
+//                 for (let iLeftToRight = iLeft; iLeftToRight < chars.length; iLeftToRight++) {
+//                     const charLeftToRight = chars[iLeftToRight];
                     
-                    if (charLeftToRight == '>')
-                    {
-                        tagsOpen.push(html.slice(iLeft, iLeftToRight + 1));
-                        break;
-                    }
-                }
-            }
-        }
+//                     if (charLeftToRight == '>')
+//                     {
+//                         tagsOpen.push(html.slice(iLeft, iLeftToRight + 1));
+//                         break;
+//                     }
+//                 }
+//             }
+//         }
 
-        return tagsOpen;
-    }
+//         return tagsOpen;
+//     }
 
-    private getTagsClose(html: string, indexRight: number) : string[]
-    {
-        const chars = [...html];
-        const tagsClosed: string[] = [];
+//     private getTagsClose(html: string, indexRight: number) : string[]
+//     {
+//         const chars = [...html];
+//         const tagsClosed: string[] = [];
 
-        for (let iRight = indexRight; iRight < chars.length; iRight++) 
-        {
-            const charRight = chars[iRight];
-            const charRightOneRight = chars[iRight + 1];
+//         for (let iRight = indexRight; iRight < chars.length; iRight++) 
+//         {
+//             const charRight = chars[iRight];
+//             const charRightOneRight = chars[iRight + 1];
             
-            if (charRight == '<' && charRightOneRight == '/')
-            {
-                for (let iRightToRight = iRight; iRightToRight < chars.length; iRightToRight++) {
-                    const charLeftToRight = html[iRightToRight];
+//             if (charRight == '<' && charRightOneRight == '/')
+//             {
+//                 for (let iRightToRight = iRight; iRightToRight < chars.length; iRightToRight++) {
+//                     const charLeftToRight = html[iRightToRight];
                     
-                    if (charLeftToRight == '>')
-                    {
-                        tagsClosed.push(html.slice(iRight, iRightToRight + 1));
-                        break;
-                    }
-                }
-            }
-        }
+//                     if (charLeftToRight == '>')
+//                     {
+//                         tagsClosed.push(html.slice(iRight, iRightToRight + 1));
+//                         break;
+//                     }
+//                 }
+//             }
+//         }
 
-        return tagsClosed;
-    }
+//         return tagsClosed;
+//     }
 
-    private getTextPieces(html: string): TTextPiece[]
-    {
-        const textPieces: TTextPiece[] = [];
-        const chars = [...html];
+//     private getTextPieces(html: string): TTextPiece[]
+//     {
+//         const textPieces: TTextPiece[] = [];
+//         const chars = [...html];
 
-        const charsCmdOpen = [...this.injectorService.getCharsCommandoOpen()];
+//         const charsCmdOpen = [...this.injectorService.getCharsCommandoOpen()];
 
-        for (let i1 = 0; i1 < chars.length; i1++) 
-        {
-            const charA = chars[i1];
+//         for (let i1 = 0; i1 < chars.length; i1++) 
+//         {
+//             const charA = chars[i1];
             
-            if (charA == '>')
-            {
-                for (let i2 = i1 + 1; i2 < chars.length; i2++) {
-                    const charB = chars[i2];
+//             if (charA == '>')
+//             {
+//                 for (let i2 = i1 + 1; i2 < chars.length; i2++) {
+//                     const charB = chars[i2];
                     
-                    if (charB == '<')
-                    {
-                        if (i2 - i1 <= 1)
-                        {   
-                            break;
-                        }
+//                     if (charB == '<')
+//                     {
+//                         if (i2 - i1 <= 1)
+//                         {   
+//                             break;
+//                         }
 
-                        textPieces.push({
-                            indexStart: i1 + 1,
-                            indexEnd: i2
-                        });
+//                         textPieces.push({
+//                             indexStart: i1 + 1,
+//                             indexEnd: i2
+//                         });
 
-                        i1 = i2;
-                        break;
-                    }
-                }
-            }
+//                         i1 = i2;
+//                         break;
+//                     }
+//                 }
+//             }
 
-            // if (charA == charsCmdOpen[0])
-            // {
-            //     const cmdResult = this.handlePossibleCmd(chars, i1);
+//             // if (charA == charsCmdOpen[0])
+//             // {
+//             //     const cmdResult = this.handlePossibleCmd(chars, i1);
 
-            //     if (cmdResult != undefined)
-            //     {
-            //         textPieces.push(cmdResult);
-            //         i1 = cmdResult.indexEnd;
-            //         console.log('indexEnd:' + i1);
-            //     }
-            // }
-        }
+//             //     if (cmdResult != undefined)
+//             //     {
+//             //         textPieces.push(cmdResult);
+//             //         i1 = cmdResult.indexEnd;
+//             //         console.log('indexEnd:' + i1);
+//             //     }
+//             // }
+//         }
 
-        return textPieces;
-    }
+//         return textPieces;
+//     }
 
-    private handlePossibleCmd(chars: string[], indexCurrent: number) : TTextPiece | undefined
-    {
-        const indexOpen = indexCurrent;
-        let indexClose = -1;
+//     private handlePossibleCmd(chars: string[], indexCurrent: number) : TTextPiece | undefined
+//     {
+//         const indexOpen = indexCurrent;
+//         let indexClose = -1;
 
-        const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
-        const charsCmdClose = this.injectorService.getCharsCommandoClose();
-        Logger.log("charsCmdOpen:");
-        Logger.log(charsCmdOpen);
+//         const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
+//         const charsCmdClose = this.injectorService.getCharsCommandoClose();
+//         Logger.log("charsCmdOpen:");
+//         Logger.log(charsCmdOpen);
 
-        let isOpened: boolean = false;
-        let iCharOpen = 0;
+//         let isOpened: boolean = false;
+//         let iCharOpen = 0;
 
-        for (let i = indexCurrent; i < chars.length; i++) 
-        {
-            const char = chars[i];
-            const charOpen = charsCmdOpen[iCharOpen];
+//         for (let i = indexCurrent; i < chars.length; i++) 
+//         {
+//             const char = chars[i];
+//             const charOpen = charsCmdOpen[iCharOpen];
 
-            Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charOpen);
+//             Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charOpen);
 
-            if (char != charOpen)
-            {
-                break;
-            }
+//             if (char != charOpen)
+//             {
+//                 break;
+//             }
 
-            if (iCharOpen == charsCmdOpen.length - 1)
-            {
-                isOpened = true;
-                break;
-            }
+//             if (iCharOpen == charsCmdOpen.length - 1)
+//             {
+//                 isOpened = true;
+//                 break;
+//             }
 
-            iCharOpen++;
-        }
+//             iCharOpen++;
+//         }
 
-        if (!isOpened)
-        {
-            return undefined;
-        }
+//         if (!isOpened)
+//         {
+//             return undefined;
+//         }
 
-        let indexCloseStart = -1;
+//         let indexCloseStart = -1;
 
-        for (let index = 0; index < chars.length; index++) 
-        {
-            const char = chars[index];
+//         for (let index = 0; index < chars.length; index++) 
+//         {
+//             const char = chars[index];
             
-            if (char == charsCmdClose[0])
-            {
-                indexCloseStart = index;
-                break;
-            }
-        }
+//             if (char == charsCmdClose[0])
+//             {
+//                 indexCloseStart = index;
+//                 break;
+//             }
+//         }
 
-        if (indexCloseStart == -1)
-        {
-            return undefined;
-        }
+//         if (indexCloseStart == -1)
+//         {
+//             return undefined;
+//         }
 
-        let isClosed: boolean = false;
-        let iCharClosed = 0;
+//         let isClosed: boolean = false;
+//         let iCharClosed = 0;
 
-        for (let i = indexCloseStart; i < chars.length; i++) 
-        {
-            const char = chars[i];
-            const charClosed = charsCmdClose[iCharClosed];
+//         for (let i = indexCloseStart; i < chars.length; i++) 
+//         {
+//             const char = chars[i];
+//             const charClosed = charsCmdClose[iCharClosed];
 
-            Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charClosed);
+//             Logger.log("charOpenToCheck, char: " + char + ", charCmd: " + charClosed);
 
-            if (char != charClosed)
-            {
-                break;
-            }
+//             if (char != charClosed)
+//             {
+//                 break;
+//             }
 
-            if (iCharClosed == charsCmdClose.length - 1)
-            {
-                isClosed = true;
-                indexClose = i;
-                break;
-            }
+//             if (iCharClosed == charsCmdClose.length - 1)
+//             {
+//                 isClosed = true;
+//                 indexClose = i;
+//                 break;
+//             }
 
-            iCharClosed++;
-        }
+//             iCharClosed++;
+//         }
 
-        if (!isClosed)
-        {
-            return undefined;
-        }
+//         if (!isClosed)
+//         {
+//             return undefined;
+//         }
 
-        Logger.log("success");
+//         Logger.log("success");
 
-        return { indexStart: indexOpen, indexEnd: indexClose };
-    }
+//         return { indexStart: indexOpen, indexEnd: indexClose };
+//     }
 
-    private getBookmarksCommandsFromText(text: string): TGeneratorModuleTextBookmark[]
-    {
-        const commandosInText: TTextCommandoInText[] = this.injectorService.getTextCommandosInText(text);
-        const bookmarks: TGeneratorModuleTextBookmark[] = [];
+//     private getBookmarksCommandsFromText(text: string): TGeneratorModuleTextBookmark[]
+//     {
+//         const commandosInText: TTextCommandoInText[] = this.injectorService.getCommandosInText(text);
+//         const bookmarks: TGeneratorModuleTextBookmark[] = [];
 
-        for (let index = 0; index < commandosInText.length; index++) {
-            const element = commandosInText[index];
-            let category: 'general' | 'requirement' = 'general';
-            let data: any | undefined = undefined;
+//         for (let index = 0; index < commandosInText.length; index++) {
+//             const element = commandosInText[index];
+//             let category: 'general' | 'requirement' = 'general';
+//             let data: any | undefined = undefined;
 
-            if (element.textCommando.commandoPath[0] == 'reqs')
-            {
-                category = 'requirement';
-            }
+//             if (element.textCommando.commandoPath[0] == 'reqs')
+//             {
+//                 category = 'requirement';
+//             }
             
-            const bookmark: TBookmark = 
-            {
-                idBookmark: element.textCommando.commandoText + '|' + randomUUID(),
-                content: element.textCommando.commandoTextFull,
-                category: category
-            }
+//             const bookmark: TBookmark = 
+//             {
+//                 idBookmark: element.textCommando.commandoText + '|' + randomUUID(),
+//                 content: element.textCommando.commandoTextFull,
+//                 category: category
+//             }
 
-            bookmarks.push({bookmark: bookmark, indexStart: element.indexStart, indexEnd: element.indexEnd });
-        }
+//             bookmarks.push({bookmark: bookmark, indexStart: element.indexStart, indexEnd: element.indexEnd });
+//         }
         
-        return bookmarks;
+//         return bookmarks;
 
-        // const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
-        // const charsCmdClose = this.injectorService.getCharsCommandoClose();
+//         // const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
+//         // const charsCmdClose = this.injectorService.getCharsCommandoClose();
 
-        // let indexCurrent = 0;
+//         // let indexCurrent = 0;
 
-        // while (indexCurrent < text.length)
-        // {
-        //     const indexOpen = text.indexOf(charsCmdOpen, indexCurrent);
+//         // while (indexCurrent < text.length)
+//         // {
+//         //     const indexOpen = text.indexOf(charsCmdOpen, indexCurrent);
 
-        //     if (indexOpen == -1)
-        //     {
-        //         break;
-        //     }
+//         //     if (indexOpen == -1)
+//         //     {
+//         //         break;
+//         //     }
 
-        //     indexCurrent = indexOpen + charsCmdOpen.length;
+//         //     indexCurrent = indexOpen + charsCmdOpen.length;
 
-        //     const indexClose = text.indexOf(charsCmdClose, indexCurrent);
+//         //     const indexClose = text.indexOf(charsCmdClose, indexCurrent);
 
-        //     if (indexClose == -1)
-        //     {
-        //         continue;
-        //     }
+//         //     if (indexClose == -1)
+//         //     {
+//         //         continue;
+//         //     }
 
-        //     indexCurrent = indexClose + charsCmdClose.length;
+//         //     indexCurrent = indexClose + charsCmdClose.length;
 
-        //     const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
-        //     const idBookmark = content + '|' + randomUUID();
+//         //     const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
+//         //     const idBookmark = content + '|' + randomUUID();
 
 
-        //     const bookmark: TBookmark = {
-        //         idBookmark: idBookmark,
-        //         category: 
-        //     }
+//         //     const bookmark: TBookmark = {
+//         //         idBookmark: idBookmark,
+//         //         category: 
+//         //     }
 
-        //     bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, bookmark: idBookmark})
-        //     console.log(bookmarks[bookmarks.length - 1]);
-        // }
+//         //     bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, bookmark: idBookmark})
+//         //     console.log(bookmarks[bookmarks.length - 1]);
+//         // }
 
-        // Logger.debug(bookmarks);
-        // return bookmarks;
-    }
-}
+//         // Logger.debug(bookmarks);
+//         // return bookmarks;
+//     }
+// }
 
-export type TTextPiece =
-{
-    indexStart: number;
-    indexEnd: number;
-}
+// export type TTextPiece =
+// {
+//     indexStart: number;
+//     indexEnd: number;
+// }
 
-export type TTextSlice =
-{
-    text: string;
-    bookmark?: TGeneratorModuleTextBookmark;
-}
+// export type TTextSlice =
+// {
+//     text: string;
+//     bookmark?: TGeneratorModuleTextBookmark;
+// }

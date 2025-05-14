@@ -3,7 +3,14 @@ import { GeneratorModule } from "./generator.module";
 
 export class GeneratorModuleCover extends GeneratorModule
 {
-    protected override async createFileChildren(): Promise<FileChild[]> {
+    public getOrderInitialize(): number {
+        return 0;
+    }
+    public async initialize(): Promise<void> {
+        
+    }
+    public async generate(): Promise<FileChild[]> 
+    {
         let paragraph: Paragraph = new Paragraph({
             text : "Temporary Title",
             heading: "Title",
@@ -14,5 +21,4 @@ export class GeneratorModuleCover extends GeneratorModule
 
         return [paragraph];
     }
-
 }

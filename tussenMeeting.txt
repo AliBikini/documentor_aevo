@@ -1,0 +1,16 @@
+- Niet doen: Alle functional/non functionals afgaan en valideren met stakeholders. (of niet? Is dit voor hen belangrijk? School vindt het wel belangrijk, maar voor hen maak ik gwn mijn verslag)
+- Opnieuw praten over revisie requirements en vaststellen wat we ook alweer wilden
+- Al mijn requirements nagaan en vaagheden verhelderen. Dingen zoals:
+  - Een docplate heeft metadata zoals titel, opdrachtgever, etc. Welke willen jullie definitief?
+  - Alles m.b.t. revisies
+  - Aanmaken van projecten? Hoe zit het met users toevoegen? Hoe aanmaken eisen?
+- Ik heb iets van mijlpaal 3 naar mijlpaal 2 verplaatst, omdat het eigenlijk wel essentieel is
+- Misschien alle functionals opsturen naar stakeholders voor korte validatie
+
+Vergeet je wireframes niet
+
+Na aanleiding van presentatie:
+- Code quality hoe? Code coverage?
+- Het verslag moet basically 95% af zijn bij inlevering. Ik moet nu al inplannen hoe ik dit ga doen de aankomende 2 weken
+- Ik moet langs de rubric gaan en kijken of ik straks alles heb.
+- Misschien moet die school rubric even voorrang krijgen op de wensen van Aevo

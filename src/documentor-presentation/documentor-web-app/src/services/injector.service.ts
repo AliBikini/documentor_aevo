@@ -3,7 +3,7 @@ import { IInjectorService } from "../../../../documentor-core/documentor-core";
 import { InjectorServiceApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { environment } from "../environments/environment";
 import { from, Observable } from "rxjs";
-import { TDtoCommandoReq, TDtoInjectionCommando } from "../../../../documentor-core/domain/dtos/injector";
+import { TDtoCommandoReq, TDtoTextCommando } from "../../../../documentor-core/domain/dtos/injector";
 
 @Injectable({ providedIn: 'root' })
 export class InjectorService
@@ -16,12 +16,12 @@ export class InjectorService
         this.injectorService = new InjectorServiceApi(environment.apiUrl, tokenLocalStorage);
     }
 
-    public getCommandoReq(dtoCommandoReq: TDtoCommandoReq) : Observable<TDtoInjectionCommando | undefined>
+    public getCommandoReq(dtoCommandoReq: TDtoCommandoReq) : Observable<TDtoTextCommando | undefined>
     {
         return from(this.injectorService.getCommandoReq(dtoCommandoReq));
     }
 
-    public getCommandoByIdCommando(idCommando: string) : Observable<TDtoInjectionCommando | undefined>
+    public getCommandoByIdCommando(idCommando: string) : Observable<TDtoTextCommando | undefined>
     {
         return from(this.injectorService.getCommandoById(idCommando));
     }

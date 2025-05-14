@@ -1,13 +1,13 @@
-export type TDtoInjectionCommando = 
+export type TDtoTextCommando = 
 {
     commandoId: string;
     commandoIdFull: string;
     commandoPath: string[];
-    semanticPath: string[];
 }
 
 export type TDtoCommandoReq =
 {
     idReq: string;
+    idDocplate?: string;
     field: 'code' | 'title' | 'description';
 }

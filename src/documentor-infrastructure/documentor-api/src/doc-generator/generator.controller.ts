@@ -15,10 +15,6 @@ export class GeneratorController {
   @Post("docx")
   async generateDocx(@Request() req: Request, @Res({ passthrough: true }) res: Response, @Body('docplate') docplate: TDocplate) {
       //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
-
-      Logger.debug('Body docplate:');
-      Logger.debug(docplate);
-
       const file: Buffer = await this.generatorService.createDoc(docplate);
 
       return new StreamableFile(file, {

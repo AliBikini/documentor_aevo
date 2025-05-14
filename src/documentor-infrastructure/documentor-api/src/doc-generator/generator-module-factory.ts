@@ -8,16 +8,16 @@ import { GeneratorModuleParagraph } from "./generator-modules/generator.module.p
 import { GeneratorModuleTOC } from "./generator-modules/generator.module.toc";
 import { GeneratorModuleTable } from "./generator-modules/generator.module.table";
 import { GeneratorModuleDesignChoices } from "./generator-modules/generator.module.design.choices";
-import { InjectorService } from "src/injector/injector.service";
-import { HtmlToGeneratorModuleService } from "./html.to.generator.module.service";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
 import { GeneratorModuleReqIndex } from "./generator-modules/generator.module.req.index";
 import { GeneratorService } from "./generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
+import { TextPreparerService } from "./text-preparer/text.preparer.service";
 
 @Injectable()
 export class GeneratorModuleFactoryService
 {
-    constructor(@Inject()private htmlToGeneratorModuleService: HtmlToGeneratorModuleService, @Inject()private injectorService: InjectorService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
+    constructor(@Inject()private textPreparerService: TextPreparerService, @Inject()private injectorService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
     {
 
     }
@@ -29,13 +29,13 @@ export class GeneratorModuleFactoryService
         switch (docplateModule.uidModule)
         {
             case 'paragraph':
-                generatorModule = new GeneratorModuleParagraph(docplateModule, docplate, this.injectorService); 
+                generatorModule = new GeneratorModuleParagraph(docplateModule, docplate, this.textPreparerService); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.htmlToGeneratorModuleService); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.textPreparerService); 
                 break;
             case 'image':
-                generatorModule = new GeneratorModuleImage(docplateModule, docplate, this.injectorService); 
+                generatorModule = new GeneratorModuleImage(docplateModule, docplate, this.textPreparerService); 
                 break;
             case 'toc':
                 generatorModule = new GeneratorModuleTOC(docplateModule, docplate); 
@@ -44,10 +44,10 @@ export class GeneratorModuleFactoryService
                 generatorModule = new GeneratorModuleCover(docplateModule, docplate); 
                 break;
             case 'table':
-                generatorModule = new GeneratorModuleTable(docplateModule, docplate, this.injectorService, this.htmlToGeneratorModuleService); 
+                generatorModule = new GeneratorModuleTable(docplateModule, docplate, this.textPreparerService); 
                 break;
             case 'designChoices':
-                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplate, this.htmlToGeneratorModuleService); 
+                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplate, this.textPreparerService); 
                 break;
             case 'reqIndex':
                 generatorModule = new GeneratorModuleReqIndex(docplateModule, docplate, this.generatorService, this.requirementService); 

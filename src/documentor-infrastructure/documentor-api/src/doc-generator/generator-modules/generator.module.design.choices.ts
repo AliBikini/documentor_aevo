@@ -1,20 +1,32 @@
 import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
-import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
+import { TextPreparerService } from "../text-preparer/text.preparer.service";
 
 export class GeneratorModuleDesignChoices extends GeneratorModule
 {
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private htmlToGeneratorModuleService: HtmlToGeneratorModuleService)
+    private designChoices: TDesignChoice[];
+    private headingNumber: number;
+
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
     {
         super(docplateModule, docplate);
     }
 
-    protected async createFileChildren(): Promise<FileChild[]> 
+    public getOrderInitialize(): number 
+    {
+        return 0;
+    }
+
+    public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
-        
-        let designChoices : TDesignChoice[] = docModule.getValue("designChoices", []);
+        this.designChoices = docModule.getValue("designChoices", []);
+        this.headingNumber = docModule.getValue("headerNumber", 1);
+    }
+
+    public async generate(): Promise<FileChild[]> 
+    {
         const tableRows: TableRow[] = [];
 
         const headerRow: TableRow = new TableRow({
@@ -52,14 +64,19 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
 
         tableRows.push(headerRow);
 
-        for (let index = 0; index < designChoices.length; index++) 
+        for (let index = 0; index < this.designChoices.length; index++) 
         {
-            const element = designChoices[index];
+            const designChoice = this.designChoices[index];
 
-            const childsNumber = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.number, this.docplate);
-            const childsDesignChoice = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.designChoice, this.docplate);
-            const childsMotivation = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(element.motivation, this.docplate);
-            
+            const textSlicesNumber = await this.textPreparerService.sliceAndPrepareText(designChoice.number, true);
+            const childsNumber = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesNumber);
+
+            const textSlicesDesignChoice = await this.textPreparerService.sliceAndPrepareText(designChoice.designChoice, true);
+            const childsDesignChoice = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesDesignChoice);
+
+            const textSlicesMotivation = await this.textPreparerService.sliceAndPrepareText(designChoice.motivation, true);
+            const childsMotivation = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesMotivation);
+
             const cellNumber = new TableCell({
                 children: [
                     new Paragraph({
@@ -125,7 +142,7 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
             ]
         });
 
-        let headingNumber : number | undefined = docModule.getValue("headerNumber", 1);
+        let headingNumber : number | undefined = this.headingNumber;
         let headingCorrected : any = "Heading1";
 
         if (headingNumber != undefined)

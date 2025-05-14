@@ -1,0 +1,265 @@
+import { IDocplateService } from "src/docplate-data/idocplate.service";
+import { TDocplate, TDocplateModule } from "../../../../documentor-core/documentor-core";
+import { GeneratorModuleFactoryService } from "./generator-module-factory";
+import { GeneratorModule } from "./generator-modules/generator.module";
+import { TDocModuleHierarchy } from "./doc.module.hierarchy";
+import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
+import * as fs from "fs";
+import { Logger } from "@nestjs/common";
+
+export class GeneratorJob
+{
+    constructor(private generatorModuleFactoryService: GeneratorModuleFactoryService)
+    {
+    }
+
+    public async generateDocument(docplate: TDocplate) : Promise<Buffer>
+    {
+        this.sortDocModules(docplate.docplateData.docplateModules);
+
+        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
+        const generatorModules: GeneratorModule[] = [];
+
+        for (let index = 0; index < docModulesHierarchy.length; index++) 
+        {
+            const docModuleHierarchy = docModulesHierarchy[index];
+            const generatorModulesFromHierarchy: GeneratorModule[] = this.createGeneratorModules(docModuleHierarchy, docplate);
+            generatorModules.push(...generatorModulesFromHierarchy);
+        }
+
+        await this.initializeGeneratorModules(generatorModules);
+        const fileChildren: FileChild[] = await this.generateFileChildren(generatorModules);
+
+        const doc = new Document({
+            creator: "Generator",
+            title: docplate.name,
+            description: "This document was generated",
+
+            styles: {
+
+            },
+
+            numbering: {
+                config : [{
+                    reference: "general-numbering",
+                    levels: [
+                        {
+                            level: 0,
+                            text: "%1",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal"
+                        },
+                        {
+                            level: 1,
+                            text: "%1.%2",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal"
+                        }
+                        ,
+                        {
+                            level: 2,
+                            text: "%1.%2.%3",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal"
+                        }
+                        ,
+                        {
+                            level: 3,
+                            text: "%1.%2.%3.%4",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal"
+                        }
+                    ]
+                },
+                {
+                    reference: "image-numbering",
+                    levels : [
+                        {
+                            level: 0,
+                            text: "Figuur %1: ",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal",
+                            suffix: "space",
+                            style : {
+                                run: {
+                                    italics : true,
+                                    size: '8pt'
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    reference: "table-numbering",
+                    levels : [
+                        {
+                            level: 0,
+                            text: "Tabel %1: ",
+                            alignment: AlignmentType.LEFT,
+                            format: "decimal",
+                            suffix: "space",
+                            style : {
+                                run: {
+                                    italics : true,
+                                    size: '8pt'
+                                }
+                            }
+                        }
+                    ]
+                }]
+            },
+
+            sections: [{
+                children: [
+                    ...fileChildren
+                ]
+            }]
+        });
+
+        let folderName: string = __dirname + "/generated";
+
+        if (!fs.existsSync(folderName)) 
+        {
+            fs.mkdirSync(folderName);
+        }
+
+        await Packer.toBuffer(doc).then((buffer) => {
+            fs.writeFileSync(folderName + "/My Document.docx", buffer);
+        });
+
+        const buffer: Buffer = fs.readFileSync(folderName + "/My Document.docx");
+        return buffer;
+    }
+
+    private sortDocModules(docModules: TDocplateModule[])
+    {
+      let isSorted = false;
+  
+      while (!isSorted)
+      {
+        isSorted = true;
+  
+        for (let i = 0; i < docModules.length; i++) {
+          if (i + 1 >= docModules.length)
+          {
+            break;
+          }
+    
+          if (docModules[i + 1].position < docModules[i].position)
+          {
+            const docModuleTemp = docModules[i];
+            docModules[i] = docModules[i + 1];
+            docModules[i + 1] = docModuleTemp;
+            isSorted = false;
+          }
+        }
+      }
+    }
+
+    private createDocModuleHierarchy(docModules: TDocplateModule[]) : TDocModuleHierarchy[]
+    {
+        const docModulesHierarchyBase: TDocModuleHierarchy[] = [];
+
+        for (let index = 0; index < docModules.length; index++) {
+            const element = docModules[index];
+            
+            if (element.uidParent == undefined)
+            {
+                docModulesHierarchyBase.push({ docModule: element, children: [] });
+            }
+        }        
+
+        for (let index = 0; index < docModulesHierarchyBase.length; index++) {
+            const element = docModulesHierarchyBase[index];
+            this.fillChildrenHierarchy(element, docModules);
+        }
+
+        return docModulesHierarchyBase;
+    }
+
+    private fillChildrenHierarchy(docModuleHierarchy: TDocModuleHierarchy, docModules: TDocplateModule[])
+    {
+        for (let index = 0; index < docModules.length; index++) 
+        {
+            const element = docModules[index];
+            
+            if (element.uidParent == docModuleHierarchy.docModule.uid)
+            {
+                const docModuleHierarchyNew: TDocModuleHierarchy = { docModule: element, children: [] };
+                docModuleHierarchy.children.push(docModuleHierarchyNew);
+                this.fillChildrenHierarchy(docModuleHierarchyNew, docModules);
+            }
+        }
+    }
+
+    private createGeneratorModules(docModuleHierarchy: TDocModuleHierarchy, docplate: TDocplate): GeneratorModule[]
+    {
+        const generatorModules: GeneratorModule[] = [];
+        const generatorModule: GeneratorModule = this.generatorModuleFactoryService.createGeneratorModule(docModuleHierarchy.docModule, docplate);
+
+        generatorModules.push(generatorModule);
+
+        for (let index = 0; index < docModuleHierarchy.children.length; index++) 
+        {
+            const element = docModuleHierarchy.children[index];
+            const generatorModulesChildren = this.createGeneratorModules(element, docplate);
+            generatorModules.push(...generatorModulesChildren);
+        }
+
+        return generatorModules;
+    }
+
+    private async initializeGeneratorModules(generatorModules: GeneratorModule[]): Promise<void>
+    {
+        let sortingOrderSmallest: number = 100;
+        let sortingOrderLargest: number = -100;
+
+        for (let index = 0; index < generatorModules.length; index++) 
+        {
+            Logger.debug('in1');
+            const element = generatorModules[index];
+            
+            if (element.getOrderInitialize() < sortingOrderSmallest)
+            {
+                sortingOrderSmallest = element.getOrderInitialize();
+            }
+
+            if (element.getOrderInitialize() > sortingOrderLargest)
+            {
+                sortingOrderLargest = element.getOrderInitialize();
+            }
+        }
+
+        for (let index = sortingOrderSmallest; index < sortingOrderLargest + 1; index++) 
+        {
+            Logger.debug('in2');
+            const sortingOrder = index;
+            
+            for (let index = 0; index < generatorModules.length; index++) 
+            {
+                const generatorModule = generatorModules[index];
+                
+                if (generatorModule.getOrderInitialize() == sortingOrder)
+                {
+                    Logger.debug('init');
+                    await generatorModule.initialize();
+                }
+            }
+        }
+    }
+
+    private async generateFileChildren(generatorModules: GeneratorModule[]): Promise<FileChild[]>
+    {
+        const fileChildren: FileChild[] = [];
+
+        for (let index = 0; index < generatorModules.length; index++) 
+        {
+            const generatorModule = generatorModules[index];
+
+            const fileChildrenResult = await generatorModule.generate();
+            fileChildren.push(...fileChildrenResult);
+        }
+
+        return fileChildren;
+    }
+}

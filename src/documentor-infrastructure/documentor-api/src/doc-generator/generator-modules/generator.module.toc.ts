@@ -3,7 +3,18 @@ import { GeneratorModule } from "./generator.module";
 
 export class GeneratorModuleTOC extends GeneratorModule
 {
-    protected override async createFileChildren(): Promise<FileChild[]> {
+    public getOrderInitialize(): number 
+    {
+        return 0;
+    }
+
+    public async initialize(): Promise<void> 
+    {
+        
+    }
+
+    public async generate(): Promise<FileChild[]> 
+    {
         let paragraph1 : Paragraph = new Paragraph({
             heading: "Heading1",
             text: "Inhoudsopgave",

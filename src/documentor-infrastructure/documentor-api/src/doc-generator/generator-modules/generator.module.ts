@@ -12,10 +12,7 @@ export abstract class GeneratorModule
         this.docplate = docplate;
     }
 
-    async getFileChildren() : Promise<FileChild[]>
-    {
-        return await this.createFileChildren();
-    }
-
-    protected abstract createFileChildren(): Promise<FileChild[]>
+    public abstract getOrderInitialize(): number
+    public abstract initialize(): Promise<void>;
+    public abstract generate(): Promise<FileChild[]>
 }

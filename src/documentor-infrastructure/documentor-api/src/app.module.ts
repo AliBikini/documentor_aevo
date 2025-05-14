@@ -20,10 +20,10 @@ import { ProjectController } from './project-data/project.controller';
 import { ProjectServiceMemory } from './project-data/project.service.memory';
 import { SqlConnection } from './sqlConnection/sql.connection';
 import { UserServiceSQL } from './user-data/user.service.sql';
-import { InjectorService } from './injector/injector.service';
-import { InjectorController } from './injector/injector.controller';
-import { HtmlToGeneratorModuleService } from './doc-generator/html.to.generator.module.service';
+import { TextCommandoService } from './text-commando/text.commando.service';
+import { TextCommandoController } from './text-commando/text.commando.controller';
 import { GeneratorModuleFactoryService } from './doc-generator/generator-module-factory';
+import { TextPreparerService } from './doc-generator/text-preparer/text.preparer.service';
 
 @Module({
   imports: [
@@ -48,7 +48,7 @@ import { GeneratorModuleFactoryService } from './doc-generator/generator-module-
     AuthenticatorController,
     RequirementController,
     ProjectController,
-    InjectorController
+    TextCommandoController
   ],
   providers: 
   [
@@ -57,8 +57,8 @@ import { GeneratorModuleFactoryService } from './doc-generator/generator-module-
     Schemas,
     MongooseConnection,
     SqlConnection,
-    HtmlToGeneratorModuleService,
-    InjectorService,
+    TextPreparerService,
+    TextCommandoService,
     GeneratorModuleFactoryService,
     GeneratorService, 
     {provide: 'IUserService', useClass: UserServiceSQL},

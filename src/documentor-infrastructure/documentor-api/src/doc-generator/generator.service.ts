@@ -7,13 +7,13 @@ import { GeneratorModuleFactoryService } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
 import { Inject, Injectable, Logger, Scope } from "@nestjs/common";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
-import { InjectorService } from "src/injector/injector.service";
-import { TBookmark } from "./generator-modules/generator.module.text";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
+import { GeneratorJob } from "./generator.job";
 
 @Injectable()
 export class GeneratorService
 {
-    private bookmarks: TBookmark[];
+    private jobCurrent: GeneratorJob | undefined
 
     constructor(@Inject()private generatorModuleFactoryService: GeneratorModuleFactoryService)
     {
@@ -21,222 +21,18 @@ export class GeneratorService
 
     public async createDoc(docplate : TDocplate) : Promise<Buffer>
     {
-        this.bookmarks = [];
-        let fileChildren : FileChild[] = [];
+        const job: GeneratorJob = new GeneratorJob(this.generatorModuleFactoryService);
+        this.jobCurrent = job;
 
-        this.sortDocModules(docplate.docplateData.docplateModules);
-        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
-        await this.generateDocModulesHierarchy(docModulesHierarchy, docplate, fileChildren);
+        const result = await job.generateDocument(docplate);
+        this.jobCurrent = undefined;
 
-        const doc = new Document({
-            creator: "Generator",
-            title: "Default Title",
-            description: "This document was generated",
-
-            styles: {
-
-            },
-
-            numbering: {
-                config : [{
-                    reference: "general-numbering",
-                    levels: [
-                        {
-                            level: 0,
-                            text: "%1",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal"
-                        },
-                        {
-                            level: 1,
-                            text: "%1.%2",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal"
-                        }
-                        ,
-                        {
-                            level: 2,
-                            text: "%1.%2.%3",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal"
-                        }
-                        ,
-                        {
-                            level: 3,
-                            text: "%1.%2.%3.%4",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal"
-                        }
-                    ]
-                },
-                {
-                    reference: "image-numbering",
-                    levels : [
-                        {
-                            level: 0,
-                            text: "Figuur %1: ",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal",
-                            suffix: "space",
-                            style : {
-                                run: {
-                                    italics : true,
-                                    size: '8pt'
-                                }
-                            }
-                        }
-                    ]
-                },
-                {
-                    reference: "table-numbering",
-                    levels : [
-                        {
-                            level: 0,
-                            text: "Tabel %1: ",
-                            alignment: AlignmentType.LEFT,
-                            format: "decimal",
-                            suffix: "space",
-                            style : {
-                                run: {
-                                    italics : true,
-                                    size: '8pt'
-                                }
-                            }
-                        }
-                    ]
-                }]
-            },
-
-            sections: [{
-                children: [
-                    ...fileChildren
-                ]
-            }]
-        });
-
-        let folderName: string = __dirname + "/generated";
-
-        if (!fs.existsSync(folderName)) 
-        {
-            fs.mkdirSync(folderName);
-        }
-
-        await Packer.toBuffer(doc).then((buffer) => {
-            fs.writeFileSync(folderName + "/My Document.docx", buffer);
-        });
-
-        const buffer: Buffer = fs.readFileSync(folderName + "/My Document.docx");
-        return buffer;
+        return result;
     }
 
-    private sortDocModules(docModules: TDocplateModule[])
+    public getJobCurrent(): GeneratorJob | undefined
     {
-      let isSorted = false;
-  
-      while (!isSorted)
-      {
-        isSorted = true;
-  
-        for (let i = 0; i < docModules.length; i++) {
-          if (i + 1 >= docModules.length)
-          {
-            break;
-          }
-    
-          if (docModules[i + 1].position < docModules[i].position)
-          {
-            const docModuleTemp = docModules[i];
-            docModules[i] = docModules[i + 1];
-            docModules[i + 1] = docModuleTemp;
-            isSorted = false;
-          }
-        }
-      }
-    }
-
-    private createDocModuleHierarchy(docModules: TDocplateModule[]) : TDocModuleHierarchy[]
-    {
-        const docModulesHierarchyBase: TDocModuleHierarchy[] = [];
-
-        for (let index = 0; index < docModules.length; index++) {
-            const element = docModules[index];
-            
-            if (element.uidParent == undefined)
-            {
-                docModulesHierarchyBase.push({ docModule: element, children: [] });
-            }
-        }        
-
-        for (let index = 0; index < docModulesHierarchyBase.length; index++) {
-            const element = docModulesHierarchyBase[index];
-            this.fillChildrenHierarchy(element, docModules);
-        }
-
-        return docModulesHierarchyBase;
-    }
-
-    private fillChildrenHierarchy(docModuleHierarchy: TDocModuleHierarchy, docModules: TDocplateModule[])
-    {
-        for (let index = 0; index < docModules.length; index++) 
-        {
-            const element = docModules[index];
-            
-            if (element.uidParent == docModuleHierarchy.docModule.uid)
-            {
-                const docModuleHierarchyNew: TDocModuleHierarchy = { docModule: element, children: [] };
-                docModuleHierarchy.children.push(docModuleHierarchyNew);
-                this.fillChildrenHierarchy(docModuleHierarchyNew, docModules);
-            }
-        }
-    }
-
-    private async generateDocModulesHierarchy(docModulesHierarchy: TDocModuleHierarchy[], docplate: TDocplate, fileChildren: FileChild[])
-    {
-        for (let index = 0; index < docModulesHierarchy.length; index++) 
-        {
-            const element = docModulesHierarchy[index];
-            await this.handleDocModule(element.docModule, docplate, fileChildren);
-            await this.generateDocModulesHierarchy(element.children, docplate, fileChildren);
-        }
-    }
-    
-    async handleDocModule(docModule: TDocplateModule, docplate: TDocplate, fileChildren : FileChild[])
-    {
-        let generatorModule : GeneratorModule | undefined = this.getGeneratorModule(docModule, docplate);
-
-        if (generatorModule == undefined)
-        {
-            return;
-        }
-
-        try
-        {
-            let fileChildrenModule : FileChild[] = await generatorModule.getFileChildren();
-
-            for (let val of fileChildrenModule) 
-            {
-                fileChildren.push(val);
-            }
-        }
-        catch(e)
-        {
-            Logger.error(e.message);
-        }
-    }
-
-    getGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule | undefined
-    {
-        return this.generatorModuleFactoryService.createGeneratorModule(docplateModule, docplate);
-    }
-
-    public addBookmark(bookmark: TBookmark)
-    {
-        this.bookmarks.push(bookmark);
-    }
-
-    public getBookmarks(): TBookmark[]
-    {
-        return this.bookmarks;
+        return this.jobCurrent;
     }
 
     public getValidUidModules(): TDtoModuleUidList

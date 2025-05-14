@@ -2,44 +2,55 @@ import { FileChild, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
-import { InjectorService } from "src/injector/injector.service";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
+import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
 
 export class GeneratorModuleParagraph extends GeneratorModule
 {
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private injectorService: InjectorService)
+    private text: string;
+    private headingNumber: number;
+    private isPageBreak: boolean;
+
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
     {
         super(docplateModule, docplate);
     }
 
-    override async createFileChildren(): Promise<FileChild[]>
+    public getOrderInitialize(): number 
+    {
+        return 0;
+    }
+
+    public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
-        let text : string | undefined = docModule.getValue("text");
-        let headingNumber : number | undefined = docModule.getValue("heading", 1);
-        let isPageBreak : boolean | undefined = docModule.getValue("isPageBreak", false);
+        const text: string = docModule.getValue("text");
+
+        this.text = await this.textPreparerService.prepareText(text);
+
+        this.headingNumber = docModule.getValue("heading", 1);
+        this.isPageBreak = docModule.getValue("isPageBreak", false);
+    }
+
+    public async generate(): Promise<FileChild[]> 
+    {
         let headingCorrected : any = "Heading1";
 
-        if (headingNumber != undefined)
+        if (this.headingNumber != undefined)
         {
-            headingCorrected = "Heading" + headingNumber;
+            headingCorrected = "Heading" + this.headingNumber;
         }
-
-        Logger.debug("1typeof injectorservice: " + typeof(this.injectorService));
-        text = await this.injectorService.processText(text, this.docplate);
-
-        Logger.log(text);
 
         let paragraph : Paragraph = new Paragraph({
             heading: headingCorrected,
-            text: text,
+            text: this.text,
             numbering: {
                 reference: "general-numbering",
-                level: headingNumber - 1,
+                level: this.headingNumber - 1,
             },
-            pageBreakBefore: isPageBreak,
+            pageBreakBefore: this.isPageBreak,
             children: [
-                
             ]
         });
 

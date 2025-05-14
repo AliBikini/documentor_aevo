@@ -1,7 +1,7 @@
-import { TDtoCommandoReq, TDtoInjectionCommando } from "../dtos/injector";
+import { TDtoCommandoReq, TDtoTextCommando } from "../dtos/injector";
 
 export interface IInjectorService
 {
-    getCommandoReq(dtoCommandoReq: TDtoCommandoReq): Promise<TDtoInjectionCommando | undefined>;
-    getCommandoById(idCommando: string): Promise<TDtoInjectionCommando | undefined>;
+    getCommandoReq(dtoCommandoReq: TDtoCommandoReq): Promise<TDtoTextCommando | undefined>;
+    getCommandoById(idCommando: string): Promise<TDtoTextCommando | undefined>;
 }

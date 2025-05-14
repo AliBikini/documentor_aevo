@@ -2,29 +2,38 @@ import { FileChild, Paragraph, ParagraphChild, Table, TableCell, TableRow, TextR
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
-import { HtmlToGeneratorModuleService } from "../html.to.generator.module.service";
-import { InjectorService } from "src/injector/injector.service";
+import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
 
 export class GeneratorModuleTable extends GeneratorModule
 {
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private injectorService: InjectorService, private htmlToGeneratorModuleService: HtmlToGeneratorModuleService)
+    private cells: TTableCell[];
+    private textSubText: string;
+
+    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
     {
         super(docplateModule, docplate);
     }
 
-    override async createFileChildren(): Promise<FileChild[]>
+    public getOrderInitialize(): number 
+    {
+        return 0;
+    }
+
+    public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
-        let cells : TTableCell[] = docModule.getValue("cells", []);
-        let subText : string = docModule.getValue("subText", '');
-        
-        subText = await this.injectorService.processText(subText, this.docplate);
+        this.cells = docModule.getValue("cells", []);
+        const subText: string = docModule.getValue("subText", '');
+        this.textSubText = await this.textPreparerService.prepareText(subText);
+    }
 
+    public async generate(): Promise<FileChild[]> 
+    {
         let rowCount = 0;
 
-        for (let index = 0; index < cells.length; index++) {
-            const element = cells[index];
+        for (let index = 0; index < this.cells.length; index++) {
+            const element = this.cells[index];
             
             if (element.y + 1 > rowCount)
             {
@@ -35,8 +44,8 @@ export class GeneratorModuleTable extends GeneratorModule
 
         let columnCount = 0;
 
-        for (let index = 0; index < cells.length; index++) {
-            const element = cells[index];
+        for (let index = 0; index < this.cells.length; index++) {
+            const element = this.cells[index];
             
             if (element.x + 1 > columnCount)
             {
@@ -54,20 +63,21 @@ export class GeneratorModuleTable extends GeneratorModule
 
             for (let indexColumn = 0; indexColumn < columnCount; indexColumn++) 
             {
-                const cell: TTableCell | undefined = this.getCell(cells, indexColumn, indexRow);
+                const cell: TTableCell | undefined = this.getCell(this.cells, indexColumn, indexRow);
 
                 if (!cell)
                 {
                     continue;
                 }
 
-                let childs : ParagraphChild[] = await this.htmlToGeneratorModuleService.getParagraphChildsFromHTML(cell.value, this.docplate);
+                const textSlicesCell: TTextSlice[] = await this.textPreparerService.sliceAndPrepareText(cell.value, true);
+                let childsCell : ParagraphChild[] = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesCell);
 
                 const tableCell: TableCell = new TableCell({
                     children:[
                         new Paragraph({
                             children: [
-                                ...childs
+                                ...childsCell
                             ]
                         })
                     ]
@@ -85,8 +95,6 @@ export class GeneratorModuleTable extends GeneratorModule
             tableRows.push(row);
         }
 
-        Logger.log("rows: " + tableRows.length);
-
         const table: Table = new Table({
             rows: tableRows,
             width: {
@@ -102,7 +110,7 @@ export class GeneratorModuleTable extends GeneratorModule
 
             children: [
                 new TextRun({
-                    text: subText,
+                    text: this.textSubText,
                     italics: true,
                     size: '8pt',
                 }),
