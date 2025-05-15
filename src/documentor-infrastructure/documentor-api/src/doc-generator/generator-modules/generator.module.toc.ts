@@ -8,6 +8,11 @@ export class GeneratorModuleTOC extends GeneratorModule
         return 0;
     }
 
+    public getOrderGenerate(): number 
+    {
+        return 1;
+    }
+    
     public async initialize(): Promise<void> 
     {
         
@@ -24,13 +29,14 @@ export class GeneratorModuleTOC extends GeneratorModule
         let toc : TableOfContents = new TableOfContents("Inhoudsopgave", {
             hyperlink: true,
             headingStyleRange: "1-5",
-            captionLabel: "Test",
+            captionLabel: "Test"
         })
 
         let paragraph2 : Paragraph = new Paragraph({
             pageBreakBefore: true
         })
 
-        return [paragraph1, toc, paragraph2];
+        this.generated = [paragraph1, toc, paragraph2];
+        return this.generated;
     }
 }

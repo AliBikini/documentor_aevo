@@ -7,6 +7,7 @@ import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleAlinea extends GeneratorModule
 {
+    private 
     private text: string;
     private textSlices: TTextSlice[];
 
@@ -19,19 +20,22 @@ export class GeneratorModuleAlinea extends GeneratorModule
         return 0;
     }
 
+    public getOrderGenerate(): number {
+        return 0;
+    }
+
     public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
         const text : string = docModule.getValue<string>("text");
         this.textSlices = await this.textPreparerService.sliceAndPrepareText(text, true);
-        Logger.debug('Text: ' + text);
-        Logger.debug('textSlices: ');
-        Logger.debug(this.textSlices);
     }
 
     public async generate(): Promise<FileChild[]> 
     {
+        Logger.debug("gen alinea");
         const childs: ParagraphChild[] = await this.textPreparerService.textSlicesToParagraphChilds(this.textSlices);
+        Logger.debug("gen alinea done");
 
         let paragraph : Paragraph = new Paragraph({children: [
             ...childs,
@@ -40,6 +44,7 @@ export class GeneratorModuleAlinea extends GeneratorModule
             })
         ]});
 
-        return [paragraph];
+        this.generated = [paragraph];
+        return this.generated;
     }
 }

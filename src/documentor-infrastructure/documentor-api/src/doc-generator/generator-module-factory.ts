@@ -17,7 +17,7 @@ import { TextPreparerService } from "./text-preparer/text.preparer.service";
 @Injectable()
 export class GeneratorModuleFactoryService
 {
-    constructor(@Inject()private textPreparerService: TextPreparerService, @Inject()private injectorService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
+    constructor(@Inject(forwardRef(() => TextPreparerService))private textPreparerService: TextPreparerService, @Inject()private injectorService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
     {
 
     }

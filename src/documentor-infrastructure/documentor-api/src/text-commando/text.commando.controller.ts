@@ -4,6 +4,7 @@ import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { TextCommandoService, TCommandoMapping } from './text.commando.service';
 import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/injector';
 import { IDocplateService } from 'src/docplate-data/idocplate.service';
+import { CommandoClose, CommandoOpen } from 'src/syntax.constants';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('textCommando')
@@ -26,7 +27,7 @@ export class TextCommandoController
       throw new NotFoundException("Could not find commando mapping");
     }
 
-    const commandoIdFull: string = this.textCommandoService.getCharsCommandoOpen() + commandoMapping.commando.commandoId + this.textCommandoService.getCharsCommandoClose();
+    const commandoIdFull: string = CommandoOpen + commandoMapping.commando.commandoId + CommandoClose;
 
     const dtoTextCommando: TDtoTextCommando = {
       commandoId: commandoMapping.commando.commandoId,
@@ -49,7 +50,7 @@ export class TextCommandoController
       throw new NotFoundException("Could not find commando mapping with idCommando");
     }
 
-    const commandoIdFull: string = this.textCommandoService.getCharsCommandoOpen() + commandoMapping.commando.commandoId + this.textCommandoService.getCharsCommandoClose();
+    const commandoIdFull: string = CommandoOpen + commandoMapping.commando.commandoId + CommandoClose;
 
     const dtoTextCommando: TDtoTextCommando = {
       commandoId: commandoMapping.commando.commandoId,

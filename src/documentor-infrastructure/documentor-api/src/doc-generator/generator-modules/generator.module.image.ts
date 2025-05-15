@@ -22,6 +22,11 @@ export class GeneratorModuleImage extends GeneratorModule
         return 0;
     }
 
+    public getOrderGenerate(): number 
+    {
+        return 0;
+    }
+    
     public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
@@ -87,6 +92,7 @@ export class GeneratorModuleImage extends GeneratorModule
         let breakParagraph : Paragraph = new Paragraph({
         });
 
-        return [imageParagraph, textParagraph, breakParagraph];
+        this.generated = [imageParagraph, textParagraph, breakParagraph];
+        return this.generated;
     }
 }

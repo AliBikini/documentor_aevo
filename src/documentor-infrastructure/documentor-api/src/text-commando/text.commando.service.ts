@@ -1,21 +1,23 @@
-import { TDocplate } from "../../../../documentor-core/documentor-core";
+import { TDocplate, TRequirement } from "../../../../documentor-core/documentor-core";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { CommandoMappingStrategy } from "./commando-mapping-strategies/commando.mapping.strategy";
 import { CommandoMappingStrategyRequirements } from "./commando-mapping-strategies/commando.mapping.strategy.requirements";
 import { randomUUID } from "node:crypto";
-import { TTextSlice } from "src/doc-generator/text-preparer/text.preparer.service";
+import { TTextSlice, TTextSliceBookmark } from "src/doc-generator/text-preparer/text.preparer.service";
+import { BookmarkClose, BookmarkOpen, BookmarkIdSplit, CommandoClose, CommandoOpen } from "src/syntax.constants";
+import { TextUtil } from "src/text.util";
+import { GeneratorService } from "src/doc-generator/generator.service";
+import { GeneratorJob } from "src/doc-generator/generator.job";
 
 @Injectable()
 export class TextCommandoService
 {
-    private charsCommandoOpen = '{{';
-    private charsCommandoClose = '}}';
     private commandoMappingStrategies: CommandoMappingStrategy[] = [];
 
-    constructor (@Inject('IRequirementService')requirementService: IRequirementService)
+    constructor (@Inject(forwardRef(() => GeneratorService))generatorService: GeneratorService, @Inject('IRequirementService')requirementService: IRequirementService)
     {
-        this.commandoMappingStrategies.push(new CommandoMappingStrategyRequirements(requirementService));
+        this.commandoMappingStrategies.push(new CommandoMappingStrategyRequirements(generatorService, requirementService));
     }
 
     public async getCommandoMappings(): Promise<TCommandoMapping[]>
@@ -41,26 +43,26 @@ export class TextCommandoService
 
         while (indexCurrent < text.length)
         {
-            const indexOpen = text.indexOf(this.charsCommandoOpen, indexCurrent);
+            const indexOpen = text.indexOf(CommandoOpen, indexCurrent);
 
             if (indexOpen == -1)
             {
                 break;
             }
 
-            indexCurrent = indexOpen + this.charsCommandoOpen.length;
+            indexCurrent = indexOpen + CommandoOpen.length;
 
-            const indexClose = text.indexOf(this.charsCommandoClose, indexCurrent);
+            const indexClose = text.indexOf(CommandoClose, indexCurrent);
 
             if (indexClose == -1)
             {
                 continue;
             }
 
-            indexCurrent = indexClose + this.charsCommandoClose.length;
+            indexCurrent = indexClose + CommandoClose.length;
 
-            const commandoTextFull = text.slice(indexOpen, indexClose + this.charsCommandoClose.length);
-            const commandoText = commandoTextFull.slice(this.charsCommandoOpen.length, commandoTextFull.length - this.charsCommandoClose.length);
+            const commandoTextFull = text.slice(indexOpen, indexClose + CommandoClose.length);
+            const commandoText = commandoTextFull.slice(CommandoOpen.length, commandoTextFull.length - CommandoClose.length);
             const commandoPath: string[] = commandoText.split('.');
 
             const commando: TCommandoText = {
@@ -173,7 +175,7 @@ export class TextCommandoService
 
         while (indexCurrent < textSlice.text.length)
         {
-            const indexOpen = textSlice.text.indexOf(this.charsCommandoOpen, indexCurrent);
+            const indexOpen = textSlice.text.indexOf(CommandoOpen, indexCurrent);
 
             if (indexOpen == -1)
             {
@@ -185,49 +187,22 @@ export class TextCommandoService
                 textSlices.push({ text: textSlice.text.slice(0, indexOpen), isBold: textSlice.isBold, isItalic: textSlice.isItalic, break: textSlice.break, bookmark: textSlice.bookmark });
             }
 
-            indexCurrent = indexOpen + this.charsCommandoOpen.length;
+            indexCurrent = indexOpen + CommandoOpen.length;
 
-            const indexClose = textSlice.text.indexOf(this.charsCommandoClose, indexCurrent);
+            const indexClose = textSlice.text.indexOf(CommandoClose, indexCurrent);
 
             if (indexClose == -1)
             {
                 continue;
             }
 
-            indexCurrent = indexClose + this.charsCommandoClose.length;
+            indexCurrent = indexClose + CommandoClose.length;
             textSlices.push({ text: textSlice.text.slice(indexOpen, indexCurrent), isBold: textSlice.isBold, isItalic: textSlice.isItalic, break: textSlice.break, bookmark: textSlice.bookmark });
         }
 
         textSlices.push({ text: textSlice.text.slice(indexCurrent, textSlice.text.length), isBold: textSlice.isBold, isItalic: textSlice.isItalic, break: textSlice.break, bookmark: textSlice.bookmark });
 
         return textSlices;
-    }
-
-    public getCharsCommandoOpen(): string
-    {
-        return this.charsCommandoOpen;
-    }
-
-    public getCharsCommandoClose(): string
-    {
-        return this.charsCommandoClose;
-    }
-}
-
-export class TextCommandoFunctions
-{
-    public replaceCommandoWithString(commandoMapping: TCommandoMappingFunction, commando: TCommandoText, text: string): string
-    {
-        Logger.debug('Test:');
-        Logger.debug(commandoMapping);
-        Logger.debug(commando);
-        text = text.replace(commando.commandoTextFull, commandoMapping.args[0]);
-        return text;
-    }
-
-    public makeTextBookmarked(commandoMapping: TCommandoMappingFunction, commando: TCommandoText, text: string): string
-    {
-        return `[[((${commandoMapping.args[0]}))${text}]]`;
     }
 }
 

@@ -19,6 +19,11 @@ export class GeneratorModuleTable extends GeneratorModule
         return 0;
     }
 
+    public getOrderGenerate(): number 
+    {
+        return 0;
+    }
+    
     public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
@@ -123,7 +128,8 @@ export class GeneratorModuleTable extends GeneratorModule
         let breakParagraph : Paragraph = new Paragraph({
         });
 
-        return [table, textParagraph, breakParagraph];
+        this.generated = [table, textParagraph, breakParagraph];
+        return this.generated;
     }
 
     private getCell(cells: TTableCell[], x: number, y: number) : TTableCell | undefined

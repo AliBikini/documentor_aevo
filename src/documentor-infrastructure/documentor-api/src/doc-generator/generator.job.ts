@@ -3,18 +3,22 @@ import { TDocplate, TDocplateModule } from "../../../../documentor-core/document
 import { GeneratorModuleFactoryService } from "./generator-module-factory";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { TDocModuleHierarchy } from "./doc.module.hierarchy";
-import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
+import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents, Footer, PageNumber } from "docx";
 import * as fs from "fs";
 import { Logger } from "@nestjs/common";
+import { TTextSliceBookmark } from "./text-preparer/text.preparer.service";
 
 export class GeneratorJob
 {
+    private bookmarks: TTextSliceBookmark[];
+
     constructor(private generatorModuleFactoryService: GeneratorModuleFactoryService)
     {
     }
 
     public async generateDocument(docplate: TDocplate) : Promise<Buffer>
     {
+        this.bookmarks = [];
         this.sortDocModules(docplate.docplateData.docplateModules);
 
         const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
@@ -39,6 +43,10 @@ export class GeneratorJob
 
             },
 
+            features: {
+                updateFields: true
+            },
+            
             numbering: {
                 config : [{
                     reference: "general-numbering",
@@ -110,6 +118,42 @@ export class GeneratorJob
             },
 
             sections: [{
+                properties:
+                {
+                    page:
+                    {
+                        pageNumbers: 
+                        {
+                            formatType: "decimal",
+                            start: 1
+                        }
+                    }
+
+                },
+                footers: 
+                {
+                    default: new Footer({
+                        children: 
+                        [
+                            new Paragraph({
+                                alignment: AlignmentType.LEFT,
+                                children: [
+                                    new TextRun({
+                                        children: ['ÆVO'],
+                                    })
+                                ],
+                            }),
+                            new Paragraph({
+                                alignment: AlignmentType.RIGHT,
+                                children: [
+                                    new TextRun({
+                                        children: [PageNumber.CURRENT, "/", PageNumber.TOTAL_PAGES],
+                                    })
+                                ],
+                            }),
+                        ],
+                    }),
+                },
                 children: [
                     ...fileChildren
                 ]
@@ -216,7 +260,6 @@ export class GeneratorJob
 
         for (let index = 0; index < generatorModules.length; index++) 
         {
-            Logger.debug('in1');
             const element = generatorModules[index];
             
             if (element.getOrderInitialize() < sortingOrderSmallest)
@@ -232,7 +275,6 @@ export class GeneratorJob
 
         for (let index = sortingOrderSmallest; index < sortingOrderLargest + 1; index++) 
         {
-            Logger.debug('in2');
             const sortingOrder = index;
             
             for (let index = 0; index < generatorModules.length; index++) 
@@ -241,7 +283,6 @@ export class GeneratorJob
                 
                 if (generatorModule.getOrderInitialize() == sortingOrder)
                 {
-                    Logger.debug('init');
                     await generatorModule.initialize();
                 }
             }
@@ -250,16 +291,80 @@ export class GeneratorJob
 
     private async generateFileChildren(generatorModules: GeneratorModule[]): Promise<FileChild[]>
     {
+
+        let sortingOrderSmallest: number = 100;
+        let sortingOrderLargest: number = -100;
+
+        for (let index = 0; index < generatorModules.length; index++) 
+        {
+            const element = generatorModules[index];
+            
+            if (element.getOrderGenerate() < sortingOrderSmallest)
+            {
+                sortingOrderSmallest = element.getOrderGenerate();
+            }
+
+            if (element.getOrderGenerate() > sortingOrderLargest)
+            {
+                sortingOrderLargest = element.getOrderGenerate();
+            }
+        }
+
+        const generatorModulesGenerated: GeneratorModule[] = [];
+
+        for (let index = sortingOrderSmallest; index < sortingOrderLargest + 1; index++) 
+        {
+            const sortingOrder = index;
+            
+            for (let index = 0; index < generatorModules.length; index++) 
+            {
+                const generatorModule = generatorModules[index];
+                
+                if (generatorModule.getOrderGenerate() == sortingOrder)
+                {
+                    await generatorModule.generate();
+                    generatorModulesGenerated.push(generatorModule);
+                }
+            }
+        }
+
         const fileChildren: FileChild[] = [];
 
         for (let index = 0; index < generatorModules.length; index++) 
         {
             const generatorModule = generatorModules[index];
 
-            const fileChildrenResult = await generatorModule.generate();
-            fileChildren.push(...fileChildrenResult);
+            if (generatorModulesGenerated.indexOf(generatorModule) != -1)
+            {
+                fileChildren.push(...generatorModule.getGenerated());
+            }
         }
 
         return fileChildren;
+    }
+
+    public addBookmark(bookmark: TTextSliceBookmark)
+    {
+        this.bookmarks.push(bookmark);
+    }
+
+    public getAllBookmarks(): TTextSliceBookmark[]
+    {
+        return this.bookmarks;
+    }
+
+    public getBookmark(idBookmark: string): TTextSliceBookmark | undefined
+    {
+        for (let index = 0; index < this.bookmarks.length; index++) 
+        {
+            const bookmark = this.bookmarks[index];
+            
+            if (bookmark.id == idBookmark)
+            {
+                return bookmark;
+            }
+        }
+
+        return undefined;
     }
 }

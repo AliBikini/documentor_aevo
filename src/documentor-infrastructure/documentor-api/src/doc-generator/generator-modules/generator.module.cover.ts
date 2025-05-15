@@ -6,6 +6,11 @@ export class GeneratorModuleCover extends GeneratorModule
     public getOrderInitialize(): number {
         return 0;
     }
+    
+    public getOrderGenerate(): number {
+        return 0;
+    }
+
     public async initialize(): Promise<void> {
         
     }
@@ -19,6 +24,7 @@ export class GeneratorModuleCover extends GeneratorModule
             ]
         })
 
-        return [paragraph];
+        this.generated = [paragraph];
+        return this.generated;
     }
 }

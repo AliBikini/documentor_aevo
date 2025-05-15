@@ -1,12 +1,15 @@
-import { FileChild, PageReference, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
+import { FileChild, InternalHyperlink, PageReference, Paragraph, ParagraphChild, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { TDocplate, TDocplateModule, TRequirement } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateModule, TRequirement } from "../../../../../documentor-core/documentor-core";
 import { GeneratorService } from "../generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
-import { Logger } from "@nestjs/common";
+import { InternalServerErrorException, Logger } from "@nestjs/common";
+import { TTextSliceBookmark } from "../text-preparer/text.preparer.service";
 
 export class GeneratorModuleReqIndex extends GeneratorModule
 {
+    private headingNumber: number;
+
     constructor(docplateModule: TDocplateModule, docplate: TDocplate, private generatorService: GeneratorService, private requirementService: IRequirementService)
     {
         super(docplateModule, docplate);
@@ -17,137 +20,212 @@ export class GeneratorModuleReqIndex extends GeneratorModule
         return 1;
     }
 
+    public getOrderGenerate(): number 
+    {
+        return 1;
+    }
+    
     public async initialize(): Promise<void> 
     {
-        
+        const docModule: DocplateModule = new DocplateModule(this.docplateModule);
+        this.headingNumber = docModule.getValue("headerNumber", 1);
     }
 
     public async generate(): Promise<FileChild[]> 
     {
-        return [];
-
-        // const tableRows: TableRow[] = [];
+        const tableRows: TableRow[] = [];
         
-        // const headerRow: TableRow = new TableRow({
-        //     children: [
-        //         new TableCell({
-        //             children: [
-        //                 new Paragraph({
-        //                     children: [
-        //                         new TextRun('Eis ID')
-        //                     ]
-        //                 })
-        //             ]
-        //         }),
-        //         new TableCell({
-        //             children: [
-        //                 new Paragraph({
-        //                     children: [
-        //                         new TextRun('Eis titel')
-        //                     ]
-        //                 })
-        //             ]
-        //         }),
-        //         new TableCell({
-        //             children: [
-        //                 new Paragraph({
-        //                     children: [
-        //                         new TextRun('Plaats in document')
-        //                     ]
-        //                 })
-        //             ]
-        //         })
-        //     ],
-        //     tableHeader: true
-        // });
+        const headerRow: TableRow = new TableRow({
+            children: [
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun({text: 'Eis ID', bold : true})
+                            ]
+                        })
+                    ]
+                }),
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun({text: 'Eis titel', bold : true})
+                            ]
+                        })
+                    ],
+                    width: {
+                        size: '50%',
+                        type: "pct"
+                    }
+                }),
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun({text: 'Pagina Referentie(s)', bold : true})
+                            ]
+                        })
+                    ]
+                })
+            ],
+            tableHeader: true
+        });
         
-        // tableRows.push(headerRow);
-        // const bookmarks: TBookmark[] = this.generatorService.getJobCurrent().getBookmarks();
+        tableRows.push(headerRow);
 
-        // for (let index = 0; index < bookmarks.length; index++) 
-        // {
-        //     const bookmark = bookmarks[index];
+        const bookmarks: TTextSliceBookmark[] = this.generatorService.getJobCurrent().getAllBookmarks();
+        const reqs: TRequirement[] = [];
 
-        //     if (bookmark.tag != 'req')
-        //     {
-        //         continue;
-        //     }
+        for (let index = 0; index < bookmarks.length; index++) 
+        {
+            const bookmark = bookmarks[index];
 
-        //     const req: TRequirement | undefined = await this.requirementService.get(bookmark.id);
+            if (bookmark.tag != 'req')
+            {
+                continue;
+            }
 
-        //     Logger.debug("reqBookmarkContent:");
-        //     Logger.debug(bookmark);
+            const req: TRequirement | undefined = bookmark.data[0];
 
-        //     if (req == undefined)
-        //     {
-        //         continue;
-        //     }
+            if (req != undefined)
+            {
+                if (reqs.indexOf(req) == -1)
+                {
+                    reqs.push(req);
+                }
+            }
+        }
 
-        //     const cellId = new TableCell({
-        //         children: [
-        //             new Paragraph({
-        //                 children: [
-        //                     new TextRun({text: req.id})
-        //                 ]
-        //             })
-        //         ],
-        //         width: {
-        //             size: '15%',
-        //             type: "pct"
-        //         }
-        //     });
+        for (let iReq = 0; iReq < reqs.length; iReq++) 
+        {
+            const req = reqs[iReq];
+            const bookmarksWithReq: TTextSliceBookmark[] = [];
+            
+            for (let iBookmark = 0; iBookmark < bookmarks.length; iBookmark++) 
+            {
+                const bookmark = bookmarks[iBookmark];
+                const reqBookmark: TRequirement | undefined = bookmark.data[0];
 
-        //     const cellTitle = new TableCell({
-        //         children: [
-        //             new Paragraph({
-        //                 children: [
-        //                     new TextRun({text: req.title})
-        //                 ]
-        //             })
-        //         ]
-        //     });
+                if (reqBookmark != undefined)
+                {
+                    if (reqBookmark == req)
+                    {
+                        bookmarksWithReq.push(bookmark);
+                    }
+                }
+            }
 
-        //     const cellReference = new TableCell({
-        //         children: [
-        //             new Paragraph({
-        //                 children:[
-        //                     new PageReference(bookmark.id)
-        //                 ]
-        //             })
-        //         ]
-        //     });
+            const cellId = new TableCell({
+                children: [
+                    new Paragraph({
+                        children: [
+                            new TextRun({text: req.code})
+                        ]
+                    })
+                ]
+            });
 
-        //     const tableRow: TableRow = new TableRow({
-        //         children: [
-        //             cellId, cellTitle, cellReference
-        //         ]
-        //     });
+            const cellTitle = new TableCell({
+                children: [
+                    new Paragraph({
+                        children: [
+                            new TextRun({text: req.title})
+                        ]
+                    })
+                ]
+            });
 
-        //     tableRows.push(tableRow);
-        // }
+            const paragraphChildrenBookmarks: ParagraphChild[] = [];
 
-        // const table: Table = new Table({
-        //     rows: tableRows,
-        //     width: {
-        //         size: '100%',
-        //     },
-        // });
+            for (let index = 0; index < bookmarksWithReq.length; index++) 
+            {
+                if (index != 0)
+                {
+                    paragraphChildrenBookmarks.push(new TextRun({text: ', '}));
+                }
 
-        // let subTextParagraph: Paragraph = new Paragraph({
-        //     numbering: {
-        //         reference: "table-numbering",
-        //         level: 0,
-        //     },
+                const bookmark = bookmarksWithReq[index];
 
-        //     children: [
-        //         new TextRun({
-        //             text: 'Eisen index tabel',
-        //             italics: true,
-        //             size: '8pt',
-        //         }),
-        //     ]
-        // });
+                const fileChild = new InternalHyperlink({
+                    anchor: bookmark.id,
+                        children: [
+                        new TextRun({
+                            children: [new PageReference(bookmark.id)],
+                            color: "006eff",
+                            bold: true,
+                            underline: {
+                                color: "006eff",
+                                type: "single"
+                            }
+                        })
+                    ],
+                });
 
-        // return [ table, subTextParagraph ];
+                paragraphChildrenBookmarks.push(fileChild);
+            }
+
+            const cellReference = new TableCell({
+                children: [
+                    new Paragraph({
+                        children:[
+                            ...paragraphChildrenBookmarks
+                        ]
+                    })
+                ]
+            });
+
+            const tableRow: TableRow = new TableRow({
+                children: [
+                    cellId, cellTitle, cellReference
+                ]
+            });
+
+            tableRows.push(tableRow);
+        }
+
+        const table: Table = new Table({
+            rows: tableRows,
+            width: {
+                size: '100%',
+            }
+        });
+
+        let subTextParagraph: Paragraph = new Paragraph({
+            numbering: {
+                reference: "table-numbering",
+                level: 0,
+            },
+
+            children: [
+                new TextRun({
+                    text: 'Eisen index tabel',
+                    italics: true,
+                    size: '8pt',
+                }),
+            ]
+        });
+
+        let headingNumber : number | undefined = this.headingNumber;
+        let headingCorrected : any = "Heading1";
+
+        if (headingNumber != undefined)
+        {
+            headingCorrected = "Heading" + headingNumber;
+        }
+
+        let paragraph : Paragraph = new Paragraph({
+            heading: headingCorrected,
+            text: 'Referentie voor verificatie eisen',
+            numbering: {
+                reference: "general-numbering",
+                level: headingNumber - 1,
+            },
+            children: [
+            ]
+        });
+
+        this.generated = [ paragraph, subTextParagraph, table ];
+        return this.generated;
     }
 }

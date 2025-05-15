@@ -3,12 +3,14 @@ import { CommandoMappingStrategy } from "./commando.mapping.strategy";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { TCommandoMapping } from "../text.commando.service";
 import { TDocplate, TRequirement } from "../../../../../documentor-core/documentor-core";
+import { GeneratorJob } from "src/doc-generator/generator.job";
+import { GeneratorService } from "src/doc-generator/generator.service";
 
 export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
 {
-    constructor(private requirementService: IRequirementService)
+    constructor(generatorService: GeneratorService, private requirementService: IRequirementService)
     {
-        super();
+        super(generatorService);
     }
 
     public async createMappings(): Promise<TCommandoMapping[]> 
@@ -16,7 +18,8 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
         const reqsProject = await this.requirementService.getAll();
         const commandoMappings: TCommandoMapping[] = [];
 
-        for (let index = 0; index < reqsProject.length; index++) {
+        for (let index = 0; index < reqsProject.length; index++) 
+        {
             const element = reqsProject[index];
             const commandoMappingsReq = this.createRequirementMappings(element);
             commandoMappings.push(...commandoMappingsReq);
@@ -48,17 +51,12 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
             functions: 
             [
                 {
-                    function: this.functions.replaceCommandoWithString,
+                    function: this.functions.handleReqCommando,
                     args: 
                     [
-                        req.code
-                    ]
-                },
-                {
-                    function: this.functions.makeTextBookmarked,
-                    args: 
-                    [
-                        'req'
+                        req,
+                        'code',
+                        this.generatorService.getJobCurrent()
                     ]
                 }
             ]
@@ -79,17 +77,12 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
             functions: 
             [
                 {
-                    function: this.functions.replaceCommandoWithString,
+                    function: this.functions.handleReqCommando,
                     args: 
                     [
-                        req.title
-                    ]
-                },
-                {
-                    function: this.functions.makeTextBookmarked,
-                    args: 
-                    [
-                        'req'
+                        req,
+                        'title',
+                        this.generatorService.getJobCurrent()
                     ]
                 }
             ]
@@ -110,17 +103,12 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
             functions: 
             [
                 {
-                    function: this.functions.replaceCommandoWithString,
+                    function: this.functions.handleReqCommando,
                     args: 
                     [
-                        req.description
-                    ]
-                },
-                {
-                    function: this.functions.makeTextBookmarked,
-                    args: 
-                    [
-                        'req'
+                        req,
+                        'desc',
+                        this.generatorService.getJobCurrent()
                     ]
                 }
             ]
