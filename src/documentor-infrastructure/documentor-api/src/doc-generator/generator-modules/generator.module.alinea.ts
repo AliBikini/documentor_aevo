@@ -1,6 +1,6 @@
 import { Bookmark, FileChild, IRunOptions, Paragraph, ParagraphChild, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
 import { TextCommandoService } from "src/text-commando/text.commando.service";
 import { Logger } from "@nestjs/common";
@@ -11,9 +11,9 @@ export class GeneratorModuleAlinea extends GeneratorModule
     private text: string;
     private textSlices: TTextSlice[];
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number {

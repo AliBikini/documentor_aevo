@@ -4,7 +4,8 @@ import { MongooseConnection } from "src/mongooseConnection/mongooseConnection";
 import { IDocplateService } from "./idocplate.service";
 import mongoose from "mongoose";
 import { ITemplateService } from "src/template-data/itemplate.service";
-import { TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
+import { TDocplateData, TDocplateRevisionDelete, TDocplateRevisionUpdate } from "../../../../documentor-core/domain/entities/docplate";
+import { ISchemaDocplateRevision } from "src/mongooseConnection/schema.interfaces";
 
 export class DocplateServiceMongo implements IDocplateService
 {
@@ -19,8 +20,17 @@ export class DocplateServiceMongo implements IDocplateService
             throw new NotFoundException('Could not find docplate with id: ' + data.idDocplate);
         }
 
-        const docplateData: TDocplateData = this.conn.deserializer.getDocplateData(docplateResult.docplateData);
-        docplateResult.revisions.push({ id: new mongoose.Types.ObjectId(), code: data.code, description: data.description, revisionType: data.revisionType, docplateData: docplateResult.docplateData });
+        const docplate: TDocplate | undefined = await this.get(docplateResult.id);
+
+        if (docplate == undefined)
+        {
+            throw new NotFoundException('Could not find docplate with id: ' + data.idDocplate);
+        }
+
+        const date: Date = new Date();
+        const index = this.getIndexRevisionHighest(docplate) + 1;
+
+        docplateResult.revisions.push({ id: new mongoose.Types.ObjectId(), code: data.code, description: data.description, revisionType: data.revisionType, docplateData: docplateResult.docplateData, date: date, index: index, isSystemRevision: false, isIncluded: data.isIncluded });
 
         try
         {
@@ -34,6 +44,136 @@ export class DocplateServiceMongo implements IDocplateService
             Logger.error(error.message);
             throw new ConflictException('Error while saving revision');
         }
+    }
+
+    async revisionUpdate(data: TDocplateRevisionUpdate) : Promise<TDocplateRevision> {
+        const docplateResult = await this.conn.schemas.modelDocplate.findOne({ _id: data.idDocplate }).exec();
+
+        if (!docplateResult)
+        {
+            Logger.warn('Could not find docplate with id: ' + data.idDocplate);
+            throw new NotFoundException('Could not find docplate with id: ' + data.idDocplate);
+        }
+
+        const docplate: TDocplate | undefined = await this.get(docplateResult.id);
+
+        if (docplate == undefined)
+        {
+            Logger.warn('Could not find docplate with id: ' + data.idDocplate);
+            throw new NotFoundException('Could not find docplate with id: ' + data.idDocplate);
+        }
+
+        // const date: Date = new Date();
+        // const index = this.getIndexHighest(docplate) + 1;
+
+        let revisionToUpdate: ISchemaDocplateRevision | undefined;
+
+        for (let index = 0; index < docplateResult.revisions.length; index++) 
+        {
+            const revision = docplateResult.revisions[index];
+            
+            if (revision.id.toString() == data.idRevision)
+            {
+                revisionToUpdate = revision;
+                break;
+            }
+        }
+
+        if (revisionToUpdate == undefined)
+        {
+            Logger.warn('Could not find revision with id: ' + data.idRevision);
+            throw new NotFoundException('Could not find revision with id: ' + data.idRevision);
+        }
+
+        revisionToUpdate.code = data.code;
+        revisionToUpdate.description = data.description;
+        revisionToUpdate.revisionType = data.revisionType;
+        revisionToUpdate.isIncluded = data.isIncluded;
+
+        try
+        {
+            await docplateResult.save();
+            const revisionUpdated : TDocplateRevision = this.conn.deserializer.getDocplateRevision(revisionToUpdate);
+            return revisionUpdated;
+        }
+        catch(error)
+        {
+            Logger.error(error.message);
+            throw new ConflictException('Error while updating revision');
+        }
+    }
+
+    async revisionDelete(data: TDocplateRevisionDelete): Promise<boolean> {
+        const docplate = await this.get(data.idDocplate);
+
+        if (!docplate)
+        {
+            Logger.error('Could not find docplate at which to delete revision, id: ' + data.idDocplate);
+            throw new NotFoundException('Could not find docplate at which to delete revision');
+        }
+
+        const docplateSchemaResult = await this.conn.schemas.modelDocplate.findOne({_id: data.idDocplate});
+
+        if (!docplateSchemaResult)
+        {
+            Logger.error('Could not find docplate at which to delete revision, id: ' + data.idDocplate);
+            throw new NotFoundException('Could not find docplate at which to delete revision');
+        }
+
+        let revisionToDelete: ISchemaDocplateRevision | undefined;
+
+        for (let index = 0; index < docplateSchemaResult.revisions.length; index++) 
+        {
+            const revision = docplateSchemaResult.revisions[index];
+            
+            if (revision.id.toString() == data.idRevision)
+            {
+                revisionToDelete = revision;
+            }
+        }
+
+        if (revisionToDelete == undefined)
+        {
+            Logger.error('Could not find revision to delete, id: ' + data.idRevision);
+            throw new NotFoundException('Could not find revision to delete');
+        }
+
+        try
+        {
+            const indexOfRevisionToDelete = docplateSchemaResult.revisions.indexOf(revisionToDelete);
+            const deletedResult = docplateSchemaResult.revisions.splice(indexOfRevisionToDelete, 1);
+            await docplateSchemaResult.save();
+
+            if (deletedResult.length == 1)
+            {
+                return true;
+            }
+    
+            return false;
+        }
+        catch(err)
+        {
+            Logger.error('Revision delete error: ');
+            Logger.error(err);
+            throw new ConflictException();
+        }
+    }
+
+    private getIndexRevisionHighest(docplate: TDocplate): number
+    {
+        let indexHighest: number = 0;
+
+        for (let index = 0; index < docplate.revisions.length; index++) 
+        {
+            const revision = docplate.revisions[index];
+            
+            if (revision.index > indexHighest)
+            {
+                indexHighest = revision.index;
+            }
+        }
+
+        return indexHighest;
     }
 
     async createBasedOnTemplate(data: TDocplateCreateBasedOnTemplate): Promise<TDocplate | undefined> {

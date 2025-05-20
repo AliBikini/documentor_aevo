@@ -1,16 +1,16 @@
 import { FileChild } from "docx";
-import { TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { TDocplate, TDocplateModule, TDocplateData, TDocplateGenerate } from "../../../../../documentor-core/documentor-core";
 
 export abstract class GeneratorModule
 {
     protected docplateModule: TDocplateModule;
-    protected docplate: TDocplate
+    protected docplateGenerate: TDocplateGenerate;
     protected generated: FileChild[];
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate)
+    constructor(docplateModule: TDocplateModule, docplateDataGenerate: TDocplateGenerate)
     {
         this.docplateModule = docplateModule;
-        this.docplate = docplate;
+        this.docplateGenerate = docplateDataGenerate;
     }
 
     public abstract getOrderInitialize(): number

@@ -1,6 +1,6 @@
 import { FileChild, InternalHyperlink, PageReference, Paragraph, ParagraphChild, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule, TDocplate, TDocplateModule, TRequirement } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule, TRequirement } from "../../../../../documentor-core/documentor-core";
 import { GeneratorService } from "../generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { InternalServerErrorException, Logger } from "@nestjs/common";
@@ -10,9 +10,9 @@ export class GeneratorModuleReqIndex extends GeneratorModule
 {
     private headingNumber: number;
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private generatorService: GeneratorService, private requirementService: IRequirementService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private generatorService: GeneratorService, private requirementService: IRequirementService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number 

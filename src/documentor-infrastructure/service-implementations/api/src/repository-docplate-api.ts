@@ -1,4 +1,4 @@
-import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate } from "../../../../documentor-core/documentor-core";
+import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevisionUpdate, TDocplateRevisionDelete, TDocplateRevision } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryDocplateApi implements IRepositoryDocplate
@@ -54,4 +54,18 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
         this.token = token;
     }
 
+    async createRevision(revisionCreate: TDocplateRevisionCreate): Promise<TDocplateRevision> 
+    {
+        return await this.httpService.post('docplate/' + revisionCreate.idDocplate + '/revision', this.token, revisionCreate);
+    }
+
+    async updateRevision(revisionUpdate: TDocplateRevisionUpdate): Promise<TDocplateRevision> 
+    {
+        return await this.httpService.put('docplate/' + revisionUpdate.idDocplate + '/revision/' + revisionUpdate.idRevision, this.token, revisionUpdate);
+    }
+
+    async deleteRevision(revisionDelete: TDocplateRevisionDelete): Promise<boolean> 
+    {
+        return await this.httpService.delete('docplate/' + revisionDelete.idDocplate + '/revision/' + revisionDelete.idRevision, this.token);
+    }
 } 

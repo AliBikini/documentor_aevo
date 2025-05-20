@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom, VerticalPositionAlign, TextRun, UnderlineType, AlignmentType, HeadingLevel, Spacing, FileChild, LevelFormat, TableOfContents } from "docx";
 import * as fs from "fs";
 import axios from 'axios';
-import { DocplateModule, TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule, TDocplateRevision, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleFactoryService } from "./generator-module-factory";
 import { GeneratorModuleParagraph } from "./generator-modules/generator.module.paragraph";
@@ -19,12 +19,12 @@ export class GeneratorService
     {
     }
 
-    public async createDoc(docplate : TDocplate) : Promise<Buffer>
+    public async createDoc(docplateGenerate: TDocplateGenerate) : Promise<Buffer>
     {
         const job: GeneratorJob = new GeneratorJob(this.generatorModuleFactoryService);
         this.jobCurrent = job;
 
-        const result = await job.generateDocument(docplate);
+        const result = await job.generateDocument(docplateGenerate);
         this.jobCurrent = undefined;
 
         return result;

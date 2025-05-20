@@ -53,9 +53,9 @@
                     <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="downloadDocument()">Download Document</a>
                     </div>
-                    <!-- <div class="col-3">
-                        <a class="d-flex btn btn-primary">Revisies</a>
-                    </div> -->
+                    <div class="col-3">
+                        <a class="d-flex btn btn-primary" (click)="openModal(revisionModal)">Revisies</a>
+                    </div>
                 </div>
 
                 <div class="row justify-content-end">
@@ -96,6 +96,21 @@
 	<div class="modal-body">
         <div class="">
             <app-req-browser [project]="project"></app-req-browser>
+        </div>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>
+	</div>
+</ng-template>
+
+<ng-template #revisionModal let-modal>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Revisies</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+        <div class="">
+            <app-revision-browser [docplate]="doc"></app-revision-browser>
         </div>
 	</div>
 	<div class="modal-footer">

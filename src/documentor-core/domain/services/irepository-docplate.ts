@@ -1,4 +1,4 @@
-import { TDocplateCreate, TDocplateUpdate, TDocplate, TDocplateCreateBasedOnTemplate } from "../entities/docplate";
+import { TDocplateCreate, TDocplateUpdate, TDocplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevisionUpdate, TDocplateRevisionDelete, TDocplateRevision } from "../entities/docplate";
 
 export interface IRepositoryDocplate
 {
@@ -8,4 +8,7 @@ export interface IRepositoryDocplate
     createBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate): Promise<TDocplate>
     update(docplateUpdate: TDocplateUpdate): Promise<TDocplate | undefined>
     delete(id: string): Promise<boolean>
+    createRevision(revisionCreate: TDocplateRevisionCreate): Promise<TDocplateRevision>
+    updateRevision(revisionUpdate: TDocplateRevisionUpdate): Promise<TDocplateRevision>
+    deleteRevision(revisionDelete: TDocplateRevisionDelete): Promise<boolean>
 }

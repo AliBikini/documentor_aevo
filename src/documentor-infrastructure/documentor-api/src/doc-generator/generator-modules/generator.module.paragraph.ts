@@ -1,6 +1,6 @@
 import { FileChild, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { TextCommandoService } from "src/text-commando/text.commando.service";
 import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
@@ -11,9 +11,9 @@ export class GeneratorModuleParagraph extends GeneratorModule
     private headingNumber: number;
     private isPageBreak: boolean;
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number 

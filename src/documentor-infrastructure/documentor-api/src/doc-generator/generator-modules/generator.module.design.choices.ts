@@ -1,6 +1,6 @@
 import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { TextPreparerService } from "../text-preparer/text.preparer.service";
 
 export class GeneratorModuleDesignChoices extends GeneratorModule
@@ -8,9 +8,9 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
     private designChoices: TDesignChoice[];
     private headingNumber: number;
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number 

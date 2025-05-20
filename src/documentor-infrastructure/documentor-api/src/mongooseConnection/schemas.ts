@@ -116,7 +116,11 @@ export class Schemas
             code: {type: String, required: true, validate: [this.validateRevisionCode, 'Please enter a valid revision code']},
             description: {type: String, validate: [this.validateRevisionDescription, 'Please enter a valid revision description']},
             revisionType: {type: Number, enum: RevisionType, required: true},
-            docplateData: {type: this.schemaDocplateData}
+            docplateData: {type: this.schemaDocplateData},
+            date: {type: Date, required: true},
+            index: {type:Number, required: true},
+            isSystemRevision: {type:Boolean, required: true},
+            isIncluded: {type:Boolean, required: true},
         });
 
         this.schemaDocplate = new mongoose.Schema({

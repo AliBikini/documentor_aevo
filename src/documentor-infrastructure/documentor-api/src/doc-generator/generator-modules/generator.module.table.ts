@@ -1,6 +1,6 @@
 import { FileChild, Paragraph, ParagraphChild, Table, TableCell, TableRow, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
-import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
 
@@ -9,9 +9,9 @@ export class GeneratorModuleTable extends GeneratorModule
     private cells: TTableCell[];
     private textSubText: string;
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number 

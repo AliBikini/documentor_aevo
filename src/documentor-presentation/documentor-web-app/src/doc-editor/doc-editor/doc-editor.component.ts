@@ -235,9 +235,8 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
     return docModulesEditorSorted;
   }
 
-  drop(event: CdkDragDrop<string[]>) {
-    this.docplateService.saveSnapshotCurrent();
-
+  drop(event: CdkDragDrop<string[]>) 
+  {
     moveItemInArray(this.docModulesEditorShowing!, event.previousIndex, event.currentIndex);
     const indexesNonSortedDone: number[] = [];
 
@@ -338,8 +337,6 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
         uidHighest = element.uid;
       }
     });
-
-    this.docplateService.saveSnapshotCurrent();
 
     const docplateModuleNew: TDocplateModule = {
       uid: uidHighest + 1,

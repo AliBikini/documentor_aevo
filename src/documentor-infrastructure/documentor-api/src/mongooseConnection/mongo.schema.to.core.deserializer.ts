@@ -72,7 +72,7 @@ export class MongoSchemaToCoreDeserializer
 
     public getDocplateRevision(schema: ISchemaDocplateRevision): TDocplateRevision
     {
-        return { code: schema.code, description: schema.description, id: schema.id.toString(), revisionType: schema.revisionType, docplateData: this.getDocplateData(schema.docplateData) };
+        return { code: schema.code, description: schema.description, id: schema.id.toString(), revisionType: schema.revisionType, docplateData: this.getDocplateData(schema.docplateData), date: schema.date, index: schema.index, isSystemRevision: schema.isSystemRevision, isIncluded: schema.isIncluded };
     }
 
     public getDocplate(schema: ISchemaDocplate): TDocplate

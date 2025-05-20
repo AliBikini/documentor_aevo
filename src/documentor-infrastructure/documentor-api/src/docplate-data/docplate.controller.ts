@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
-import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision, TDtoModuleUidList } from '../../../../documentor-core/documentor-core';
+import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision, TDtoModuleUidList, TDocplateRevisionUpdate } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { ITemplateService } from 'src/template-data/itemplate.service';
@@ -55,6 +55,20 @@ export class DocplateController {
     data.idDocplate = idDocplate;
     let docplateUpdated : TDocplateRevision = await this.docplateService.revisionCreate(data);
     return docplateUpdated;
+  }
+  
+  @Put(':idDocplate/revision/:idRevision')
+  async updateRevision(@Request() req: any, @Param('idDocplate') idDocplate: string, @Param('idRevision') idRevision: string, @Body() data: TDocplateRevisionUpdate): Promise<TDocplateRevision>
+  {
+    let docplateUpdated : TDocplateRevision = await this.docplateService.revisionUpdate(data);
+    return docplateUpdated;
+  }
+
+  @Delete(':idDocplate/revision/:idRevision')
+  async deleteRevision(@Request() req: any, @Param('idDocplate') idDocplate: string, @Param('idRevision') idRevision: string): Promise<boolean>
+  {
+    let isRevisionDeleted : boolean = await this.docplateService.revisionDelete({idDocplate, idRevision});
+    return isRevisionDeleted;
   }
 
   @Delete(':idDocplate')

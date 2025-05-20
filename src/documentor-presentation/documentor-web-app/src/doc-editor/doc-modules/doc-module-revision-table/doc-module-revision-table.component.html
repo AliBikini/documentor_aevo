@@ -1,0 +1,26 @@
+<!-- <div *ngIf="docplate">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Nmr</th>
+                <th scope="col">Datum</th>
+                <th scope="col">Type</th>
+                <th scope="col">Beschrijving</th>
+                <th scope="col">Bevatten</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let revision of docplate!.revisions">
+                <th>{{revision.code}}</th>
+                <td>{{revision.date}}</td>
+                <td>{{revision.revisionType}}</td>
+                <td>{{revision.description}}</td>
+                <td class="">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault" [checked]="isIncluded(revision.id)" (change)="toggleIsIncluded(revision.id, $event)">
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div> -->

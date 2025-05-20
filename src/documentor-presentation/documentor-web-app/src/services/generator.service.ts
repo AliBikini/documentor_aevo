@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { IGeneratorService, TDocplate } from "../../../../documentor-core/documentor-core";
+import { IGeneratorService, TDocplate, TDocplateGenerate } from "../../../../documentor-core/documentor-core";
 import { GeneratorServiceApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { environment } from "../environments/environment";
 
@@ -14,43 +14,66 @@ export class GeneratorService
         this.generatorService = new GeneratorServiceApi(environment.apiUrl, tokenLocalStorage);
     }
 
-    public async getBlobDocx(docplate: TDocplate) : Promise<Blob | undefined>
+    public async getBlobDocx(docplateGenerate: TDocplateGenerate) : Promise<Blob | undefined>
     {
-        return await this.generatorService.getDOCX(docplate);
+        return await this.generatorService.getDOCX(docplateGenerate);
     }
 
-    public async getBlobPdf(docplate: TDocplate) : Promise<Blob | undefined>
+    public async getBlobPdf(docplateGenerate: TDocplateGenerate) : Promise<Blob | undefined>
     {
-        return await this.generatorService.getPDF(docplate);
+        return await this.generatorService.getPDF(docplateGenerate);
     }
 
-    public async downloadDocx(docplate: TDocplate)
+    public async downloadDocx(docplateGenerate: TDocplateGenerate)
     {
-        const blobResponse: Blob | undefined = await this.generatorService.getDOCX(docplate);
+        const blobResponse: Blob | undefined = await this.generatorService.getDOCX(docplateGenerate);
 
         if (blobResponse)
         {
-            const a = document.createElement('a');
-            const objectUrl = URL.createObjectURL(blobResponse as Blob);
-            a.href = objectUrl;
-            a.download = 'file.docx';
-            a.click();
-            URL.revokeObjectURL(objectUrl);
+            await this.downloadBlobFile(blobResponse, 'file.docx');
         }
     }
 
-    public async downloadPdf(docplate: TDocplate)
+    public async downloadPdf(docplateGenerate: TDocplateGenerate)
     {
-        const blobResponse: Blob | undefined = await this.generatorService.getPDF(docplate);
+        const blobResponse: Blob | undefined = await this.generatorService.getPDF(docplateGenerate);
 
         if (blobResponse)
         {
-            console.log(blobResponse);
+            await this.downloadBlobFile(blobResponse, 'file.pdf');
+        }
+    }
+
+    public async downloadPersistedDocx(idDocplate: string, idRevision: string)
+    {
+        const blobResponse: Blob | undefined = await this.generatorService.getPersistedDOCX(idDocplate, idRevision);
+
+        if (blobResponse)
+        {
+            await this.downloadBlobFile(blobResponse, 'file.docx');
+        }
+    }
+
+    public async downloadPersistedPdf(idDocplate: string, idRevision: string)
+    {
+        const blobResponse: Blob | undefined = await this.generatorService.getPersistedPDF(idDocplate, idRevision);
+
+        if (blobResponse)
+        {
+            await this.downloadBlobFile(blobResponse, 'file.pdf');
+        }
+    }
+
+    private async downloadBlobFile(blob: Blob, nameFile: string)
+    {
+        if (blob)
+        {
+            console.log(blob);
 
             const a = document.createElement('a');
-            const objectUrl = URL.createObjectURL(blobResponse);
+            const objectUrl = URL.createObjectURL(blob);
             a.href = objectUrl;
-            a.download = 'file.pdf';
+            a.download = nameFile;
             a.click();
             URL.revokeObjectURL(objectUrl);
         }

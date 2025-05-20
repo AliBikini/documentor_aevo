@@ -1,5 +1,5 @@
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
-import { TDocplate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
+import { TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule, TDtoModuleUidList } from "../../../../documentor-core/documentor-core";
 import { GeneratorModule } from "./generator-modules/generator.module";
 import { GeneratorModuleAlinea } from "./generator-modules/generator.module.alinea";
 import { GeneratorModuleCover } from "./generator-modules/generator.module.cover";
@@ -13,6 +13,7 @@ import { GeneratorModuleReqIndex } from "./generator-modules/generator.module.re
 import { GeneratorService } from "./generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { TextPreparerService } from "./text-preparer/text.preparer.service";
+import { GeneratorModuleRevisionTable } from "./generator-modules/generator.module.revision.table";
 
 @Injectable()
 export class GeneratorModuleFactoryService
@@ -22,35 +23,38 @@ export class GeneratorModuleFactoryService
 
     }
 
-    createGeneratorModule(docplateModule: TDocplateModule, docplate: TDocplate) : GeneratorModule
+    createGeneratorModule(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate) : GeneratorModule
     {
         let generatorModule: GeneratorModule;
 
         switch (docplateModule.uidModule)
         {
             case 'paragraph':
-                generatorModule = new GeneratorModuleParagraph(docplateModule, docplate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleParagraph(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(docplateModule, docplate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
             case 'image':
-                generatorModule = new GeneratorModuleImage(docplateModule, docplate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleImage(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
             case 'toc':
-                generatorModule = new GeneratorModuleTOC(docplateModule, docplate); 
+                generatorModule = new GeneratorModuleTOC(docplateModule, docplateGenerate); 
                 break;
             case 'cover':
-                generatorModule = new GeneratorModuleCover(docplateModule, docplate); 
+                generatorModule = new GeneratorModuleCover(docplateModule, docplateGenerate); 
                 break;
             case 'table':
-                generatorModule = new GeneratorModuleTable(docplateModule, docplate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleTable(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
             case 'designChoices':
-                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
             case 'reqIndex':
-                generatorModule = new GeneratorModuleReqIndex(docplateModule, docplate, this.generatorService, this.requirementService); 
+                generatorModule = new GeneratorModuleReqIndex(docplateModule, docplateGenerate, this.generatorService, this.requirementService); 
+                break;
+            case 'revisionTable':
+                generatorModule = new GeneratorModuleRevisionTable(docplateModule, docplateGenerate, this.textPreparerService); 
                 break;
         }
 

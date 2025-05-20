@@ -1,14 +1,17 @@
 import { Component, inject, Input, OnInit, TemplateRef } from '@angular/core';
-import { TDocplate } from '../../../../../../documentor-core/documentor-core';
+import { TDocplate, TDocplateData, TDocplateRevision, TDocplateRevisionUpdate } from '../../../../../../documentor-core/documentor-core';
 import { NgFor, NgIf } from '@angular/common';
 import { GlobalModalService } from '../../../services/global.modal.service';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { RevisionCreateComponent } from '../revision-create/revision-create.component';
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { RevisionCreateUpdateComponent } from '../revision-createUpdate/revision-createUpdate.component';
 import { GeneratorService } from '../../../services/generator.service';
+import { DocplateService } from '../../../services/docplate.service';
+import { ToastService } from '../../../services/toast.service';
+import { RevisionType } from '../../../../../../documentor-core/domain/entities/enums';
 
 @Component({
   selector: 'app-revision-browser',
-  imports: [NgIf, NgFor, RevisionCreateComponent],
+  imports: [NgIf, NgFor, RevisionCreateUpdateComponent],
   templateUrl: './revision-browser.component.html',
   styleUrl: './revision-browser.component.scss'
 })
@@ -18,24 +21,121 @@ export class RevisionBrowserComponent implements OnInit
   public docplate: TDocplate | undefined;
   private modalService = inject(NgbModal);
 
-  constructor(private globalModalService: GlobalModalService, private generatorService: GeneratorService)
+  constructor(private docplateService: DocplateService, private globalModalService: GlobalModalService, private generatorService: GeneratorService, private toastService: ToastService)
   {}
 
   ngOnInit(): void 
   {
     if (this.docplate)
     {
-
     }
   }
 
-  public download(revisionId: string)
+  public toggleIsRevisionIncluded(revision: TDocplateRevision, event: any)
   {
-    this.generatorService.downloadPersistedDocx(this.docplate!.id, revisionId);
+    revision.isIncluded = event.target.checked;
+    console.log(revision.isIncluded);
+    revision.date.toLocaleDateString();
+
+    const revisionUpdate: TDocplateRevisionUpdate = {
+      code: revision.code,
+      description: revision.description,
+      revisionType: revision.revisionType,
+      idRevision: revision.id,
+      idDocplate: this.docplate!.id,
+      isIncluded: revision.isIncluded
+    }
+
+    const sub = this.docplateService.updateDocplateRevision(revisionUpdate).subscribe((result: TDocplateRevision) => {
+      this.toastService.showToast({text: 'Revisie Geüpdate'});
+    })
   }
 
-  public openModal(content: TemplateRef<any>)
+  public download(revision: TDocplateRevision)
   {
-    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
+    // for (let index = 0; index < this.docplate!.revisions.length; index++) 
+    // {
+    //   const revision = this.docplate!.revisions[index];
+      
+    //   if (revision.id == revisionId)
+    //   {
+    //     if (this.isDocplateDataContainsRevisionTable(revision.docplateData))
+    //     {
+    //       this.openModalRevisionSelector();
+    //       return;
+    //     }
+    //   }
+    // }
+
+    this.generatorService.downloadDocx({ docplate: this.docplate!, revision: revision });
+  }
+
+  public openModalCreateRevision()
+  {
+    if (this.docplateService.getIsUnappliedChanges())
+    {
+      this.doUnappliedChangesModal();
+      return;
+    }
+
+    if (this.docplateService.getIsUnsavedChanges())
+    {
+      this.doUnsavedChangesModal();
+      return;
+    }
+
+    const modalRef = this.modalService.open(RevisionCreateUpdateComponent, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
+    modalRef.componentInstance.docplate = this.docplate;
+    
+    modalRef.hidden.subscribe(() => {
+      this.docplateService.get(this.docplate!.id).subscribe((result) => {
+        this.docplate = result;
+        this.docplateService.getDocplateEditing()!.revisions = result.revisions
+      })
+    })
+  }
+
+  public openModalEditRevision(revision: TDocplateRevision)
+  {
+    const modalRef = this.modalService.open(RevisionCreateUpdateComponent, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
+    modalRef.componentInstance.revisionToEdit = revision;
+    modalRef.componentInstance.docplate = this.docplate;
+
+    modalRef.hidden.subscribe(() => {
+      this.docplateService.get(this.docplate!.id).subscribe((result) => {
+        this.docplate = result;
+        this.docplateService.getDocplateEditing()!.revisions = result.revisions
+      })
+    })
+  }
+
+  private doUnappliedChangesModal()
+  {
+    this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: 'info' });
+  }
+
+  private doUnsavedChangesModal()
+  {
+    this.globalModalService.openModal({ title: 'Niet opgeslagen wijzigingen', text: 'Één of meerdere modules hebben niet opgeslagen wijzigingen. Sla de docplate op om een revisie aan te maken.', modalType: 'info' });
+  }
+
+  public getDateString(revision: TDocplateRevision): string
+  {
+    return new Date(revision.date).toLocaleDateString();
+  }
+
+  public getTypeString(revision: TDocplateRevision): string
+  {
+    if (revision.revisionType == RevisionType.concept)
+    {
+      return 'Concept';
+    }
+
+    if (revision.revisionType == RevisionType.definitive)
+    {
+      return 'Definitief'
+    }
+
+    return '?';
   }
 }

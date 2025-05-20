@@ -1,11 +1,11 @@
 import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TDtoModuleUidList, TTemplate } from "../../../../documentor-core/documentor-core";
-import { from, lastValueFrom, Observable, Subject, Subscription } from "rxjs";
+import { from, lastValueFrom, map, Observable, Subject, Subscription } from "rxjs";
 import { DocModuleComponentBase } from "../doc-editor/doc-modules/doc-module-component-base";
 import { ApiHttpService } from "../../../../documentor-infrastructure/service-implementations/api/src/api.http.service";
 import axios, { AxiosResponse } from "axios";
-import { TDocplateCreate, TDocplateCreateBasedOnTemplate, TDocplateData } from "../../../../documentor-core/domain/entities/docplate";
+import { TDocplateCreate, TDocplateCreateBasedOnTemplate, TDocplateData, TDocplateRevision, TDocplateRevisionCreate, TDocplateRevisionDelete, TDocplateRevisionUpdate } from "../../../../documentor-core/domain/entities/docplate";
 import { DocplateModuleEditor } from "../doc-editor/docplate.module.editor";
 import { GeneratorService } from "./generator.service";
 import { GlobalModalService } from "./global.modal.service";
@@ -22,7 +22,6 @@ export class DocplateService
     private docModulesEditorSubject: Subject<DocplateModuleEditor[]| undefined> = new Subject<DocplateModuleEditor[] | undefined>
     public docModulesEditor$: Observable<DocplateModuleEditor[]| undefined> = this.docModulesEditorSubject.asObservable();
 
-    private docplateModulesSnapshots: TDocplateModule[][] = [];
     private docModuleComponentsEditing: DocModuleComponentBase[];
     private repo: IRepositoryDocplate;
 
@@ -43,12 +42,12 @@ export class DocplateService
     private isDocplateUnsavedChangesSubject: Subject<boolean> = new Subject<boolean>
     public isDocplateUnsavedChanges$: Observable<boolean> = this.isDocplateUnsavedChangesSubject.asObservable();
 
-    private docplateGoBackOneSnapshot: Subject<TDocplate> = new Subject<TDocplate>
-    public docplateGoBackOneSnapshot$: Observable<TDocplate> = this.docplateGoBackOneSnapshot.asObservable();
-
     private docModuleEditorCurrent: DocplateModuleEditor | undefined;
     private docModuleEditorCurrentSubject: Subject<DocplateModuleEditor| undefined> = new Subject<DocplateModuleEditor | undefined>
     public docModuleEditorCurrent$: Observable<DocplateModuleEditor| undefined> = this.docModuleEditorCurrentSubject.asObservable();
+
+    private docplateEditingRevisionAddedSubject: Subject<TDocplateRevision> = new Subject<TDocplateRevision>;
+    public docplateEditingRevisionAdded$: Observable<TDocplateRevision> = this.docplateEditingRevisionAddedSubject.asObservable();
 
     private previewCurrent: Blob | undefined;
     private previewCurrentSubject: Subject<Blob | undefined> = new Subject<Blob | undefined>
@@ -57,7 +56,6 @@ export class DocplateService
     constructor(private generatorService: GeneratorService, private globalModalService: GlobalModalService)
     {
         this.docplateEditing = undefined;
-        this.docplateModulesSnapshots = [];
         this.docModuleComponentsEditing = [];
         const tokenLocalStorage = localStorage.getItem('token');
         this.repo = new RepositoryDocplateApi(environment.apiUrl, tokenLocalStorage);
@@ -82,7 +80,6 @@ export class DocplateService
     {
         this.docModuleEditorCurrent = undefined;
         this.docModulesEditorShowing = []
-        this.docplateModulesSnapshots = [];
         this.isDocplateUnsavedChanges = false;
         this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
 
@@ -200,9 +197,9 @@ export class DocplateService
         this.docModuleComponentRegisteredSubject.next(docModuleComponent);
     }
 
-    public saveDocplateEditing()
+    public applyDocplateChanges()
     {
-        if (this.docplateEditing && this.isDocplateUnsavedChanges)
+        if (this.docplateEditing)
         {
             for (let index = 0; index < this.docModulesEditor!.length; index++) {
                 if (this.docModulesEditor![index].docModuleComponent == undefined)
@@ -254,16 +251,41 @@ export class DocplateService
                 this.docModulesEditorShowingSubject.next(this.docModulesEditorShowing);
             }
 
-            const docplateUpdate: TDocplateUpdate = 
-            {
-              idDocplate: this.docplateEditing.id, 
-              name: this.docplateEditing.name, 
-              docplateModules: this.docplateEditing.docplateData.docplateModules
-            };
-      
             console.log('hier:');
             console.log(this.docplateEditing.docplateData.docplateModules);
-      
+        }
+    }
+
+    public saveDocplateChanges(): Observable<TDocplate | undefined>
+    {
+        if (this.docplateEditing)
+        {
+            const docplateUpdate: TDocplateUpdate = 
+            {
+                idDocplate: this.docplateEditing.id, 
+                name: this.docplateEditing.name, 
+                docplateModules: this.docplateEditing.docplateData.docplateModules
+            };
+
+            return this.update(docplateUpdate).pipe(map((result) => {
+                if (result == undefined)
+                {
+                    console.log("Error saving docplate");
+                }
+                else
+                {
+                    console.log("result:");
+                    console.log(result);
+                    this.isDocplateUnsavedChanges = false;
+                    this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
+                    this.docplateEditingEditedSubject.next(this.docplateEditing!);
+                    this.docplateEditingSavedSubject.next(this.docplateEditing!);
+                    this.docplateEditing = result;
+                }
+
+                return result;
+            }));
+
             this.update(docplateUpdate).subscribe((result: TDocplate | undefined) => {
                 if (result == undefined)
                 {
@@ -281,42 +303,10 @@ export class DocplateService
                 }
             });
         }
-    }
 
-    public saveSnapshotCurrent()
-    {
-        console.log("saveSnapshotcurrent");
-        const duplicate: TDocplateModule[] = structuredClone(this.docplateEditing!.docplateData.docplateModules);
-        this.docplateModulesSnapshots.push(duplicate);
-    }
-
-    public goBackOneSnapshot()
-    {
-        if (this.docplateEditing)
-        {
-            if (this.docplateModulesSnapshots.length > 0)
-            {
-                // console.log("goBackOneSnapshot");
-                const docplateModulesSnapshot: TDocplateModule[] = this.docplateModulesSnapshots[this.docplateModulesSnapshots.length - 1];
-
-                // console.log(structuredClone(this.docplateEditing!));
-                // console.log(structuredClone(this.docplateEditing!.docplateData.docplateModules));
-
-                this.docplateEditing.docplateData.docplateModules = docplateModulesSnapshot;
-
-                // console.log(structuredClone(this.docplateEditing!));
-                // console.log(structuredClone(this.docplateEditing!.docplateData.docplateModules));
-
-                this.docplateModulesSnapshots.pop();
-                this.docplateGoBackOneSnapshot.next(this.docplateEditing);
-                this.docplateEditingEditedSubject.next(this.docplateEditing!);
-            }
-        }
-    }
-
-    public getSnapshots(): TDocplateModule[][]
-    {
-        return this.docplateModulesSnapshots;
+        return new Observable(() => {
+            return undefined;
+        });
     }
 
     public emitEdited()
@@ -419,7 +409,7 @@ export class DocplateService
 
     public async createPreview(docplate: TDocplate)
     {
-        const result: Blob | undefined = await this.generatorService.getBlobPdf(docplate);
+        const result: Blob | undefined = await this.generatorService.getBlobPdf({ docplate: docplate });
         this.previewCurrent = result;
         this.previewCurrentSubject.next(this.previewCurrent);
     }
@@ -509,6 +499,11 @@ export class DocplateService
         this.docModulesEditorShowingSubject.next(this.docModulesEditorShowing);
     }
 
+    public emitRevisionAdded(revision: TDocplateRevision)
+    {
+        this.docplateEditingRevisionAddedSubject.next(revision);
+    }
+
     public getDocModulesEditorShowing() : DocplateModuleEditor[]
     {
         return this.docModulesEditorShowing;
@@ -547,6 +542,11 @@ export class DocplateService
         return false;
     }
 
+    public getIsUnsavedChanges()
+    {
+        return this.isDocplateUnsavedChanges;
+    }
+
     public createDocplate(docplateCreate: TDocplateCreate): Observable<TDocplate>
     {
         return from(this.repo.create(docplateCreate));
@@ -560,6 +560,24 @@ export class DocplateService
     public deleteDocplate(idDocplate: string) : Observable<boolean>
     {
         return from (this.repo.delete(idDocplate));
+    }
+
+    public createDocplateRevision(revisionCreate: TDocplateRevisionCreate)
+    {
+        return from(this.repo.createRevision(revisionCreate)).pipe(map((result) => {
+            this.docplateEditing?.revisions.push(result);
+            return result;
+        }));
+    }
+
+    public updateDocplateRevision(revisionUpdate: TDocplateRevisionUpdate)
+    {
+        return from(this.repo.updateRevision(revisionUpdate));
+    }
+
+    public deleteDocplateRevision(revisionDelete: TDocplateRevisionDelete)
+    {
+        return from(this.repo.deleteRevision(revisionDelete));
     }
 
     public getUidModuleComponentMapping()

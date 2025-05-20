@@ -116,7 +116,8 @@ export class DocplateModule implements TDocplateModule
     }
 }
 
-export type TDocplateModule = {
+export type TDocplateModule = 
+{
     uid: number;
     uidParent: number | undefined;
     uidModule: string;

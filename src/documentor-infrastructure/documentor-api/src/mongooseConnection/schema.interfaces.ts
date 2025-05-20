@@ -60,6 +60,10 @@ export interface ISchemaDocplateRevision
     description: string;
     revisionType: RevisionType;
     docplateData: ISchemaDocplateData;
+    date: Date;
+    index: number;
+    isSystemRevision: boolean;
+    isIncluded: boolean;
 }
 
 export interface ISchemaDocplateData

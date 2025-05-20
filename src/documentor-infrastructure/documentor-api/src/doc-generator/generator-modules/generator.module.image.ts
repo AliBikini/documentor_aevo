@@ -1,7 +1,7 @@
 import { FileChild, ImageRun, NumberValueElement, Paragraph, TextRun } from "docx";
 import { GeneratorModule } from "./generator.module";
 import axios from "axios";
-import { DocplateModule, TDocplate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
+import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { TextCommandoService } from "src/text-commando/text.commando.service";
 import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
 
@@ -12,9 +12,9 @@ export class GeneratorModuleImage extends GeneratorModule
     private width: number;
     private height: number;
 
-    constructor(docplateModule: TDocplateModule, docplate: TDocplate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplate);
+        super(docplateModule, docplateGenerate);
     }
 
     public getOrderInitialize(): number 

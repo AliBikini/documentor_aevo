@@ -1,5 +1,5 @@
 import { Request, Body, Controller, Get, Post, Param, UseGuards, Inject, NotFoundException, ConflictException, Logger, Res, StreamableFile} from '@nestjs/common';
-import { TDocplate } from '../../../../documentor-core/documentor-core';
+import { TDocplate, TDocplateGenerate, TDocplateRevision } from '../../../../documentor-core/documentor-core';
 import { GeneratorService } from './generator.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { IDocplateService } from 'src/docplate-data/idocplate.service';
@@ -13,9 +13,9 @@ export class GeneratorController {
   constructor(private readonly generatorService: GeneratorService, @Inject('IDocplateService')private docplateService: IDocplateService) {}
 
   @Post("docx")
-  async generateDocx(@Request() req: Request, @Res({ passthrough: true }) res: Response, @Body('docplate') docplate: TDocplate) {
+  async generateDocx(@Request() req: Request, @Res({ passthrough: true }) res: Response, @Body('docplateGenerate') docplateGenerate: TDocplateGenerate) {
       //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
-      const file: Buffer = await this.generatorService.createDoc(docplate);
+      const file: Buffer = await this.generatorService.createDoc(docplateGenerate);
 
       return new StreamableFile(file, {
         //type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -23,13 +23,10 @@ export class GeneratorController {
   }
 
   @Post("pdf")
-  async generatePdf(@Request() req: Request, @Res({ passthrough: true }) res: Response, @Body('docplate') docplate: TDocplate) {
+  async generatePdf(@Request() req: Request, @Res({ passthrough: true }) res: Response, @Body('docplateGenerate') docplateGenerate: TDocplateGenerate) {
       //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
 
-      Logger.debug('Body docplate:');
-      Logger.debug(docplate);
-
-      const file: Buffer = await this.generatorService.createDoc(docplate);
+      const file: Buffer = await this.generatorService.createDoc(docplateGenerate);
       const filePdf = await convertDocxToPdf(file, 'input.docx')
 
       return new StreamableFile(filePdf.buffer, {
@@ -37,40 +34,76 @@ export class GeneratorController {
       })
   }
 
-  @Get(":idDocplate/docx")
-  async generatePersistedDocx(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string) {
-      const docplate: TDocplate = await this.docplateService.get(idDocplate);
+  // @Get(":idDocplate/:idRevision/docx")
+  // async generatePersistedDOCX(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string, @Param('idRevision') idRevision: string) {
+  //     const docplate: TDocplate = await this.docplateService.get(idDocplate);
 
-      if (docplate == undefined)
-      {
-        throw new NotFoundException('Could not find docplate with given id');
-      }
+  //     if (docplate == undefined)
+  //     {
+  //       throw new NotFoundException('Could not find docplate with given id');
+  //     }
 
-      //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
+  //     let revisionToGenerate: TDocplateRevision | undefined = undefined;
 
-      const file: Buffer = await this.generatorService.createDoc(docplate);
+  //     for (let index = 0; index < docplate.revisions.length; index++) 
+  //     {
+  //       const revision = docplate.revisions[index];
+        
+  //       if (revision.id == idRevision)
+  //       {
+  //         revisionToGenerate = revision;
+  //         break;
+  //       }
+  //     }
 
-      return new StreamableFile(file, {
-        //type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      })
-  }
+  //     if (revisionToGenerate == undefined)
+  //     {
+  //       throw new NotFoundException('Could not find revision within docplate to generate');
+  //     }
 
-  @Get(":idDocplate/pdf")
-  async generatePersistedPdf(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string) {
-      const docplate: TDocplate = await this.docplateService.get(idDocplate);
+  //     //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
 
-      if (docplate == undefined)
-      {
-        throw new NotFoundException('Could not find docplate with given id');
-      }
+  //     const file: Buffer = await this.generatorService.createDoc(revisionToGenerate.docplateData, docplate);
 
-      //res.set({type: 'application/pdf'})
+  //     return new StreamableFile(file, {
+  //       //type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  //     })
+  // }
 
-      const file: Buffer = await this.generatorService.createDoc(docplate);
-      const filePdf = await convertDocxToPdf(file, 'input.docx')
+  //   @Get(":idDocplate/:idRevision/pdf")
+  // async generatePersistedPDF(@Request() req: any, @Res({ passthrough: true }) res: Response, @Param('idDocplate') idDocplate: string, @Param('idRevision') idRevision: string) {
+  //     const docplate: TDocplate = await this.docplateService.get(idDocplate);
 
-      return new StreamableFile(filePdf.buffer, {
-        //type: 'application/pdf'
-      })
-  }
+  //     if (docplate == undefined)
+  //     {
+  //       throw new NotFoundException('Could not find docplate with given id');
+  //     }
+
+  //     let revisionToGenerate: TDocplateRevision | undefined = undefined;
+
+  //     for (let index = 0; index < docplate.revisions.length; index++) 
+  //     {
+  //       const revision = docplate.revisions[index];
+        
+  //       if (revision.id == idRevision)
+  //       {
+  //         revisionToGenerate = revision;
+  //         break;
+  //       }
+  //     }
+
+  //     if (revisionToGenerate == undefined)
+  //     {
+  //       throw new NotFoundException('Could not find revision within docplate to generate');
+  //     }
+
+  //     //res.set({type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
+
+  //     const file: Buffer = await this.generatorService.createDoc(revisionToGenerate.docplateData, docplate);
+  //     const filePdf = await convertDocxToPdf(file, 'input.docx')
+
+  //     return new StreamableFile(filePdf.buffer, {
+  //       //type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  //     })
+  // }
 }

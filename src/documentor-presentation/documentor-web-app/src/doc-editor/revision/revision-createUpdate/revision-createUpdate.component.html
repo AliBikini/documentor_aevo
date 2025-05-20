@@ -1,0 +1,83 @@
+<div class="modal-header">
+    <h4 *ngIf="!revisionToEdit" lass="modal-title" id="modal-basic-title">Revisie Aanmaken</h4>
+    <h4 *ngIf="revisionToEdit" lass="modal-title" id="modal-basic-title">Revisie Bewerken</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalActive.dismiss()"></button>
+</div>
+    <div class="modal-body">
+
+    <div *ngIf="fg">
+        <form [formGroup]="fg!">
+            <div class="row">
+                <div class="col-2">
+                    <label class="form-label" for="fcRevisionNumber">Nummer</label>
+                    <input class="form-control" id="fcRevisionNumber" type="number" step="0.1" formControlName="fcRevisionNumber">
+                    <div *ngIf="fcRevisionNumber?.invalid && (fcRevisionNumber?.dirty || fcRevisionNumber?.touched)" class="alert alert-danger">
+                        <div *ngIf="fcRevisionNumber?.errors?.['required']">Revisie nummer is verplicht.</div>
+                        <div *ngIf="fcRevisionNumber?.errors?.['validNumber']">Revisie nummer heeft een verkeerde formaat.</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="fcType">Type</label>
+                    <select class="form-select" id="fcType" aria-label="Default select example" formControlName="fcType">
+                        <option value="0">Concept</option>
+                        <option value="1">Definitief</option>
+                    </select>
+
+                </div>
+
+                <div class="col">
+
+                </div>
+
+            </div>
+
+            <div class="row mt-2">
+                <div class="col">
+                    <label class="form-label" for="fcDescription">Beschrijving</label>
+                    <textarea class="form-control" id="fcDescription" type="text" formControlName="fcDescription"></textarea>
+                    <div *ngIf="fcDescription?.invalid && (fcDescription?.dirty || fcDescription?.touched)" class="alert alert-danger">
+                        <div *ngIf="fcDescription?.errors?.['required']">Beschrijving is verplicht.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-check form-switch mt-3">
+                        <label class="form-label" for="fcIsIncluded">Toevoegen aan revisie tabel</label>
+                        <input class="form-check-input" id="fcIsIncluded" formControlName="fcIsIncluded" type="checkbox" role="switch" id="flexSwitchCheckDefault">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col">
+                    <button *ngIf="!revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid"><i class="bi bi-plus-circle"></i> Maak aan</button>
+                    <button *ngIf="revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid"><i class="bi bi-floppy"></i> Update</button>
+                    <button *ngIf="revisionToEdit" type="button" class="btn btn-danger ms-2" (click)="deleteModal(deleteRevisionModal)"><i class="bi bi-trash"></i> Verwijder</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    </div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modalActive.close()">Sluit</button>
+</div>
+
+<ng-template #deleteRevisionModal let-modal>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Revisie Verwijderen</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+
+        <p>Weet u het zeker dat u de revisie wilt verwijderen? Dit kan niet ongedaan worden.</p>
+
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-danger" (click)="delete()"><i class="bi bi-trash"></i> Verwijder</button>
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">Annuleer</button>
+	</div>
+</ng-template>
+

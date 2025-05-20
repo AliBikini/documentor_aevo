@@ -11,10 +11,12 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { GlobalModalService } from '../../services/global.modal.service';
 import { ReqBrowserComponent } from '../../req-browser/req-browser.component';
+import { RevisionBrowserComponent } from '../revision/revision-browser/revision-browser.component';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-doc-editor-bar',
-  imports: [NgIf, NgClass, PdfViewerModule, ReqBrowserComponent],
+  imports: [NgIf, NgClass, PdfViewerModule, ReqBrowserComponent, RevisionBrowserComponent],
   providers: [ProjectService, TemplateService, GeneratorService],
   templateUrl: './doc-editor-bar.component.html',
   styleUrl: './doc-editor-bar.component.css'
@@ -27,13 +29,12 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   public template: TTemplate | undefined;
   private subProject: Subscription | undefined;
   private subTemplate: Subscription | undefined;
-  public docplateModuleSnapshots: TDocplateModule[][] = [];
   public pdfSrc: string = '';
   public isUnsavedChanges: boolean = false;
 
   private modalService = inject(NgbModal);
 
-  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService)
+  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService, private toastService: ToastService)
   {
   }
 
@@ -68,19 +69,12 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
       this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
         this.isUnsavedChanges = result;
       });
-
-      this.docplateModuleSnapshots = this.docplateService.getSnapshots();
     }
   }
 
   ngOnInit(): void 
   {
 
-  }
-
-  public undoDocplate(): void
-  {
-    this.docplateService.goBackOneSnapshot();
   }
 
   public redoDocplate(): void
@@ -97,7 +91,17 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   public saveDocplate() : void
   {
-    this.docplateService.saveDocplateEditing();
+    this.docplateService.applyDocplateChanges();
+    this.docplateService.saveDocplateChanges().subscribe((result) => {
+      if (result != undefined)
+      {
+        this.toastService.showToast({text: 'Docplate is opgeslagen'})
+      }
+      else
+      {
+        this.toastService.showToast({text: 'Er is iets mis gegaan met het opslaan van de docplate!', classname: 'bg-danger'})
+      }
+    });
   }
 
   public goBack()
@@ -139,7 +143,7 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
     }
 
     const docplate = this.docplateService.getDocplatePreview();
-    this.generatorService.downloadDocx(docplate);
+    this.generatorService.downloadDocx({ docplate: docplate });
   }
 
   public createPreview()

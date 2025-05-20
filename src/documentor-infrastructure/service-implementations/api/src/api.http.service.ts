@@ -61,6 +61,19 @@ export class ApiHttpService
         return result.data as T;
     }
 
+    public async put<T>(endPoint: string, token?: string | null, data?: any): Promise<T> {
+        const endPointTotal = this.apiUrl + "/" + endPoint;
+
+        const result: AxiosResponse = await axios.put(endPointTotal, data, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token,
+            },
+        });
+
+        return result.data as T;
+    }
+
     public async delete<T>(endPoint: string, token?: string | null): Promise<T> {
         const endPointTotal = this.apiUrl + "/" + endPoint;
 

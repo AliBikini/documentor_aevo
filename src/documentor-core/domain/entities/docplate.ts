@@ -37,16 +37,30 @@ export type TDocplateData = {
     docplateModules: TDocplateModule[];
 }
 
+export type TDocplateGenerate = {
+    docplate: TDocplate;
+    revision?: TDocplateRevision;
+}
+
 export type TDocplateMetaData = {
     title: string;
 }
 
 export type TDocplateRevision = {
     id: string;
+    index: number;
+    date: Date;
+    revisionType: RevisionType;
+    isSystemRevision: boolean;
     code: string;
     description: string;
-    revisionType: RevisionType;
+    isIncluded: boolean;
     docplateData: TDocplateData;
+}
+
+export interface TDocplateSubRevision extends TDocplateRevision
+{
+    revisionParent: TDocplateRevision;
 }
 
 export type TDocplateRevisionCreate = {
@@ -54,10 +68,19 @@ export type TDocplateRevisionCreate = {
     code: string;
     description: string;
     revisionType: RevisionType;
+    isIncluded: boolean;
 }
 
 export type TDocplateRevisionUpdate = {
+    idDocplate: string;
+    idRevision: string;
     code: string;
     description: string;
     revisionType: RevisionType;
+    isIncluded: boolean;
+}
+
+export type TDocplateRevisionDelete = {
+    idDocplate: string;
+    idRevision: string;
 }

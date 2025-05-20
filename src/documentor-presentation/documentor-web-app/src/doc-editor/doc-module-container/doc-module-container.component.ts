@@ -18,6 +18,7 @@ import { DocModuleAbsentComponent } from '../doc-modules/doc-module-absent/doc-m
 import { DocModuleTocComponent } from '../doc-modules/doc-module-toc/doc-module-toc.component';
 import { DocModuleCoverComponent } from '../doc-modules/doc-module-cover/doc-module-cover.component';
 import { DocModuleReqIndexComponent } from '../doc-modules/doc-module-req-index/doc-module-req-index.component';
+import { DocModuleRevisionTableComponent } from '../doc-modules/doc-module-revision-table/doc-module-revision-table.component';
 
 @Component({
   selector: 'app-doc-module-container',
@@ -30,7 +31,8 @@ import { DocModuleReqIndexComponent } from '../doc-modules/doc-module-req-index/
     DocModuleAbsentComponent,
     DocModuleTocComponent,
     DocModuleCoverComponent,
-    DocModuleReqIndexComponent
+    DocModuleReqIndexComponent,
+    DocModuleRevisionTableComponent
   ],
   templateUrl: './doc-module-container.component.html',
   styleUrl: './doc-module-container.component.css'

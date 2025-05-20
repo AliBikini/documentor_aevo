@@ -7,6 +7,7 @@ import { Document, Packer, Paragraph, ImageRun, HorizontalPositionRelativeFrom, 
 import * as fs from "fs";
 import { Logger } from "@nestjs/common";
 import { TTextSliceBookmark } from "./text-preparer/text.preparer.service";
+import { TDocplateData, TDocplateGenerate } from "../../../../documentor-core/domain/entities/docplate";
 
 export class GeneratorJob
 {
@@ -16,18 +17,26 @@ export class GeneratorJob
     {
     }
 
-    public async generateDocument(docplate: TDocplate) : Promise<Buffer>
+    public async generateDocument(docplateGenerate: TDocplateGenerate) : Promise<Buffer>
     {
         this.bookmarks = [];
-        this.sortDocModules(docplate.docplateData.docplateModules);
 
-        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplate.docplateData.docplateModules);
+        let docplateData = docplateGenerate.docplate.docplateData;
+
+        if (docplateGenerate.revision)
+        {
+            docplateData = docplateGenerate.revision.docplateData;
+        }
+
+        this.sortDocModules(docplateData.docplateModules);
+
+        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplateData.docplateModules);
         const generatorModules: GeneratorModule[] = [];
 
         for (let index = 0; index < docModulesHierarchy.length; index++) 
         {
             const docModuleHierarchy = docModulesHierarchy[index];
-            const generatorModulesFromHierarchy: GeneratorModule[] = this.createGeneratorModules(docModuleHierarchy, docplate);
+            const generatorModulesFromHierarchy: GeneratorModule[] = this.createGeneratorModules(docModuleHierarchy, docplateGenerate);
             generatorModules.push(...generatorModulesFromHierarchy);
         }
 
@@ -36,7 +45,7 @@ export class GeneratorJob
 
         const doc = new Document({
             creator: "Generator",
-            title: docplate.name,
+            title: docplateData.metaData.title,
             description: "This document was generated",
 
             styles: {
@@ -236,17 +245,17 @@ export class GeneratorJob
         }
     }
 
-    private createGeneratorModules(docModuleHierarchy: TDocModuleHierarchy, docplate: TDocplate): GeneratorModule[]
+    private createGeneratorModules(docModuleHierarchy: TDocModuleHierarchy, docplateGenerate: TDocplateGenerate): GeneratorModule[]
     {
         const generatorModules: GeneratorModule[] = [];
-        const generatorModule: GeneratorModule = this.generatorModuleFactoryService.createGeneratorModule(docModuleHierarchy.docModule, docplate);
+        const generatorModule: GeneratorModule = this.generatorModuleFactoryService.createGeneratorModule(docModuleHierarchy.docModule, docplateGenerate);
 
         generatorModules.push(generatorModule);
 
         for (let index = 0; index < docModuleHierarchy.children.length; index++) 
         {
             const element = docModuleHierarchy.children[index];
-            const generatorModulesChildren = this.createGeneratorModules(element, docplate);
+            const generatorModulesChildren = this.createGeneratorModules(element, docplateGenerate);
             generatorModules.push(...generatorModulesChildren);
         }
 
