@@ -1,9 +1,11 @@
 import { Body, Controller, Delete, Get, Inject, Logger, NotFoundException, Param, Post, Put, Request, UseGuards } from '@nestjs/common';
-import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision, TDtoModuleUidList, TDocplateRevisionUpdate } from '../../../../documentor-core/documentor-core';
+import { TDocplateCreate, TDocplate, TTemplate, TDocplateCreateBasedOnTemplate, TDocplateUpdate, TDocplateRevisionCreate, TDocplateRevision, TDtoModuleUidList, TDocplateRevisionUpdate, TRequirement, TDocplateCommando } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { ITemplateService } from 'src/template-data/itemplate.service';
 import { GeneratorService } from 'src/doc-generator/generator.service';
+import { TextCommandoService } from 'src/text-commando/text.commando.service';
+import { IRequirementService } from 'src/requirement-data/irequirement.service';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('docplate')
@@ -11,6 +13,8 @@ export class DocplateController {
   constructor(@Inject('IDocplateService')private readonly docplateService: IDocplateService,
               @Inject('ITemplateService')private readonly templateService: ITemplateService,
               private readonly generatorService: GeneratorService,
+              private readonly textCommandoService: TextCommandoService,
+              @Inject('IRequirementService')private readonly requirementService: IRequirementService
             ) 
   {}
 
@@ -78,9 +82,116 @@ export class DocplateController {
     return result;
   }
 
-  @Get('/modules')
-  async getValidModules(@Request() req: any) : Promise<TDtoModuleUidList>
+  @Get('req/:idReq')
+  async getAllContainingReq(@Request() req: any, @Param('idReq') idReq: string): Promise<TDocplate[]>
   {
-    return this.generatorService.getValidUidModules();
+    const reqResult: TRequirement | undefined = await this.requirementService.get(idReq);
+
+    if (!reqResult)
+    {
+      throw new NotFoundException('Could not find requirement');
+    }
+
+    const reqsAll = await this.requirementService.getAllFromProject(reqResult.project.id);
+    const docplatesAll = await this.docplateService.getAll();
+
+    const docplatesProject: TDocplate[] = [];
+
+    for (let index = 0; index < docplatesAll.length; index++) 
+    {
+      const element = docplatesAll[index];
+
+      if (element.idProject == reqResult.project.id)
+      {
+        docplatesProject.push(element);
+      }
+    }
+
+    const docplatesContainingReq: TDocplate[] = [];
+
+    for (let index = 0; index < docplatesProject.length; index++) 
+    {
+      const docplateInProject = docplatesProject[index];
+      const reqsInDocplate: TRequirement[] = await this.getAllReqsInDocplate(docplateInProject, reqsAll);
+
+      for (let iReq = 0; iReq < reqsInDocplate.length; iReq++) 
+      {
+        const req = reqsInDocplate[iReq];
+
+        if (req.id == reqResult.id)
+        {
+          docplatesContainingReq.push(docplateInProject);
+        }
+      }
+    }
+
+    return docplatesContainingReq;
+  }
+
+  @Get(':idDocplate/reqs')
+  async getAllReqsInDocplateRequest(@Request() req: any, @Param('idDocplate') idDocplate: string): Promise<TRequirement[]>
+  {
+    const docplateResult = await this.docplateService.get(idDocplate);
+
+    if (!docplateResult)
+    {
+      throw new NotFoundException('Could not find docplate');
+    }
+
+    const reqsAll = await this.requirementService.getAllFromProject(docplateResult.idProject);
+
+    return await this.getAllReqsInDocplate(docplateResult, reqsAll);
+  }
+
+  private async getAllReqsInDocplate(docplate: TDocplate, reqsAll: TRequirement[]): Promise<TRequirement[]>
+  {
+    const generatorJob = await this.generatorService.createJob({ docplate: docplate });
+    const docplateCommandosReq: TDocplateCommando[] = [];
+
+    for (let index = 0; index < generatorJob.getGeneratorModules().length; index++) 
+    {
+      const generatorModule = generatorJob.getGeneratorModules()[index];
+      const docplateCommandos = generatorModule.getCommandosInModule();
+
+      for (let iCommando = 0; iCommando < docplateCommandos.length; iCommando++) 
+      {
+        const docplateCommando = docplateCommandos[iCommando];
+
+        if (docplateCommando.commandoPath.length >= 2)
+        {
+          if (docplateCommando.commandoPath[1] == 'req')
+          {
+            docplateCommandosReq.push(docplateCommando);
+          }
+        }
+      }
+    }
+
+    const reqsInDoc: TRequirement[] = [];
+
+    for (let index = 0; index < docplateCommandosReq.length; index++) 
+    {
+      const docplateCommandoReq = docplateCommandosReq[index];
+
+      let req: TRequirement | undefined = undefined;
+
+      for (let iReqsAll = 0; iReqsAll < reqsAll.length; iReqsAll++) 
+      {
+        const element = reqsAll[iReqsAll];
+        
+        if (element.id == docplateCommandoReq.commandoPath[2])
+        {
+          req = element;
+          break;
+        }
+      }
+
+      if (req)
+      {
+        reqsInDoc.push(req);
+      }
+    }
+
+    return reqsInDoc;
   }
 }

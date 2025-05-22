@@ -4,15 +4,16 @@ import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateM
 import { TextPreparerService } from "../text-preparer/text.preparer.service";
 import { Logger } from "@nestjs/common";
 import { RevisionType } from "../../../../../documentor-core/domain/entities/enums";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
 
 export class GeneratorModuleRevisionTable extends GeneratorModule
 {
     private headingNumber: number;
     private revisionsIncluded: TDocplateRevision[];
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number {
@@ -28,24 +29,25 @@ export class GeneratorModuleRevisionTable extends GeneratorModule
         this.headingNumber = docplateModule.getValue('headingNumber', 1);
 
         this.revisionsIncluded = [];
+        let indexRevisionMax = Number.POSITIVE_INFINITY;
 
-        if (!this.docplateGenerate.revision)
+        if (this.docplateGenerate.revision)
         {
-            this.revisionsIncluded = this.docplateGenerate.docplate.revisions;
+            indexRevisionMax = this.docplateGenerate.revision.index;
         }
-        else
+
+        for (let index = 0; index < this.docplateGenerate.docplate.revisions.length; index++) 
         {
-            for (let index = 0; index < this.docplateGenerate.docplate.revisions.length; index++) 
+            const revision = this.docplateGenerate.docplate.revisions[index];
+            
+            if (revision.isIncluded && revision.index <= indexRevisionMax)
             {
-                const revision = this.docplateGenerate.docplate.revisions[index];
-                
-                if (revision.isIncluded && revision.index <= this.docplateGenerate.revision.index)
-                {
-                    this.revisionsIncluded.push(revision);
-                }
+                this.revisionsIncluded.push(revision);
             }
         }
     }
+
+    private getHighest
 
     public async generate(): Promise<FileChild[]> 
     {

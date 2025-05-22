@@ -23,6 +23,47 @@ export class TextPreparerService
 
     public async sliceAndPrepareText(text: string, isHtml: boolean): Promise<TTextSlice[]>
     {
+        // let textSlices: TTextSlice[] = [];
+
+        // if (isHtml)
+        // {
+        //     textSlices.push(...this.htmlTextSlicer.sliceText(text));
+        // }
+        // else
+        // {
+        //     textSlices.push({text: text, break: 0, isBold: false, isItalic: false});
+        // }
+
+        // const textSlicesSlicedByCommandos: TTextSlice[] = [];
+
+        // for (let index = 0; index < textSlices.length; index++) 
+        // {
+        //     const textSlicesSliced = this.textUtil.sliceTextSliceByOpenAndCloseSyntax(textSlices[index], CommandoOpen, CommandoClose);
+        //     textSlicesSlicedByCommandos.push(...textSlicesSliced);
+        // }
+
+        // for (let index = 0; index < textSlicesSlicedByCommandos.length; index++) 
+        // {
+        //     const textSlice = textSlicesSlicedByCommandos[index];
+        //     textSlice.text = await this.getPreparedText(textSlice.text);
+        // }
+
+        // const textSlicesSlicedByBookmarks: TTextSlice[] = [];
+
+        // for (let index = 0; index < textSlicesSlicedByCommandos.length; index++) 
+        // {
+        //     const textSlicesSliced = this.bookmarkTextHandler.handleBookmarksInTextSlice(textSlicesSlicedByCommandos[index]);
+        //     textSlicesSlicedByBookmarks.push(...textSlicesSliced);
+        // }
+
+        // return textSlicesSlicedByBookmarks;
+
+        const textSlices = await this.sliceText(text, isHtml);
+        return await this.prepareTextSlices(textSlices);;
+    }
+
+    public async sliceText(text: string, isHtml: boolean): Promise<TTextSlice[]>
+    {
         let textSlices: TTextSlice[] = [];
 
         if (isHtml)
@@ -42,28 +83,29 @@ export class TextPreparerService
             textSlicesSlicedByCommandos.push(...textSlicesSliced);
         }
 
-        for (let index = 0; index < textSlicesSlicedByCommandos.length; index++) 
+        return textSlicesSlicedByCommandos;
+    }
+
+    public async prepareTextSlices(textSlices: TTextSlice[]): Promise<TTextSlice[]>
+    {
+        for (let index = 0; index < textSlices.length; index++) 
         {
-            const textSlice = textSlicesSlicedByCommandos[index];
-            textSlice.text = await this.prepareText(textSlice.text);
+            const textSlice = textSlices[index];
+            textSlice.text = await this.getPreparedText(textSlice.text);
         }
 
         const textSlicesSlicedByBookmarks: TTextSlice[] = [];
 
-        for (let index = 0; index < textSlicesSlicedByCommandos.length; index++) 
+        for (let index = 0; index < textSlices.length; index++) 
         {
-            const textSlicesSliced = this.bookmarkTextHandler.handleBookmarksInTextSlice(textSlicesSlicedByCommandos[index]);
+            const textSlicesSliced = this.bookmarkTextHandler.handleBookmarksInTextSlice(textSlices[index]);
             textSlicesSlicedByBookmarks.push(...textSlicesSliced);
         }
-
-        Logger.debug('--->');
-        Logger.debug(textSlicesSlicedByBookmarks);
-        Logger.debug('<--');
 
         return textSlicesSlicedByBookmarks;
     }
 
-    public async prepareText(text: string) : Promise<string>
+    public async getPreparedText(text: string) : Promise<string>
     {
         return await this.textCommandoService.handleCommandos(text);
     }

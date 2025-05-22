@@ -1,0 +1,153 @@
+<div class="modal-header">
+    <h4 *ngIf="!reqToEdit" lass="modal-title" id="modal-basic-title">Eis Aanmaken</h4>
+    <h4 *ngIf="reqToEdit" lass="modal-title" id="modal-basic-title">Eis bewerken: <strong>{{reqToEdit.code}}</strong> </h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalActive.dismiss()"></button>
+</div>
+    <div class="modal-body">
+
+    <div *ngIf="fg">
+        <form [formGroup]="fg!">
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="fcCode">Code</label>
+                    <input class="form-control" id="fcCode" type="text" formControlName="fcCode">
+                    <div *ngIf="fcCode?.invalid && (fcCode?.dirty || fcCode?.touched)" class="alert alert-danger">
+                        <div *ngIf="fcCode?.errors?.['required']">Code is verplicht.</div>
+                    </div>
+                </div>
+                <div class="col-8">
+                    <label class="form-label" for="fcTitle">Titel</label>
+                    <input class="form-control" id="fcTitle" type="text" formControlName="fcTitle">
+                    <div *ngIf="fcTitle?.invalid && (fcTitle?.dirty || fcTitle?.touched)" class="alert alert-danger">
+                        <div *ngIf="fcTitle?.errors?.['required']">Titel is verplicht.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="fcDesc">Beschrijving</label>
+                    <textarea class="form-control" id="fcDesc" type="text" formControlName="fcDesc"></textarea>
+                    <div *ngIf="fcDesc?.invalid && (fcDesc?.dirty || fcDesc?.touched)" class="alert alert-danger">
+                        <div *ngIf="fcDesc?.errors?.['required']">Beschrijving is verplicht.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div ngbAccordion class="mt-3" *ngIf="reqsAllHierarchy">
+                <div ngbAccordionItem [collapsed]="true">
+                    <h2 ngbAccordionHeader>
+                        <button ngbAccordionButton>
+                            <h5 *ngIf="reqParentSelected">Bovenliggende eis: <strong>{{reqParentSelected.code}}</strong></h5>
+                            <h5 *ngIf="!reqParentSelected">Bovenliggende eis: geen</h5>
+                        </button>
+                    </h2>
+                    <div ngbAccordionCollapse>
+                        <div ngbAccordionBody>
+                            <ng-template>
+                                <div>
+                                    <div>
+                                        <a class="btn btn-link paragraph" (click)="removeReqParent()" [class.treeSelected]="!reqParentSelected">
+                                            Geen
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="m-2">
+                                            <div class="row mt-2">
+                                                <div class="col">
+                                                    <div *ngIf="reqsAll.length > 0">
+                                                        <ul class="tree">
+                                                            <ng-container
+                                                                *ngFor="let reqHierarchy of reqsAllHierarchy"
+                                                                [ngTemplateOutlet]="treeNode"
+                                                                [ngTemplateOutletContext]="{ $implicit: reqHierarchy }">
+                                                            </ng-container>
+                                                        </ul>
+                                                    </div>
+                                                    <div *ngIf="reqsAll.length == 0">
+                                                        <p>Geen eisen gekoppeld aan dit project</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                            
+                                    <div class="col-9 border-start me-3">
+                                        <div *ngIf="reqParentSelected">
+
+                                        </div>
+                                        <div *ngIf="!reqParentSelected">
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col">
+                    <button *ngIf="!reqToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid" [disabled]="isLoading"><i class="bi bi-plus-circle"></i> Maak aan</button>
+                    <button *ngIf="reqToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid" [disabled]="isLoading"><i class="bi bi-floppy"></i> Update</button>
+                    <button *ngIf="reqToEdit" type="button" class="btn btn-danger ms-2" (click)="deleteModal(deleteReqModal)" [disabled]="isLoading"><i class="bi bi-trash"></i> Verwijder</button>
+                </div>
+                <div class="col">
+                    <div *ngIf="isLoading" class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    </div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modalActive.close()">Sluit</button>
+</div>
+
+<ng-template #deleteReqModal let-modal>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Eis Verwijderen</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+
+        <p>Weet u het zeker dat u de eis wilt verwijderen? Dit kan niet ongedaan worden.</p>
+
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-danger" (click)="delete()" [disabled]="isLoading"><i class="bi bi-trash"></i> Verwijder</button>
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()" [disabled]="isLoading">Annuleer</button>
+	</div>
+</ng-template>
+
+<ng-template #treeNode let-reqHierarchy>
+    
+    <span class="toggle"></span>
+    <li>
+        <div>
+            <a class="btn btn-link paragraph" (click)="selectReqParent(reqHierarchy.req)"
+            [class.treeSelected]="reqHierarchy.req.id == reqParentSelected?.id"
+            >
+                {{reqHierarchy.req.code}}
+            </a>
+        </div>
+    
+        <ng-container *ngIf="reqHierarchy.reqsChildren">
+            <ul>
+                <ng-container
+                    *ngFor="let reqChild of reqHierarchy.reqsChildren"
+                    [ngTemplateOutlet]="treeNode"
+                    [ngTemplateOutletContext]="{ $implicit: reqChild }">
+                </ng-container>
+            </ul>
+        </ng-container>
+    </li>
+
+</ng-template>
+

@@ -5,6 +5,7 @@ import { TCommandoMappingFunction, TCommandoText } from "./text.commando.service
 import { BookmarkClose, BookmarkIdSplit, BookmarkOpen } from "src/syntax.constants";
 import { TRequirement } from "../../../../documentor-core/documentor-core";
 import { GeneratorJob } from "src/doc-generator/generator.job";
+import { GeneratorService } from "src/doc-generator/generator.service";
 
 export class TextCommandoFunctions
 {

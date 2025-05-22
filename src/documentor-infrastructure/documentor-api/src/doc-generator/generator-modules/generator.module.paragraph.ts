@@ -11,9 +11,9 @@ export class GeneratorModuleParagraph extends GeneratorModule
     private headingNumber: number;
     private isPageBreak: boolean;
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number 
@@ -30,12 +30,13 @@ export class GeneratorModuleParagraph extends GeneratorModule
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
-        const text: string = docModule.getValue("text");
-
-        this.text = await this.textPreparerService.prepareText(text);
+        const textValue: string = docModule.getValue("text");
+        this.text = await this.textPreparerService.getPreparedText(textValue);
 
         this.headingNumber = docModule.getValue("heading", 1);
         this.isPageBreak = docModule.getValue("isPageBreak", false);
+
+        await this.createCommandosInModule(textValue);
     }
 
     public async generate(): Promise<FileChild[]> 

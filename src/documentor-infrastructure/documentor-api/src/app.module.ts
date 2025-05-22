@@ -24,6 +24,8 @@ import { TextCommandoService } from './text-commando/text.commando.service';
 import { TextCommandoController } from './text-commando/text.commando.controller';
 import { GeneratorModuleFactoryService } from './doc-generator/generator-module-factory';
 import { TextPreparerService } from './doc-generator/text-preparer/text.preparer.service';
+import { RequirementServiceSql } from './requirement-data/requirement.service.sql';
+import { ProjectServiceSql } from './project-data/project.service.sql';
 
 @Module({
   imports: [
@@ -62,10 +64,10 @@ import { TextPreparerService } from './doc-generator/text-preparer/text.preparer
     GeneratorModuleFactoryService,
     GeneratorService, 
     {provide: 'IUserService', useClass: UserServiceSQL},
-    {provide: 'IRequirementService', useClass: RequirementServiceMemory},
+    {provide: 'IRequirementService', useClass: RequirementServiceSql},
     {provide: 'ITemplateService', useClass: TemplateServiceMongo},
     {provide: 'IDocplateService', useClass: DocplateServiceMongo},
-    {provide: 'IProjectService', useClass: ProjectServiceMemory},
+    {provide: 'IProjectService', useClass: ProjectServiceSql},
   ]
 })
 export class AppModule {}

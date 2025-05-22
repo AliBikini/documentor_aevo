@@ -8,7 +8,7 @@ import { RequirementService } from '../../../services/requirement/requirement.se
 @Component({
   selector: 'app-text-area',
   imports: [NgxEditorModule, FormsModule],
-  providers: [RequirementService],
+  providers: [],
   templateUrl: './text-area.component.html',
   styleUrl: './text-area.component.css'
 })

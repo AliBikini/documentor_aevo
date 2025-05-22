@@ -24,7 +24,8 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
     this.dataValueDesignChoices = this.createDataValue(this.keyDesignChoices, <TDesignChoice[]>[{
       designChoice: '',
       motivation: '',
-      number: ''
+      number: '',
+      reqReference: ''
     }]);
 
     this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.getHeadingNumber());
@@ -37,7 +38,8 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
     this.designChoices.push({ 
       designChoice: '',
       motivation: '',
-      number: ''
+      number: '',
+      reqReference: '',
      });
 
      this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
@@ -50,7 +52,7 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public onUpdateEditorContent(textAreaComponent: TextAreaComponent, designChoice: TDesignChoice, valueChanged: 'number' | 'designChoice' | 'motivation')
+  public onUpdateEditorContent(textAreaComponent: TextAreaComponent, designChoice: TDesignChoice, valueChanged: 'number' | 'designChoice' | 'motivation' | 'reqReference')
   {
     switch (valueChanged) {
       case 'number':
@@ -61,6 +63,9 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
         break;
       case 'motivation':
         designChoice.motivation = textAreaComponent.html!;
+        break;
+      case 'reqReference':
+        designChoice.reqReference = textAreaComponent.html!;
         break;
     
       default:
@@ -100,4 +105,5 @@ export type TDesignChoice =
   number: string;
   designChoice: string;
   motivation: string;
+  reqReference: string;
 }

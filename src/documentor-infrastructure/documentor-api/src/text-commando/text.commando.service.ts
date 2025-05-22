@@ -95,11 +95,11 @@ export class TextCommandoService
             const commandoText = commandosText[index];
             Logger.debug('commandoText:');
             Logger.debug(commandoText);
-            let commandoMapping = this.getCommandoMappingByCommandoId(commandoText.commandoText, commandoMappings);
+            let commandoMapping = this.getCommandoMappingByCommandoPath(commandoText.commandoPath, commandoMappings);
 
             if (!commandoMapping)
             {
-                commandoMapping = this.getCommandoMappingByCommandoPath(commandoText.commandoPath, commandoMappings);
+                //commandoMapping = this.getCommandoMappingByCommandoPath(commandoText.commandoPath, commandoMappings);
 
                 if (!commandoMapping)
                 {
@@ -153,20 +153,20 @@ export class TextCommandoService
         return undefined;
     }
 
-    public getCommandoMappingByCommandoId(id: string, commandoMappings: TCommandoMapping[]) : TCommandoMapping | undefined
-    {
-        for (let index = 0; index < commandoMappings.length; index++) 
-        {
-            const commandoMapping = commandoMappings[index];
+    // public getCommandoMappingByCommandoId(id: string, commandoMappings: TCommandoMapping[]) : TCommandoMapping | undefined
+    // {
+    //     for (let index = 0; index < commandoMappings.length; index++) 
+    //     {
+    //         const commandoMapping = commandoMappings[index];
             
-            if (commandoMapping.commando.commandoId == id)
-            {
-                return commandoMapping;
-            }
-        }
+    //         if (commandoMapping.commando.commandoId == id)
+    //         {
+    //             return commandoMapping;
+    //         }
+    //     }
 
-        return undefined;
-    }
+    //     return undefined;
+    // }
 
     public sliceTextSliceByCommandos(textSlice: TTextSlice): TTextSlice[]
     {

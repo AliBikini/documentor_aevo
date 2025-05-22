@@ -12,40 +12,46 @@ import { TDocplateData, TDocplateGenerate } from "../../../../documentor-core/do
 export class GeneratorJob
 {
     private bookmarks: TTextSliceBookmark[];
+    private docplateDataToGenerate: TDocplateData;
+    private fileChildren: FileChild[];
+    private generatorModules: GeneratorModule[];
 
     constructor(private generatorModuleFactoryService: GeneratorModuleFactoryService)
     {
     }
 
-    public async generateDocument(docplateGenerate: TDocplateGenerate) : Promise<Buffer>
+    public async prepareJob(docplateGenerate: TDocplateGenerate) : Promise<void>
     {
         this.bookmarks = [];
-
-        let docplateData = docplateGenerate.docplate.docplateData;
+        this.docplateDataToGenerate = docplateGenerate.docplate.docplateData;
 
         if (docplateGenerate.revision)
         {
-            docplateData = docplateGenerate.revision.docplateData;
+            this.docplateDataToGenerate = docplateGenerate.revision.docplateData;
         }
 
-        this.sortDocModules(docplateData.docplateModules);
+        this.sortDocModules(this.docplateDataToGenerate.docplateModules);
 
-        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(docplateData.docplateModules);
-        const generatorModules: GeneratorModule[] = [];
+        const docModulesHierarchy: TDocModuleHierarchy[] = this.createDocModuleHierarchy(this.docplateDataToGenerate.docplateModules);
+        this.generatorModules = [];
 
         for (let index = 0; index < docModulesHierarchy.length; index++) 
         {
             const docModuleHierarchy = docModulesHierarchy[index];
             const generatorModulesFromHierarchy: GeneratorModule[] = this.createGeneratorModules(docModuleHierarchy, docplateGenerate);
-            generatorModules.push(...generatorModulesFromHierarchy);
+            this.generatorModules.push(...generatorModulesFromHierarchy);
         }
 
-        await this.initializeGeneratorModules(generatorModules);
-        const fileChildren: FileChild[] = await this.generateFileChildren(generatorModules);
+        await this.initializeGeneratorModules(this.generatorModules);
+    }
 
+    public async generateDocument() : Promise<Buffer>
+    {
+        this.fileChildren = await this.generateFileChildren(this.generatorModules);
+        
         const doc = new Document({
             creator: "Generator",
-            title: docplateData.metaData.title,
+            title: this.docplateDataToGenerate.metaData.title,
             description: "This document was generated",
 
             styles: {
@@ -164,7 +170,7 @@ export class GeneratorJob
                     }),
                 },
                 children: [
-                    ...fileChildren
+                    ...this.fileChildren
                 ]
             }]
         });
@@ -300,7 +306,6 @@ export class GeneratorJob
 
     private async generateFileChildren(generatorModules: GeneratorModule[]): Promise<FileChild[]>
     {
-
         let sortingOrderSmallest: number = 100;
         let sortingOrderLargest: number = -100;
 
@@ -350,6 +355,11 @@ export class GeneratorJob
         }
 
         return fileChildren;
+    }
+
+    public getGeneratorModules(): GeneratorModule[]
+    {
+        return this.generatorModules;
     }
 
     public addBookmark(bookmark: TTextSliceBookmark)

@@ -3,15 +3,16 @@ import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { Logger } from "@nestjs/common";
 import { TextPreparerService, TTextSlice } from "../text-preparer/text.preparer.service";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
 
 export class GeneratorModuleTable extends GeneratorModule
 {
     private cells: TTableCell[];
     private textSubText: string;
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number 
@@ -30,7 +31,15 @@ export class GeneratorModuleTable extends GeneratorModule
 
         this.cells = docModule.getValue("cells", []);
         const subText: string = docModule.getValue("subText", '');
-        this.textSubText = await this.textPreparerService.prepareText(subText);
+        this.textSubText = await this.textPreparerService.getPreparedText(subText);
+
+        for (let index = 0; index < this.cells.length; index++) 
+        {
+            const cell = this.cells[index];
+            await this.createCommandosInModule(cell.value);
+        }
+
+        await this.createCommandosInModule(subText);
     }
 
     public async generate(): Promise<FileChild[]> 

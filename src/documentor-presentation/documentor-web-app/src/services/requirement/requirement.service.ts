@@ -1,15 +1,18 @@
 import { Injectable } from "@angular/core";
-import { IRepositoryRequirement, TRequirement } from "../../../../../documentor-core/documentor-core";
+import { IRepositoryRequirement, TRequirement, TRequirementCreate, TRequirementUpdate } from "../../../../../documentor-core/documentor-core";
 import { DependencyMappingService } from "../dependency.mapping.service";
 import { RepositoryRequirementApi } from "../../../../../documentor-infrastructure/documentor-infrastructure";
-import { Observable, from } from "rxjs";
+import { Observable, Subject, from, map } from "rxjs";
 import { TRequirementHierarchy } from "./req-hierarchy";
 import { environment } from "../../environments/environment";
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class RequirementService
 {
     private repoReq: IRepositoryRequirement;
+
+    private reqsUpdatedSubject: Subject<void> = new Subject<void>;
+    public reqsUpdated$: Observable<void> = this.reqsUpdatedSubject.asObservable();
 
     constructor()
     {
@@ -75,5 +78,15 @@ export class RequirementService
         }
 
         return reqsHierarchyChildren;
+    }
+
+    public create(reqCreate: TRequirementCreate): Observable<TRequirement | undefined>
+    {
+        return from(this.repoReq.create(reqCreate)).pipe(map((result) => { this.reqsUpdatedSubject.next(); return result }));
+    }
+
+    public update(reqUpdate: TRequirementUpdate): Observable<TRequirement | undefined>
+    {
+        return from(this.repoReq.update(reqUpdate)).pipe(map((result) => { this.reqsUpdatedSubject.next(); return result; }));
     }
 }

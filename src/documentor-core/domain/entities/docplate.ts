@@ -46,6 +46,11 @@ export type TDocplateMetaData = {
     title: string;
 }
 
+export type TDocplateCommando = {
+    commandoPath: string[];
+    commandoId: string;
+}
+
 export type TDocplateRevision = {
     id: string;
     index: number;

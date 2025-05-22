@@ -14,13 +14,11 @@ export class ProjectServiceMemory implements IProjectService
                 id: "0",
                 name: "Project1",
                 employer: "Employer",
-                requirements: []
             },
             {
                 id: "1",
                 name: "Project2",
                 employer: "Another Employer",
-                requirements: []
             }
         ];
     }

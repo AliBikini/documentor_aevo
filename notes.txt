@@ -8,17 +8,14 @@ niet handig is, omdat dat soort functionaliteiten de core van de solution zal be
 
 Todos:
 -----Save, undo, etc:
--Een document kan pas gegenereerd worden als alle modules geen unsaved changes hebben.
 -Wat zal ik doen met unsaved changes m.b.t. position van modules?
--save & reset docplate buttons dont respond te undoing and resetting modules
--Eisen injectie
--Eisen index tabel
 -Bug: wanneer je doc opent, er uit gaat, er weer in gaat, naar een sub paragraaf navigeert, en weer terug naar base gaat, en daarna modules verplaats, could not find non sorted docmodule with position...
       Wss komt dit door subscription problemen of door incorrecte reset van docplateservice variabelen.
 
 -Sql injectie fixen
 -Een keer de api, beide databases, droplet, en mogelijk azure controleren op security flaws. Check of random ips bij de databases of droplet kunnen.
--Bug: nieuwe impl voor bookmarks geeft java memory error? Gebeurt alleen met 2 (of meer) reqs in text.
+-Bugs:      - 2de keer docplate oplsaan doet hij niet goed?
+            - Na het aanmaken van revisie, revisie browser sluiten, heropenen, revisie is verdwenen uit revisie browser. Refresh fixed het.
 
 -Adviezen:
 - Maak gebruik van algemene data en velden voor injectie. Niet specifiek projecteisen doen, maar data in het algemeen. De gebruiker kan dan zelf een "Projecteisen" collectie maken en vervolgens injecteren.

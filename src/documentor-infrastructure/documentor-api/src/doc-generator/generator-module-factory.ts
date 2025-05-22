@@ -18,7 +18,7 @@ import { GeneratorModuleRevisionTable } from "./generator-modules/generator.modu
 @Injectable()
 export class GeneratorModuleFactoryService
 {
-    constructor(@Inject(forwardRef(() => TextPreparerService))private textPreparerService: TextPreparerService, @Inject()private injectorService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
+    constructor(@Inject(forwardRef(() => TextPreparerService))private textPreparerService: TextPreparerService, @Inject()private textCommandoService: TextCommandoService, @Inject(forwardRef(() => GeneratorService))private generatorService: GeneratorService, @Inject('IRequirementService')private requirementService: IRequirementService)
     {
 
     }
@@ -30,31 +30,31 @@ export class GeneratorModuleFactoryService
         switch (docplateModule.uidModule)
         {
             case 'paragraph':
-                generatorModule = new GeneratorModuleParagraph(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleParagraph(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
             case 'alinea':
-                generatorModule = new GeneratorModuleAlinea(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleAlinea(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
             case 'image':
-                generatorModule = new GeneratorModuleImage(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleImage(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
             case 'toc':
-                generatorModule = new GeneratorModuleTOC(docplateModule, docplateGenerate); 
+                generatorModule = new GeneratorModuleTOC(docplateModule, docplateGenerate, this.textCommandoService); 
                 break;
             case 'cover':
-                generatorModule = new GeneratorModuleCover(docplateModule, docplateGenerate); 
+                generatorModule = new GeneratorModuleCover(docplateModule, docplateGenerate, this.textCommandoService); 
                 break;
             case 'table':
-                generatorModule = new GeneratorModuleTable(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleTable(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
             case 'designChoices':
-                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleDesignChoices(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
             case 'reqIndex':
-                generatorModule = new GeneratorModuleReqIndex(docplateModule, docplateGenerate, this.generatorService, this.requirementService); 
+                generatorModule = new GeneratorModuleReqIndex(docplateModule, docplateGenerate, this.textCommandoService, this.generatorService, this.requirementService); 
                 break;
             case 'revisionTable':
-                generatorModule = new GeneratorModuleRevisionTable(docplateModule, docplateGenerate, this.textPreparerService); 
+                generatorModule = new GeneratorModuleRevisionTable(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
                 break;
         }
 

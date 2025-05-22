@@ -1,8 +1,8 @@
 export type TDtoTextCommando = 
 {
-    commandoId: string;
-    commandoIdFull: string;
     commandoPath: string[];
+    commandoPathString: string;
+    commandoPathStringFull: string;
 }
 
 export type TDtoCommandoReq =

@@ -1,6 +1,7 @@
 import { TProject, TRequirement } from "../../../../documentor-core/documentor-core";
 import { IRequirementService } from "./irequirement.service";
 import { TRequirementCreate, TRequirementUpdate } from "../../../../documentor-core/documentor-core";
+import { randomUUID } from "node:crypto";
 
 export class RequirementServiceMemory implements IRequirementService
 {
@@ -8,8 +9,8 @@ export class RequirementServiceMemory implements IRequirementService
 
     constructor()
     {
-        let project: TProject = { id: '0', employer: 'Employer', name: 'Project1', requirements: [] };
-        let project2: TProject = { id: '1', employer: 'Employer', name: 'Project2', requirements: [] };
+        let project: TProject = { id: '0', employer: 'Employer', name: 'Project1'};
+        let project2: TProject = { id: '1', employer: 'Employer', name: 'Project2'};
 
         this.requirements = [
             {
@@ -106,16 +107,9 @@ export class RequirementServiceMemory implements IRequirementService
     }
 
     async create(requirement: TRequirementCreate): Promise<TRequirement | undefined> {
-        //let requirementNew : TRequirement = new Requirement(this.getRandomId(), requirement.project, requirement.code, requirement.title, requirement.description, requirement.requirementParent);
-        let requirementNew : TRequirement = { id: this.getRandomId(), ...requirement};
+        let requirementNew : TRequirement = { id: randomUUID(), ...requirement};
         this.requirements.push(requirementNew);
         return requirementNew;
-    }
-
-    private getRandomId(): string
-    {
-        let rnd: Number = Math.random();
-        return rnd.toString();
     }
 
     async getAll(): Promise<TRequirement[]> {
@@ -136,8 +130,20 @@ export class RequirementServiceMemory implements IRequirementService
         return requirementResult;
     }
 
-    async update(requirement: TRequirementUpdate): Promise<TRequirement | undefined> {
-        let requirementFound : TRequirement = await this.get(requirement.id);
+    async update(requirementUpdate: TRequirementUpdate): Promise<TRequirement | undefined> 
+    {
+        let requirementFound: TRequirement | undefined = await this.get(requirementUpdate.id);
+
+        if (!requirementFound)
+        {
+            return undefined;
+        }
+
+        requirementFound.code = requirementUpdate.code;
+        requirementFound.title = requirementUpdate.title;
+        requirementFound.description = requirementUpdate.description;
+        requirementFound.requirementParent = requirementUpdate.requirementParent;
+
         return requirementFound;
     }
 

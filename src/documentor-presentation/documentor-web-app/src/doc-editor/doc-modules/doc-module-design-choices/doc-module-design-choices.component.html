@@ -19,6 +19,7 @@
       <th scope="col">Nummer</th>
       <th scope="col">Ontwerpbeslissing</th>
       <th scope="col">Motivatie</th>
+      <th scope="col">Eis Referentie</th>
     </tr>
   </thead>
   <tbody>
@@ -41,6 +42,10 @@
 
       <td>
         <app-text-area [html]="designChoice.motivation" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'motivation')"></app-text-area>
+      </td>
+
+      <td>
+        <app-text-area [html]="designChoice.reqReference" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'reqReference')"></app-text-area>
       </td>
     </tr>
   </tbody>

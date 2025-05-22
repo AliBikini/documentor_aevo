@@ -18,6 +18,9 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
         const reqsProject = await this.requirementService.getAll();
         const commandoMappings: TCommandoMapping[] = [];
 
+        Logger.debug('huhh:')
+        Logger.debug(this.generatorService.getJobCurrent())
+
         for (let index = 0; index < reqsProject.length; index++) 
         {
             const element = reqsProject[index];

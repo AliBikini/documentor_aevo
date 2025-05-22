@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { RepositoryDocplateApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
-import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TDtoModuleUidList, TTemplate } from "../../../../documentor-core/documentor-core";
+import { IRepositoryDocplate, TDocplate, TDocplateModule, TDocplateUpdate, TDtoModuleUidList, TRequirement, TTemplate } from "../../../../documentor-core/documentor-core";
 import { from, lastValueFrom, map, Observable, Subject, Subscription } from "rxjs";
 import { DocModuleComponentBase } from "../doc-editor/doc-modules/doc-module-component-base";
 import { ApiHttpService } from "../../../../documentor-infrastructure/service-implementations/api/src/api.http.service";
@@ -580,8 +580,13 @@ export class DocplateService
         return from(this.repo.deleteRevision(revisionDelete));
     }
 
-    public getUidModuleComponentMapping()
+    public getAllDocplatesContainingRequirement(requirement: TRequirement): Observable<TDocplate[]>
     {
-        
+        return from(this.repo.getAllContainingRequirement(requirement));
+    }
+
+    public getAllRequirementsInDocplate(docplate: TDocplate): Observable<TRequirement[]>
+    {
+        return from(this.repo.getRequirementsInDocplate(docplate));
     }
 }

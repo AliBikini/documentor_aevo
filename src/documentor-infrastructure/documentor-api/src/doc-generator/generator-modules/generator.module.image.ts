@@ -12,9 +12,9 @@ export class GeneratorModuleImage extends GeneratorModule
     private width: number;
     private height: number;
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number 
@@ -32,10 +32,12 @@ export class GeneratorModuleImage extends GeneratorModule
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
         const subText: string = docModule.getValue("subText");
-        this.textSubText = await this.textPreparerService.prepareText(subText);
+        this.textSubText = await this.textPreparerService.getPreparedText(subText);
         this.imageUrl = docModule.getValue("url", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s");
         this.width = docModule.getValue("width", 250);
         this.height = docModule.getValue("height", 250);
+
+        await this.createCommandosInModule(subText);
     }
 
     public async generate(): Promise<FileChild[]> 

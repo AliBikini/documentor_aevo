@@ -7,13 +7,11 @@ import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleAlinea extends GeneratorModule
 {
-    private 
-    private text: string;
     private textSlices: TTextSlice[];
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number {
@@ -27,8 +25,15 @@ export class GeneratorModuleAlinea extends GeneratorModule
     public async initialize(): Promise<void> 
     {
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
-        const text : string = docModule.getValue<string>("text");
-        this.textSlices = await this.textPreparerService.sliceAndPrepareText(text, true);
+        const text: string = docModule.getValue<string>("text");
+        this.textSlices = await this.textPreparerService.sliceText(text, true);
+
+        for (let index = 0; index < this.textSlices.length; index++) 
+        {
+            await this.createCommandosInModule(this.textSlices[index].text);
+        }
+
+        this.textSlices = await this.textPreparerService.prepareTextSlices(this.textSlices);
     }
 
     public async generate(): Promise<FileChild[]> 

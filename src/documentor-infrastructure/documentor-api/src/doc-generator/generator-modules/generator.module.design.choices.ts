@@ -2,15 +2,17 @@ import { FileChild, Paragraph, Table, TableCell, TableRow, TextRun } from "docx"
 import { GeneratorModule } from "./generator.module";
 import { DocplateModule, TDocplate, TDocplateData, TDocplateGenerate, TDocplateModule } from "../../../../../documentor-core/documentor-core";
 import { TextPreparerService } from "../text-preparer/text.preparer.service";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
+import { Logger } from "@nestjs/common";
 
 export class GeneratorModuleDesignChoices extends GeneratorModule
 {
     private designChoices: TDesignChoice[];
     private headingNumber: number;
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private textPreparerService: TextPreparerService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number 
@@ -28,6 +30,17 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
         const docModule: DocplateModule = new DocplateModule(this.docplateModule);
         this.designChoices = docModule.getValue("designChoices", []);
         this.headingNumber = docModule.getValue("headerNumber", 1);
+
+        for (let index = 0; index < this.designChoices.length; index++) 
+        {
+            const designChoice = this.designChoices[index];
+
+            Logger.warn(designChoice);
+
+            await this.createCommandosInModule(designChoice.motivation);
+            await this.createCommandosInModule(designChoice.designChoice);
+            await this.createCommandosInModule(designChoice.reqReference);
+        }
     }
 
     public async generate(): Promise<FileChild[]> 
@@ -62,6 +75,15 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
                             ]
                         })
                     ]
+                }),
+                new TableCell({
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun('Eis Referentie')
+                            ]
+                        })
+                    ]
                 })
             ],
             tableHeader: true
@@ -81,6 +103,9 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
 
             const textSlicesMotivation = await this.textPreparerService.sliceAndPrepareText(designChoice.motivation, true);
             const childsMotivation = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesMotivation);
+
+            const textSlicesReqReference = await this.textPreparerService.sliceAndPrepareText(designChoice.reqReference, true);
+            const childsReqReference = await this.textPreparerService.textSlicesToParagraphChilds(textSlicesReqReference);
 
             const cellNumber = new TableCell({
                 children: [
@@ -116,9 +141,20 @@ export class GeneratorModuleDesignChoices extends GeneratorModule
                 ]
             });
 
+            
+            const cellReqReference = new TableCell({
+                children: [
+                    new Paragraph({
+                        children: [
+                            ...childsReqReference
+                        ]
+                    })
+                ]
+            });
+
             const tableRow: TableRow = new TableRow({
                 children: [
-                    cellNumber, cellDesignChoice, cellMotivation
+                    cellNumber, cellDesignChoice, cellMotivation, cellReqReference
                 ]
             });
 
@@ -192,4 +228,5 @@ export type TDesignChoice =
     number: string;
     designChoice: string;
     motivation: string;
+    reqReference: string;
 }

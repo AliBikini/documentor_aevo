@@ -32,12 +32,14 @@ export class RepositoryRequirementApi implements IRepositoryRequirement
         throw new Error("Method not implemented.");
     }
 
-    create(requirementCreate: TRequirementCreate): Promise<TRequirement> {
-        throw new Error("Method not implemented.");
+    async create(requirementCreate: TRequirementCreate): Promise<TRequirement> {
+        const result: TRequirement = await this.httpService.post('req', this.token, requirementCreate)
+        return result;
     }
 
-    update(requirementUpdate: TRequirementUpdate): Promise<TRequirement | undefined> {
-        throw new Error("Method not implemented.");
+    async update(requirementUpdate: TRequirementUpdate): Promise<TRequirement | undefined> {
+        const result: TRequirement | undefined = await this.httpService.put('req', this.token, requirementUpdate)
+        return result;
     }
     
     delete(id: string): Promise<boolean> {

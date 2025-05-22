@@ -17,7 +17,9 @@ export class UserServiceSQL implements IUserService
     get(id: string): Promise<TUser | undefined> {
         throw new Error("Method not implemented.");
     }
-    async getByEmail(email: string): Promise<TUser | undefined> {
+
+    async getByEmail(email: string): Promise<TUser | undefined> 
+    {
         return await this.conn.executeSql("SELECT * FROM \"user\" WHERE email = '" + email + "'").then((result: any[]) => 
         {
             if (result.length == 0)
@@ -40,6 +42,7 @@ export class UserServiceSQL implements IUserService
             return userResult;
         });
     }
+
     create(user: TUserRegister): Promise<TUser | undefined> {
         throw new Error("Method not implemented.");
     }

@@ -1,4 +1,4 @@
-import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevisionUpdate, TDocplateRevisionDelete, TDocplateRevision } from "../../../../documentor-core/documentor-core";
+import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevisionUpdate, TDocplateRevisionDelete, TDocplateRevision, TRequirement } from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
 export class RepositoryDocplateApi implements IRepositoryDocplate
@@ -67,5 +67,15 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
     async deleteRevision(revisionDelete: TDocplateRevisionDelete): Promise<boolean> 
     {
         return await this.httpService.delete('docplate/' + revisionDelete.idDocplate + '/revision/' + revisionDelete.idRevision, this.token);
+    }
+
+    async getAllContainingRequirement(req: TRequirement): Promise<TDocplate[]> 
+    {
+        return await this.httpService.getAll<TDocplate>('docplate/req/' + req.id, this.token);
+    }
+
+    async getRequirementsInDocplate(docplate: TDocplate): Promise<TRequirement[]> 
+    {
+        return await this.httpService.getAll<TRequirement>('docplate/' + docplate.id + '/reqs', this.token);
     }
 } 

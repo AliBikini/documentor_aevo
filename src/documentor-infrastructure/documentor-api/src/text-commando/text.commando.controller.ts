@@ -2,7 +2,7 @@ import { Body, Controller, Get, Inject, Post, UseGuards, Request, Logger, Unauth
 import { TDocplate, TDtoCommandoReq } from '../../../../documentor-core/documentor-core';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { TextCommandoService, TCommandoMapping } from './text.commando.service';
-import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/injector';
+import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/text-commando';
 import { IDocplateService } from 'src/docplate-data/idocplate.service';
 import { CommandoClose, CommandoOpen } from 'src/syntax.constants';
 
@@ -17,47 +17,84 @@ export class TextCommandoController
   @Post('req')
   async getCommandoReq(@Body() data: TDtoCommandoReq) : Promise<TDtoTextCommando>
   {
-    const commandoId = `reqs${data.idReq}${data.field}`;
+    const commandoPath: string[] = 
+    [
+      'inj',
+      'req',
+      data.idReq,
+      data.field
+    ];
+
     const commandoMappings = await this.textCommandoService.getCommandoMappings();
-    const commandoMapping: TCommandoMapping | undefined = this.textCommandoService.getCommandoMappingByCommandoId(commandoId, commandoMappings);
+    const commandoMapping: TCommandoMapping | undefined = this.textCommandoService.getCommandoMappingByCommandoPath(commandoPath, commandoMappings);
 
     if (!commandoMapping)
     {
-      Logger.warn("Could not find commando mapping with commandoId: " + commandoId);
+      Logger.warn("Could not find commando mapping with commandoId: " + commandoPath);
       throw new NotFoundException("Could not find commando mapping");
     }
 
-    const commandoIdFull: string = CommandoOpen + commandoMapping.commando.commandoId + CommandoClose;
+    let commandoPathString: string = '';
 
-    const dtoTextCommando: TDtoTextCommando = {
-      commandoId: commandoMapping.commando.commandoId,
-      commandoPath: commandoMapping.commando.commandoPath,
-      commandoIdFull: commandoIdFull
-    };
-
-    return dtoTextCommando;
-  }
-
-  @Get(':idCommando')
-  async getCommandoById(@Request() req: any, @Param('idCommando') idCommando: string) : Promise<TDtoTextCommando>
-  {
-    const commandoMappings = await this.textCommandoService.getCommandoMappings();
-    const commandoMapping: TCommandoMapping | undefined = this.textCommandoService.getCommandoMappingByCommandoId(idCommando, commandoMappings);
-
-    if (!commandoMapping)
+    for (let index = 0; index < commandoMapping.commando.commandoPath.length; index++) 
     {
-      Logger.warn("Could not find commando mapping with idCommando: " + idCommando);
-      throw new NotFoundException("Could not find commando mapping with idCommando");
+      const element = commandoMapping.commando.commandoPath[index];
+
+      if (index != 0)
+      {
+        commandoPathString += '.';
+      }
+
+      commandoPathString += element;
     }
 
-    const commandoIdFull: string = CommandoOpen + commandoMapping.commando.commandoId + CommandoClose;
+    const commandoPathStringFull = CommandoOpen + commandoPathString + CommandoClose;
 
     const dtoTextCommando: TDtoTextCommando = {
-      commandoId: commandoMapping.commando.commandoId,
       commandoPath: commandoMapping.commando.commandoPath,
-      commandoIdFull: commandoIdFull
+      commandoPathString: commandoPathString,
+      commandoPathStringFull: commandoPathStringFull
     };
 
     return dtoTextCommando;
   }
+
+  // @Get(':pathCommando')
+  // async getCommando(@Request() req: any, @Param('pathCommando') pathCommando: string) : Promise<TDtoTextCommando>
+  // {
+  //   const commandoMappings = await this.textCommandoService.getCommandoMappings();
+  //   const commandoPathArray: string[] = pathCommando.split('.');
+  //   const commandoMapping: TCommandoMapping | undefined = this.textCommandoService.getCommandoMappingByCommandoPath(commandoPathArray, commandoMappings);
+
+  //   if (!commandoMapping)
+  //   {
+  //     Logger.warn("Could not find commando mapping with idCommando: " + pathCommando);
+  //     throw new NotFoundException("Could not find commando mapping with idCommando");
+  //   }
+
+  //   let commandoPathString: string = '';
+
+  //   for (let index = 0; index < commandoMapping.commando.commandoPath.length; index++) 
+  //   {
+  //     const element = commandoMapping.commando.commandoPath[index];
+
+  //     if (index != 0)
+  //     {
+  //       commandoPathString += '.';
+  //     }
+
+  //     commandoPathString += element;
+  //   }
+
+  //   const commandoPathStringFull = CommandoOpen + commandoPathString + CommandoClose;
+
+  //   const dtoTextCommando: TDtoTextCommando = 
+  //   {
+  //     commandoPath: commandoMapping.commando.commandoPath,
+  //     commandoPathString: commandoPathString,
+  //     commandoPathStringFull: commandoPathStringFull
+  //   };
+
+  //   return dtoTextCommando;
+  // }
 }

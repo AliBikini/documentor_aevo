@@ -5,14 +5,15 @@ import { GeneratorService } from "../generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { InternalServerErrorException, Logger } from "@nestjs/common";
 import { TTextSliceBookmark } from "../text-preparer/text.preparer.service";
+import { TextCommandoService } from "src/text-commando/text.commando.service";
 
 export class GeneratorModuleReqIndex extends GeneratorModule
 {
     private headingNumber: number;
 
-    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, private generatorService: GeneratorService, private requirementService: IRequirementService)
+    constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private generatorService: GeneratorService, private requirementService: IRequirementService)
     {
-        super(docplateModule, docplateGenerate);
+        super(docplateModule, docplateGenerate, textCommandoService);
     }
 
     public getOrderInitialize(): number 

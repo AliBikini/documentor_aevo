@@ -10,7 +10,7 @@ import { TDocModuleHierarchy } from "./doc.module.hierarchy";
 import { TextCommandoService } from "src/text-commando/text.commando.service";
 import { GeneratorJob } from "./generator.job";
 
-@Injectable()
+@Injectable({scope: Scope.DEFAULT})
 export class GeneratorService
 {
     private jobCurrent: GeneratorJob | undefined
@@ -21,34 +21,25 @@ export class GeneratorService
 
     public async createDoc(docplateGenerate: TDocplateGenerate) : Promise<Buffer>
     {
-        const job: GeneratorJob = new GeneratorJob(this.generatorModuleFactoryService);
-        this.jobCurrent = job;
+        const job: GeneratorJob = await this.createJob(docplateGenerate);
 
-        const result = await job.generateDocument(docplateGenerate);
+        const result = await job.generateDocument();
         this.jobCurrent = undefined;
 
         return result;
     }
 
+    public async createJob(docplateGenerate: TDocplateGenerate): Promise<GeneratorJob>
+    {
+        const job: GeneratorJob = new GeneratorJob(this.generatorModuleFactoryService);
+        this.jobCurrent = job;
+        await job.prepareJob(docplateGenerate);
+
+        return job;
+    }
+
     public getJobCurrent(): GeneratorJob | undefined
     {
         return this.jobCurrent;
-    }
-
-    public getValidUidModules(): TDtoModuleUidList
-    {
-        const result: TDtoModuleUidList = {
-            validUids: [
-                'paragraph',
-                'alinea',
-                'image',
-                'toc',
-                'cover',
-                'table',
-                'designChoices'
-            ]
-        }
-
-        return result;
     }
 }
