@@ -19,8 +19,8 @@ export class RepositoryTemplateApi implements IRepositoryTemplate
         const templateResult: TTemplate = { ...result };
         return templateResult;
     }
-    getAll(): Promise<TTemplate[]> {
-        throw new Error("Method not implemented.");
+    async getAll(): Promise<TTemplate[]> {
+        return await this.httpService.getAll<TTemplate>('template', this.token);
     }
     create(templateCreate: TTemplateCreate): Promise<TTemplate> {
         throw new Error("Method not implemented.");

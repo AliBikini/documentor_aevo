@@ -21,6 +21,8 @@ export class RevisionBrowserComponent implements OnInit
   public docplate: TDocplate | undefined;
   private modalService = inject(NgbModal);
 
+  public isLoadingDownload: boolean = false;
+
   constructor(private docplateService: DocplateService, private globalModalService: GlobalModalService, private generatorService: GeneratorService, private toastService: ToastService)
   {}
 
@@ -67,7 +69,11 @@ export class RevisionBrowserComponent implements OnInit
     //   }
     // }
 
-    this.generatorService.downloadDocx({ docplate: this.docplate!, revision: revision });
+    this.isLoadingDownload = true;
+    
+    this.generatorService.downloadDocx({ docplate: this.docplate!, revision: revision }).subscribe((result) => {
+      this.isLoadingDownload = false;
+    });
   }
 
   public openModalCreateRevision()

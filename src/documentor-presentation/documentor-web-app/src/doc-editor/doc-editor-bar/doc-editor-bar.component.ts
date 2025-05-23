@@ -34,6 +34,9 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
 
   private modalService = inject(NgbModal);
 
+  public isLoadingDownloadPreview: boolean = false;
+  public isLoadingSaveDocplate: boolean = false;
+
   constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService, private toastService: ToastService)
   {
   }
@@ -143,7 +146,12 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
     }
 
     const docplate = this.docplateService.getDocplatePreview();
-    this.generatorService.downloadDocx({ docplate: docplate });
+
+    this.isLoadingDownloadPreview = true;
+
+    this.generatorService.downloadDocx({ docplate: docplate }).subscribe(() => {
+      this.isLoadingDownloadPreview = false;
+    });
   }
 
   public createPreview()

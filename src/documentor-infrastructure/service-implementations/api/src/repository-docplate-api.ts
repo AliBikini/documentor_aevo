@@ -19,16 +19,6 @@ export class RepositoryDocplateApi implements IRepositoryDocplate
     
     async getAll(): Promise<TDocplate[]> {
         const result: TDocplate[] = await this.httpService.getAll<TDocplate>('docplate/', this.token);
-        console.log(result);
-        // const templateDocsResult: TemplateDoc[] = [];
-
-        // result.forEach(element => {
-        //     const templateDoc : TemplateDoc = new TemplateDoc(element._id, element._idProject, element._template, element._name, element._docModules);
-        //     templateDocsResult.push(templateDoc);
-        // });
-
-        // return templateDocsResult;
-
         return result;
     }
 

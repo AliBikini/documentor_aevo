@@ -25,7 +25,6 @@ import { GlobalModalService } from '../../services/global.modal.service';
 })
 export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
   private idParam: string | null = null;
-  @Input()
   public doc: TDocplate | undefined;
 
   public docModulesEditorAll: DocplateModuleEditor[] | undefined;
@@ -100,7 +99,7 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
             this.subs.push(subDocModulesEditorShowing);
             this.subs.push(subDocModulesEditor);
 
-            this.docplateService.setDocplateEditing(result);
+            this.docplateService.setDocplateEditing(this.doc);
           }
         });
 

@@ -44,8 +44,13 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
 
       this.setTitleDataValue(this.dataValueHeader);
 
-      this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
+      if (!this.docModuleEditor.isEditable)
+      {
+        this.fcHeader.disable();
+        this.fcIsPageBreak.disable();
+      }
 
+      this.fcHeader.setValue(this.dataValueHeader?.getValueDataValue());
       this.fcHeader.valueChanges.subscribe((sub) => {
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
       });
@@ -54,7 +59,9 @@ export class DocModuleParagraphComponent extends DocModuleComponentBase
 
       this.fcIsPageBreak.valueChanges.subscribe((sub) => {
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
-    });
+      });
+
+
     }
   }
 

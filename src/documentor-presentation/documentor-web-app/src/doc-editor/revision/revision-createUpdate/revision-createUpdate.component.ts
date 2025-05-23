@@ -51,6 +51,11 @@ export class RevisionCreateUpdateComponent implements OnInit
   {
     const numberValue: number = control.value;
 
+    if (numberValue == null)
+    {
+      return {'validNumber': true};
+    }
+
     if (numberValue < 0)
     {
       return {'validNumber': true};

@@ -1,16 +1,16 @@
 <div class="container">
-    <h1>Projects</h1>
+    <h1>Projecten</h1>
 
     <ul class="list-group">
         <div *ngFor="let project of projects">
             <li class="list-group-item">
                 <div class="row">
-                    <div class="col-4">
+                    <div class="col">
                         {{ project.name }}
                     </div>
     
-                    <div class="col d-grid gap-2">
-                        <a routerLink="/project/{{project.id}}" class="btn btn-primary">View</a>
+                    <div class="col-auto d-grid gap-2">
+                        <a routerLink="/project/{{project.id}}" class="btn btn-primary">Open</a>
                     </div>
                 </div>
             </li>

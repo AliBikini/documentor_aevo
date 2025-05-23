@@ -97,12 +97,12 @@
 
         <div class="row mt-2">
             <div class="col">
-                <a class="btn btn-primary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()">Toepassen</a>
-                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()">Annuleren</a>
+                <a class="btn btn-primary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()"><i class="bi bi-floppy me-2"></i>Toepassen</a>
+                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()"><i class="bi bi-ban me-2"></i>Annuleren</a>
             </div>
-            <div class="col" *ngIf="docModuleEditor.isEdited">
-                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'" (click)="undo()">Undo</a>
-                <a class="btn btn-secondary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'" (click)="redo()">Redo</a>
+            <div class="col-auto" *ngIf="docModuleEditor.isEdited">
+                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'" (click)="undo()"><i class="bi bi-arrow-counterclockwise me-1"></i>Undo</a>
+                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'" (click)="redo()"><i class="bi bi-arrow-clockwise me-1"></i>Redo</a>
             </div>
         </div>
 

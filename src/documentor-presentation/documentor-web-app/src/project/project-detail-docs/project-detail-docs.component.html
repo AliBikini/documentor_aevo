@@ -1,31 +1,58 @@
-<div *ngIf="docs.length == 0">
-    <p>Geen documenten gekoppeld aan dit project</p>
+<div *ngIf="isLoadingDocs || isLoadingTemplates" class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
 </div>
 
-<div *ngIf="docs.length >= 0">
-    <ul class="list-group">
-        <div *ngFor="let doc of docs">
-            <li class="list-group-item">
-                <div class="row">
-                    <div class="col-4">
-                        {{ doc.name }}
-                    </div>
-    
-                    <div class="col d-grid gap-2">
-                        <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary">Open</a>
-                        <a (click)="deleteDoc(doc)" class="btn btn-danger">Verwijder</a>
-                    </div>
-                </div>
-            </li>
-        </div>
-    </ul>
+<div *ngIf="!isLoadingDocs && !isLoadingTemplates">
+    <div *ngIf="docs.length == 0">
+        <p>Geen documenten gekoppeld aan dit project</p>
+    </div>
+
+    <table *ngIf="docs.length > 0" class="table table-striped" style="table-layout: fixed;">
+    <thead>
+        <tr>
+        <th scope="col" style="width: 50%">Naam</th>
+        <th scope="col">Template</th>
+        <th scope="col"></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let doc of docs">
+            <td>
+                <h4><i class="bi bi-file-earmark-text"></i> {{doc.name}}</h4>
+            </td>
+            <td>
+                <h4 *ngIf="doc.idTemplate">{{getTemplate(doc.idTemplate!)?.name}}</h4>
+            </td>
+            <td class="d-flex justify-content-end">
+                <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary me-2"><i class="bi bi-file-earmark-text"></i> Open</a>
+                <a (click)="deleteDocModal(doc, deleteDocplateModal)" class="btn btn-danger"><i class="bi bi-trash"></i> Verwijder</a>
+            </td>
+        </tr>
+    </tbody>
+    </table>
+
+    <div>
+        <a *ngFor="let template of templatesAll" class="col btn btn-link paragraph" (click)="createBasedOnTemplate(template)">
+            Maak '{{template.name}}'
+        </a>
+        <a class="col btn btn-link paragraph" (click)="createBlank()">
+            Maak Blank
+        </a>
+    </div>
 </div>
 
-<div>
-    <a class="col btn btn-link paragraph" (click)="createSDD()">
-        Maak SDD
-    </a>
-    <a class="col btn btn-link paragraph" (click)="createBlank()">
-        Maak Blank
-    </a>
-</div>
+<ng-template #deleteDocplateModal let-modal let-doc>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Docplate Verwijderen</h4>
+		<button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+
+        <p>Weet u het zeker dat u de docplate wilt verwijderen? Dit kan niet ongedaan worden.</p>
+
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-danger" (click)="deleteDoc(docToDelete!)" [disabled]="isDeleteDocLoading"><i class="bi bi-trash"></i> Verwijder</button>
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()" [disabled]="isDeleteDocLoading">Annuleer</button>
+	</div>
+</ng-template>

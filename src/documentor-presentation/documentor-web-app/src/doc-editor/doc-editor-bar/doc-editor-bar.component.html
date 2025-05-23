@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col">
                 <div class="row">
-                    <div class="col-1">
+                    <div class="col-auto">
                         <a (click)="goBack()" class="btn btn-primary">Back</a>
                     </div>
                     <div class="col">
@@ -24,22 +24,43 @@
                 </div> -->
             </div>
 
+            <div class="col">
+                <div class="row d-flex justify-content-center">
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'"> 
+                            <div *ngIf="isLoadingSaveDocplate" class="spinner-border spinner-border-sm mt-1 me-1" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+
+                            <i *ngIf="!isLoadingSaveDocplate" class="bi bi-floppy2-fill me-2"></i> Sla Op
+                        </a>
+                    </div>
+
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary" (click)="resetDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'"><i class="bi bi-arrow-clockwise me-2"></i>Reset</a>
+                    </div>
+
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-primary" (click)="downloadDocument()"> 
+                            <div *ngIf="isLoadingDownloadPreview" class="spinner-border spinner-border-sm mt-1 me-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+
+                            <i *ngIf="!isLoadingDownloadPreview" class="bi bi-file-arrow-down me-2"></i> Preview
+                        </a>
+                    </div>
+                </div>
+            </div>
+
 
             <div class="col">
                 <div class="row justify-content-end mb-2">
                     <!-- <div class="col-3">
                         <a class="d-flex btn btn-primary">Wijzig gegevens</a>
                     </div> -->
-                    <div class="col-3">
-                        <a class="d-flex btn btn-primary" (click)="openModal(reqBrowserModal)">Project Eisen</a>
-                    </div>
-                    <div class="w-100 mb-2">
-                    </div>
+                    
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'">Sla Op</a>
-                    </div>
-                    <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="resetDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'">Reset</a>
+                        <a class="d-flex btn btn-primary" (click)="openModal(reqBrowserModal)"><i class="bi bi-card-checklist me-2"></i> Project Eisen</a>
                     </div>
                     <!-- <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="undoDocplate()" [ngClass]="docplateModuleSnapshots.length > 0 ? '' : 'disabled'">Terug</a>
@@ -50,11 +71,9 @@
                     <!-- <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="createPreview()" (click)="openModal(previewModal)">Preview</a>
                     </div> -->
+
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="downloadDocument()">Download Document</a>
-                    </div>
-                    <div class="col-3">
-                        <a class="d-flex btn btn-primary" (click)="openModal(revisionModal)">Revisies</a>
+                        <a class="d-flex btn btn-primary" (click)="openModal(revisionModal)"><i class="bi bi-list-task me-2"></i>Revisies</a>
                     </div>
                 </div>
 

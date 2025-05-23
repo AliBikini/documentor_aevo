@@ -89,8 +89,6 @@ export class DocplateService
         if (docplate)
         {
             await this.createDocModulesEditorFromDocplate();
-            console.log('created:');
-            console.log(this.docModulesEditor);
             this.docModulesEditorSubject.next(this.docModulesEditor);
         }
     }
@@ -280,7 +278,7 @@ export class DocplateService
                     this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
                     this.docplateEditingEditedSubject.next(this.docplateEditing!);
                     this.docplateEditingSavedSubject.next(this.docplateEditing!);
-                    this.docplateEditing = result;
+                    //this.docplateEditing = result;
                 }
 
                 return result;

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TDocplate, TTemplate } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { NgbCollapseModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap'
@@ -10,7 +10,7 @@ import { DocplateService } from '../../services/docplate.service';
 import { DocModuleParagraphComponent } from '../doc-modules/doc-module-paragraph/doc-module-paragraph.component';
 import { DocplateModuleEditor } from '../docplate.module.editor';
 import { DocModuleComponentBase, TDocModuleComponentBaseStateData } from '../doc-modules/doc-module-component-base';
-import { delay } from 'rxjs';
+import { delay, Subscription } from 'rxjs';
 import { DocModuleTableComponent } from '../doc-modules/doc-module-table/doc-module-table.component';
 import { DocModuleDesignChoicesComponent } from '../doc-modules/doc-module-design-choices/doc-module-design-choices.component';
 import { TemplateService } from '../../services/template.service';
@@ -37,7 +37,7 @@ import { DocModuleRevisionTableComponent } from '../doc-modules/doc-module-revis
   templateUrl: './doc-module-container.component.html',
   styleUrl: './doc-module-container.component.css'
 })
-export class DocModuleComponent implements OnInit
+export class DocModuleComponent implements OnInit, OnDestroy
 {
   @Input()
   public docModuleEditor: DocplateModuleEditor | undefined;
@@ -48,11 +48,21 @@ export class DocModuleComponent implements OnInit
   public textTooltipTemplate: string = '';
 
   public isShow: boolean = false;
+  private subs: Subscription[] = [];
 
   constructor(private docplateService: DocplateService, private templateService: TemplateService)
   {
   }
 
+  ngOnDestroy(): void 
+  {
+    for (let index = 0; index < this.subs.length; index++) {
+      const element = this.subs[index];
+      element.unsubscribe();
+    }
+
+    this.subs = [];
+  }
 
   async ngOnInit(): Promise<void> 
   {
@@ -65,7 +75,7 @@ export class DocModuleComponent implements OnInit
 
     if (docplate.idTemplate != undefined)
     {
-      this.templateService.get(docplate.idTemplate).subscribe((result) => {
+      this.subs.push(this.templateService.get(docplate.idTemplate).subscribe((result) => {
         this.template = result;
   
         this.textTooltipTemplate = `Module is onderdeel van het ${this.template.name} template.`;
@@ -82,12 +92,12 @@ export class DocModuleComponent implements OnInit
         {
           this.textTooltipTemplate += '\n - Module mag niet verwijderd worden';
         }
-      });
+      }));
     }
 
     if (this.docModuleEditor)
     {
-      this.docModuleEditor.docModuleComponentSet$.subscribe((docModuleComponent: DocModuleComponentBase | undefined) => {
+      this.subs.push(this.docModuleEditor.docModuleComponentSet$.subscribe((docModuleComponent: DocModuleComponentBase | undefined) => {
         if (docModuleComponent)
         {
             if (this.stateDataOnDestroy)
@@ -96,30 +106,27 @@ export class DocModuleComponent implements OnInit
               this.stateDataOnDestroy = undefined;
             }
   
-            docModuleComponent.stateData$.subscribe((stateData) => {
+            this.subs.push(docModuleComponent.stateData$.subscribe((stateData) => {
               this.stateDataOnDestroy = stateData;
-            });
-  
-            docModuleComponent.isEdited$.subscribe((isEdited: boolean) => {
-            });
+            }));
         }
-      });
+      }));
 
-      this.docplateService.isDocplateUnsavedChanges$.subscribe((isUnsavedChanges: boolean) => {
+      this.subs.push(this.docplateService.isDocplateUnsavedChanges$.subscribe((isUnsavedChanges: boolean) => {
         if (!isUnsavedChanges)
         {
           this.docModuleEditor!.isSetToDelete = false;
           this.docModuleEditor!.docModuleComponent!.isEdited = false;
         }
-      });
+      }));
 
-      this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => this.handleDocModuleEditorCurrent(docModuleEditor));
-      this.docplateService.docplateEditingSaved$.subscribe(() => {
+      this.subs.push(this.docplateService.docModuleEditorCurrent$.subscribe((docModuleEditor: DocplateModuleEditor | undefined) => this.handleDocModuleEditorCurrent(docModuleEditor)));
+      this.subs.push(this.docplateService.docplateEditingSaved$.subscribe(() => {
         if (this.stateDataOnDestroy)
         {
           this.stateDataOnDestroy.isEdited = false;
         }
-      });
+      }));
 
       //Delay in order to have this component appear in the template, so that ngOnInit() gets called in DocModuleComponentBase
       this.isShow = true;

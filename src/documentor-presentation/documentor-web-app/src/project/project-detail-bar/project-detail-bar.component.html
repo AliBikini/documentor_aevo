@@ -1,5 +1,12 @@
 <div>
-    <h1>{{project?.name}}</h1>
+    <div class="row">
+        <div class="col-auto">
+            <a routerLink="/project" class="btn btn-primary mt-2"><i class="bi bi-arrow-left"></i> Terug</a>
+        </div>
+        <div class="col">
+            <h1>{{project?.name}}</h1>
+        </div>
+    </div>
 
     <ul class="nav nav-tabs">
         <li class="nav-item" (click)="selectTab(0)">

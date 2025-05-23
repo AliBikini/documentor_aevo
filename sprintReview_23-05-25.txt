@@ -1,0 +1,25 @@
+Ontwikkelingen:
+- Eisen index tabel module toegevoegd
+- Projecteisen marker als het toegevoegd is
+- Het toevoegen van eisen toegevoegd
+- Revisies toegevoegd
+- Automatisch revisie aanmaken bij eis wijziging toegevoegd
+- Ontwerpbeslissing kolom toegevoegd
+
+Problemen/uitdagingen:
+- De library die ik gebruik verwacht dat je zelf het gegenereerde docx bestand opent in Word om zo zaken als fields updaten te doen
+- Soms, weet niet waarom, worden de fields in de docx bestand niet geupdate in word
+- Er zijn wat functionaliteiten die helaas niet afgekomen zijn
+  Deze functionaliteiten kunnen mogelijk nog geimplementeerd worden richting het einde van de traject, maar er is een grote kans dat dit niet gaat lukken.
+
+-Wat ik ga doen:
+- Bugs oplossen voor de gebruikerstest
+- Applicatie klaarmaken voor gebruikerstest
+- Testen
+- Conceptverslag afmaken
+
+Updates:
+- Presentatie is goed gegaan
+
+Results:
+- Gebruikerstest: bij instructies bij zetten wat ik verwacht.

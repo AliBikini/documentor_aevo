@@ -40,7 +40,6 @@ export class ProjectDetailRequirementsComponent implements OnInit {
   private createHierarchy()
   {
     this.reqsHierarchy = this.reqService.getHierarchy(this.reqs);
-    console.log(this.reqsHierarchy);
   }
 
   public openModalCreateEditReq(req?: TRequirement)

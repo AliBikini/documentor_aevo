@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { IGeneratorService, TDocplate, TDocplateGenerate } from "../../../../documentor-core/documentor-core";
 import { GeneratorServiceApi } from "../../../../documentor-infrastructure/documentor-infrastructure";
 import { environment } from "../environments/environment";
+import { from, map, Observable } from "rxjs";
 
 @Injectable({providedIn: 'root'})
 export class GeneratorService
@@ -24,47 +25,43 @@ export class GeneratorService
         return await this.generatorService.getPDF(docplateGenerate);
     }
 
-    public async downloadDocx(docplateGenerate: TDocplateGenerate)
+    public downloadDocx(docplateGenerate: TDocplateGenerate)
     {
-        const blobResponse: Blob | undefined = await this.generatorService.getDOCX(docplateGenerate);
+        const observable = from(this.generatorService.getDOCX(docplateGenerate))
 
-        if (blobResponse)
-        {
-            await this.downloadBlobFile(blobResponse, 'file.docx');
-        }
+        const observableNew = observable.pipe(map((blobResponse) => {
+            if (blobResponse)
+            {
+                console.log('download');
+                this.downloadBlobFile(blobResponse, 'file.docx');
+                return true;
+            }
+
+            return false;
+        }));
+
+        return observableNew;
     }
 
     public async downloadPdf(docplateGenerate: TDocplateGenerate)
     {
-        const blobResponse: Blob | undefined = await this.generatorService.getPDF(docplateGenerate);
+        const observable = from(this.generatorService.getPDF(docplateGenerate))
 
-        if (blobResponse)
-        {
-            await this.downloadBlobFile(blobResponse, 'file.pdf');
-        }
+        const observableNew = observable.pipe(map((blobResponse) => {
+            if (blobResponse)
+            {
+                console.log('download');
+                this.downloadBlobFile(blobResponse, 'file.pdf');
+                return true;
+            }
+
+            return false;
+        }));
+
+        return observableNew;
     }
 
-    public async downloadPersistedDocx(idDocplate: string, idRevision: string)
-    {
-        const blobResponse: Blob | undefined = await this.generatorService.getPersistedDOCX(idDocplate, idRevision);
-
-        if (blobResponse)
-        {
-            await this.downloadBlobFile(blobResponse, 'file.docx');
-        }
-    }
-
-    public async downloadPersistedPdf(idDocplate: string, idRevision: string)
-    {
-        const blobResponse: Blob | undefined = await this.generatorService.getPersistedPDF(idDocplate, idRevision);
-
-        if (blobResponse)
-        {
-            await this.downloadBlobFile(blobResponse, 'file.pdf');
-        }
-    }
-
-    private async downloadBlobFile(blob: Blob, nameFile: string)
+    private downloadBlobFile(blob: Blob, nameFile: string)
     {
         if (blob)
         {

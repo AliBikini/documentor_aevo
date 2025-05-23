@@ -19,4 +19,9 @@ export class TemplateService
     {
         return from(this.repo.get(id));
     }
+
+    public getAll(): Observable<TTemplate[]>
+    {
+        return from(this.repo.getAll());
+    }
 }
