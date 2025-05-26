@@ -12,17 +12,19 @@
                                 <span class="visually-hidden">Loading...</span>
                             </div>
 
-                            <div *ngIf="reqs.length > 0">
-                                <ul class="tree">
-                                    <ng-container
-                                      *ngFor="let reqHierarchy of reqsHierarchy"
-                                      [ngTemplateOutlet]="treeNode"
-                                      [ngTemplateOutletContext]="{ $implicit: reqHierarchy }">
-                                    </ng-container>
-                                </ul>
-                            </div>
-                            <div *ngIf="reqs.length == 0">
-                                <p>Geen eisen gekoppeld aan dit project</p>
+                            <div *ngIf="!isLoadingHierarchy">
+                                <div *ngIf="reqs.length > 0">
+                                    <ul class="tree">
+                                        <ng-container
+                                        *ngFor="let reqHierarchy of reqsHierarchy"
+                                        [ngTemplateOutlet]="treeNode"
+                                        [ngTemplateOutletContext]="{ $implicit: reqHierarchy }">
+                                        </ng-container>
+                                    </ul>
+                                </div>
+                                <div *ngIf="reqs.length == 0">
+                                    <p>Geen eisen gekoppeld aan dit project</p>
+                                </div>
                             </div>
                         </div>
                     </div>
