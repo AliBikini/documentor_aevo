@@ -1,4 +1,4 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy } from '@angular/core';
 import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
 import { DocplateService } from '../../../services/docplate.service';
 import { TDocModuleTableCell } from './doc-module-table-cell';
@@ -6,6 +6,7 @@ import { NgFor, NgIf } from '@angular/common';
 import { TextAreaComponent } from '../text-area/text-area.component';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ToastService } from '../../../services/toast.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-doc-module-table',
@@ -15,7 +16,7 @@ import { ToastService } from '../../../services/toast.service';
   templateUrl: './doc-module-table.component.html',
   styleUrl: './doc-module-table.component.scss'
 })
-export class DocModuleTableComponent extends DocModuleComponentBase implements AfterViewInit
+export class DocModuleTableComponent extends DocModuleComponentBase implements AfterViewInit, OnDestroy
 {
   public columnCount: number = 0;
   public rowCount: number = 0;
@@ -28,9 +29,22 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
   private keyCells = "cells";
   private keySubText = "subText";
 
+  private subs: Subscription[] = [];
+
   constructor (docplateService: DocplateService, toastService: ToastService)
   {
     super(docplateService, toastService);
+  }
+
+  public override ngOnDestroy(): void {
+    super.ngOnDestroy();
+
+    for (let index = 0; index < this.subs.length; index++) {
+      const element = this.subs[index];
+      element.unsubscribe();
+    }
+
+    this.subs = [];
   }
 
   ngAfterViewInit(): void 
@@ -60,9 +74,9 @@ export class DocModuleTableComponent extends DocModuleComponentBase implements A
     this.updateRowAndColumnCount();
     this.fcSubText.setValue(this.dataValueSubText?.getValueDataValue());
 
-    this.fcSubText.valueChanges.subscribe((value: any) => {
+    this.subs.push(this.fcSubText.valueChanges.subscribe((value: any) => {
       this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
-    });
+    }));
 
     this.setTitleDataValue(this.dataValueSubText);
   }

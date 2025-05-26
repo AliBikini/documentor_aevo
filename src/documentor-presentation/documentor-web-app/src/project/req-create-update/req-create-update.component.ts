@@ -41,9 +41,10 @@ export class ReqCreateUpdateComponent implements OnInit
 
   ngOnInit(): void 
   {
-    this.reqService.getAllFromProject(this.project.id).subscribe((result) => {
+    const sub = this.reqService.getAllFromProject(this.project.id).subscribe((result) => {
       this.reqsAll = result;
       this.reqsAllHierarchy = this.reqService.getHierarchy(this.reqsAll);
+      sub.unsubscribe();
     });
 
     this.fg = new FormGroup({
@@ -86,12 +87,12 @@ export class ReqCreateUpdateComponent implements OnInit
 
     this.isLoading = true;
 
-    this.reqService.update(reqUpdate).subscribe((result) => {
+    const subUpdate = this.reqService.update(reqUpdate).subscribe((result) => {
       if (result)
       {
         this.toastService.showToast({text: 'Eis is geüpdate'})
 
-        this.docplateService.getAllDocplatesContainingRequirement(result).subscribe((docplatesResult) => {
+        const subDocplatesContaining = this.docplateService.getAllDocplatesContainingRequirement(result).subscribe((docplatesResult) => {
           if (docplatesResult.length == 0)
           {
             this.isLoading = false;
@@ -114,7 +115,7 @@ export class ReqCreateUpdateComponent implements OnInit
                 revisionType: RevisionType.concept
               }
 
-              this.docplateService.createDocplateRevision(revCreate).subscribe((result) => {
+              const subCreate = this.docplateService.createDocplateRevision(revCreate).subscribe((result) => {
                 if (result)
                 {
                   this.toastService.showToast({text: `Automatische eis wijziging revisie toegepast op docplate: '${docplate.name}'`});
@@ -130,10 +131,13 @@ export class ReqCreateUpdateComponent implements OnInit
                   this.modalActive.dismiss();
                   this.isLoading = false;
                 }
+
+                subCreate.unsubscribe();
               })
             }
           }
 
+          subDocplatesContaining.unsubscribe();
         });
       }
       else
@@ -141,6 +145,8 @@ export class ReqCreateUpdateComponent implements OnInit
         this.toastService.showToast({text: 'Er is iets mis gegaan met het updaten van de eis', classname: 'bg-danger'})
         this.isLoading = false;
       }
+
+      subUpdate.unsubscribe();
     });
   }
 
@@ -155,7 +161,7 @@ export class ReqCreateUpdateComponent implements OnInit
       requirementParent: this.reqParentSelected
     }
     
-    this.reqService.create(reqCreate).subscribe((result) => {
+    const sub = this.reqService.create(reqCreate).subscribe((result) => {
       if (result)
       {
         this.modalActive.dismiss();
@@ -165,6 +171,8 @@ export class ReqCreateUpdateComponent implements OnInit
       {
         this.toastService.showToast({text: 'Er is iets mis gegaan met het aanmaken van de nieuwe eis', classname: 'bg-danger'})
       }
+
+      sub.unsubscribe();
     });
   }
 

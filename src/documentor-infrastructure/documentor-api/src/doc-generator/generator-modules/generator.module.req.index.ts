@@ -222,6 +222,7 @@ export class GeneratorModuleReqIndex extends GeneratorModule
                 reference: "general-numbering",
                 level: headingNumber - 1,
             },
+            pageBreakBefore: true,
             children: [
             ]
         });

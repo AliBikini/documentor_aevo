@@ -10,6 +10,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
     private text: string;
     private headingNumber: number;
     private isPageBreak: boolean;
+    private isNumbered: boolean;
 
     constructor(docplateModule: TDocplateModule, docplateGenerate: TDocplateGenerate, textCommandoService: TextCommandoService, private textPreparerService: TextPreparerService)
     {
@@ -35,6 +36,7 @@ export class GeneratorModuleParagraph extends GeneratorModule
 
         this.headingNumber = docModule.getValue("heading", 1);
         this.isPageBreak = docModule.getValue("isPageBreak", false);
+        this.isNumbered = docModule.getValue("isNumbered", true);
 
         await this.createCommandosInModule(textValue);
     }
@@ -48,17 +50,32 @@ export class GeneratorModuleParagraph extends GeneratorModule
             headingCorrected = "Heading" + this.headingNumber;
         }
 
-        let paragraph : Paragraph = new Paragraph({
-            heading: headingCorrected,
-            text: this.text,
-            numbering: {
-                reference: "general-numbering",
-                level: this.headingNumber - 1,
-            },
-            pageBreakBefore: this.isPageBreak,
-            children: [
-            ]
-        });
+        let paragraph: Paragraph;
+
+        if (this.isNumbered)
+        {
+            paragraph = new Paragraph({
+                heading: headingCorrected,
+                text: this.text,
+                numbering: {
+                    reference: "general-numbering",
+                    level: this.headingNumber - 1,
+                },
+                pageBreakBefore: this.isPageBreak,
+                children: [
+                ]
+            });
+        }
+        else
+        {
+            paragraph = new Paragraph({
+                heading: headingCorrected,
+                text: this.text,
+                pageBreakBefore: this.isPageBreak,
+                children: [
+                ]
+            });
+        }
 
         this.generated = [paragraph];
         return this.generated;

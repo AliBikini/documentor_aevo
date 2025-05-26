@@ -4,6 +4,7 @@ import { ProjectService } from '../../services/project.service';
 import { TProject } from '../../../../../documentor-core/documentor-core';
 import { NgIf } from '@angular/common';
 import { ProjectDetailBarComponent } from '../project-detail-bar/project-detail-bar.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-project-detail',
@@ -21,13 +22,14 @@ export class ProjectDetailComponent implements OnInit
   {}
 
   ngOnInit(): void {
-    this.route.paramMap.pipe().subscribe((params) => {
+    const subParam: Subscription = this.route.paramMap.pipe().subscribe((params) => {
       this.idParam = params.get('id');
 
       if (this.idParam != null)
       {
-        this.projectService.get(this.idParam).subscribe((result : TProject | undefined) => {
+        const sub = this.projectService.get(this.idParam).subscribe((result : TProject | undefined) => {
           this.project = result;
+          sub.unsubscribe();
         });
       }
     });

@@ -26,6 +26,7 @@ export class ProjectListComponent implements OnInit
 
   ngOnInit(): void {
     this.sub = this.projectService.getAll().subscribe((result: TProject[]) => {
+      this.sub!.unsubscribe();
       this.projects = result;
     });
   }
@@ -42,7 +43,9 @@ export class ProjectListComponent implements OnInit
 
   private login(login: TUserLogin)
   {
-    this.userService.login(login).subscribe();
+    const sub = this.userService.login(login).subscribe((result) => {
+      sub.unsubscribe();
+    });
   }
 
   public logout()

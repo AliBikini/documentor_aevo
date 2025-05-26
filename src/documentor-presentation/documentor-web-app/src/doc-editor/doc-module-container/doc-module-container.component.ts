@@ -19,6 +19,7 @@ import { DocModuleTocComponent } from '../doc-modules/doc-module-toc/doc-module-
 import { DocModuleCoverComponent } from '../doc-modules/doc-module-cover/doc-module-cover.component';
 import { DocModuleReqIndexComponent } from '../doc-modules/doc-module-req-index/doc-module-req-index.component';
 import { DocModuleRevisionTableComponent } from '../doc-modules/doc-module-revision-table/doc-module-revision-table.component';
+import { DocModulePageBreakComponent } from '../doc-modules/doc-module-page-break/doc-module-page-break.component';
 
 @Component({
   selector: 'app-doc-module-container',
@@ -32,7 +33,8 @@ import { DocModuleRevisionTableComponent } from '../doc-modules/doc-module-revis
     DocModuleTocComponent,
     DocModuleCoverComponent,
     DocModuleReqIndexComponent,
-    DocModuleRevisionTableComponent
+    DocModuleRevisionTableComponent,
+    DocModulePageBreakComponent,
   ],
   templateUrl: './doc-module-container.component.html',
   styleUrl: './doc-module-container.component.css'

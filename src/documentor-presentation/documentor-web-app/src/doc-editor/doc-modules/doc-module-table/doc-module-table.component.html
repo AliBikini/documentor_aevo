@@ -1,10 +1,10 @@
 <div class="">
     <div class="row mb-3">
         <div class="col-auto">
-		    <button type="button" class="btn btn-primary" (click)="addRow()">Voeg Rij toe</button>
+		    <button type="button" class="btn btn-primary" (click)="addRow()"><i class="bi bi-plus-circle me-2"></i>Rij</button>
         </div>
         <div class="col-auto">
-		    <button type="button" class="btn btn-primary" (click)="addColumn()">Voeg Kolom toe</button>
+		    <button type="button" class="btn btn-primary" (click)="addColumn()"><i class="bi bi-plus-circle me-2"></i>Kolom</button>
         </div>
     </div>
 
@@ -19,7 +19,7 @@
             <div class="row">
                 <div *ngFor="let xIndex of createRange(columnCount); let x=index" class="col p-0">
                     <div class="col d-flex justify-content-center">
-                        <button type="button" class="btn btn-danger" (click)="removeColumn(x)">-</button>
+                        <button type="button" class="btn btn-outline-danger" (click)="removeColumn(x)"><i class="bi bi-dash-circle"></i></button>
                     </div>
                 </div>
             </div>
@@ -29,7 +29,7 @@
     <div *ngFor="let yIndex of createRange(rowCount); let y=index" class="row">
 
         <div class="col-1">
-            <button type="button" class="btn btn-danger" (click)="removeRow(y)">-</button>
+            <button type="button" class="btn btn-outline-danger" (click)="removeRow(y)"><i class="bi bi-dash-circle"></i></button>
         </div>
 
         <div *ngFor="let xIndex of createRange(columnCount); let x=index" class="col p-0">

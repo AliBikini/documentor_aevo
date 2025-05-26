@@ -14,15 +14,8 @@ export class RepositoryRequirementApi implements IRepositoryRequirement
     }
     
     async getAllFromProject(idProject: string): Promise<TRequirement[]> {
-        const result: any[] = await this.httpService.getAll('req/project/' + idProject, this.token);
-        const reqsResult: TRequirement[] = [];
-
-        result.forEach(element => {
-            const req : TRequirement = { ...element };
-            reqsResult.push(req);
-        });
-
-        return reqsResult;
+        const result: TRequirement[] = await this.httpService.getAll<TRequirement>('req/project/' + idProject, this.token);
+        return result;
     }
 
     get(id: string): Promise<TRequirement> {

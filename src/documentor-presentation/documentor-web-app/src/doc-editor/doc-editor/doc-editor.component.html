@@ -71,6 +71,10 @@
 
             <div class="row">
                 <div class="col-auto p-2">
+                    <button class="btn btn-primary" (click)="addModule('paragraph')">Paragraaf</button>
+                </div>
+
+                <div class="col-auto p-2">
                     <button class="btn btn-primary" (click)="addModule('alinea')">Alinea</button>
                 </div>
     
@@ -79,15 +83,11 @@
                 </div>
     
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('paragraph')">Paragraaf</button>
-                </div>
-    
-                <div class="col-auto p-2">
                     <button class="btn btn-primary" (click)="addModule('table')">Tabel</button>
                 </div>
 
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('revisionTable')">Revisie Tabel</button>
+                    <button class="btn btn-primary" (click)="addModule('pageBreak')">Pagina Einde</button>
                 </div>
             </div>
         </div>
@@ -97,11 +97,14 @@
                 Unieke modules:
             </div>
             <div class="row">
-                <div class="col-auto">
+                <div class="col-auto p-2">
                     <button class="btn btn-primary" (click)="addModule('designChoices')">Ontwerpbeslissingen</button>
                 </div>
-                <div class="col-auto">
+                <div class="col-auto p-2">
                     <button class="btn btn-primary" (click)="addModule('reqIndex')">Eisen index Tabel</button>
+                </div>
+                <div class="col-auto p-2">
+                    <button class="btn btn-primary" (click)="addModule('revisionTable')">Revisie Tabel</button>
                 </div>
             </div>
 

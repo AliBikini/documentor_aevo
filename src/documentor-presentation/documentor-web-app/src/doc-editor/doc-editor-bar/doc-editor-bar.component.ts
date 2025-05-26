@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, Input, OnInit, TemplateRef } from '@angular/core';
+import { AfterViewInit, Component, inject, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { TProject, TTemplate, TDocplate, TDocplateUpdate, TDocplateModule } from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
@@ -21,14 +21,12 @@ import { ToastService } from '../../services/toast.service';
   templateUrl: './doc-editor-bar.component.html',
   styleUrl: './doc-editor-bar.component.css'
 })
-export class DocEditorBarComponent implements OnInit, AfterViewInit
+export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
 {
   @Input()
   public doc: TDocplate | undefined;
   public project: TProject | undefined;
   public template: TTemplate | undefined;
-  private subProject: Subscription | undefined;
-  private subTemplate: Subscription | undefined;
   public pdfSrc: string = '';
   public isUnsavedChanges: boolean = false;
 
@@ -37,27 +35,36 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
   public isLoadingDownloadPreview: boolean = false;
   public isLoadingSaveDocplate: boolean = false;
 
+  private subs: Subscription[] = [];
+
   constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService, private toastService: ToastService)
   {
+  }
+
+  ngOnDestroy(): void {
+    for (let index = 0; index < this.subs.length; index++) {
+      const element = this.subs[index];
+      element.unsubscribe();
+    }
+
+    this.subs = [];
   }
 
   ngAfterViewInit(): void {
     if (this.doc)
     {
-      this.subProject = this.projectService.get(this.doc.idProject).subscribe((result : TProject | undefined) => {
+      this.subs.push(this.projectService.get(this.doc.idProject).subscribe((result : TProject | undefined) => {
         this.project = result;
-        this.subProject?.unsubscribe();
-      });
+      }));
 
       if (this.doc.idTemplate != undefined)
       {
-        this.subTemplate = this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
+        this.subs.push(this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
           this.template = result;
-          this.subTemplate?.unsubscribe();
-        });
+        }));
       }
 
-      this.docplateService.previewCurrent$.subscribe((blob: Blob | undefined) => {
+      this.subs.push(this.docplateService.previewCurrent$.subscribe((blob: Blob | undefined) => {
         if (blob)
         {
           const objectUrl = URL.createObjectURL(blob);
@@ -67,11 +74,11 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit
         {
           this.pdfSrc = "";
         }
-      });
+      }));
 
-      this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
+      this.subs.push(this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
         this.isUnsavedChanges = result;
-      });
+      }));
     }
   }
 

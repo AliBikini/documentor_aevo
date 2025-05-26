@@ -14,7 +14,7 @@ Todos:
 
 -Sql injectie fixen
 -Een keer de api, beide databases, droplet, en mogelijk azure controleren op security flaws. Check of random ips bij de databases of droplet kunnen.
--Bugs:      - 2de keer docplate oplsaan doet hij niet goed?
+-Bugs:      - Deployment: geen eisen = forever spinning load
             - Na het aanmaken van revisie, revisie browser sluiten, heropenen, revisie is verdwenen uit revisie browser. Refresh fixed het.
 
 -Adviezen:

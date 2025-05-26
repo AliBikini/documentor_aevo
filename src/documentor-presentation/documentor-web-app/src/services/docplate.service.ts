@@ -167,7 +167,8 @@ export class DocplateService
                 const docModulesEditorChildren: DocplateModuleEditor[] = this.getDocModulesWithParent(docModuleEditor);
                 docModulesEditorToRemove = docModulesEditorToRemove.concat(docModulesEditorChildren);
 
-                for (let i2 = 0; i2 < docModulesEditorToRemove.length; i2++) {
+                for (let i2 = 0; i2 < docModulesEditorToRemove.length; i2++) 
+                {
                     const element = docModulesEditorToRemove[i2];
                     
                     const indexDocModuleToDelete = this.docplateEditing!.docplateData.docplateModules.indexOf(element.docplateModule);
@@ -184,9 +185,16 @@ export class DocplateService
                 }
 
                 this.docModulesEditorSubject.next(this.docModulesEditor);
+                this.updateDocModulesEditorShowing();
                 break;
             }
         }
+    }
+
+    private updateDocModulesEditorShowing()
+    {
+        this.docModulesEditorShowing = this.getDocModulesWithDirectParent(this.docModuleEditorCurrent);
+        this.docModulesEditorShowingSubject.next(this.docModulesEditorShowing);
     }
 
     public registerDocModuleComponentEditing(docModuleComponent: DocModuleComponentBase)
@@ -283,23 +291,6 @@ export class DocplateService
 
                 return result;
             }));
-
-            this.update(docplateUpdate).subscribe((result: TDocplate | undefined) => {
-                if (result == undefined)
-                {
-                    console.log("Error saving docplate");
-                }
-                else
-                {
-                    console.log("result:");
-                    console.log(result);
-                    this.isDocplateUnsavedChanges = false;
-                    this.isDocplateUnsavedChangesSubject.next(this.isDocplateUnsavedChanges);
-                    this.docplateEditingEditedSubject.next(this.docplateEditing!);
-                    this.docplateEditingSavedSubject.next(this.docplateEditing!);
-                    //this.docplateEditing = result;
-                }
-            });
         }
 
         return new Observable(() => {

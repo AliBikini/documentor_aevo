@@ -49,12 +49,12 @@ export abstract class DocModuleComponentBase implements OnDestroy, OnInit
         this._changeTypeCurrent = DocModuleComponentBaseChangeType.Change;
     }
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.docModuleEditor.docModuleComponent = this;
         //this._docplateService.registerDocModuleComponentEditing(this);
     }
 
-    ngOnDestroy(): void 
+    public ngOnDestroy(): void 
     {
         this.emitStateData();
     }

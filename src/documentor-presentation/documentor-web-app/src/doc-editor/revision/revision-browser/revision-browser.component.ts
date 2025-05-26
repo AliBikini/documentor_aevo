@@ -8,6 +8,7 @@ import { GeneratorService } from '../../../services/generator.service';
 import { DocplateService } from '../../../services/docplate.service';
 import { ToastService } from '../../../services/toast.service';
 import { RevisionType } from '../../../../../../documentor-core/domain/entities/enums';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-revision-browser',
@@ -22,6 +23,9 @@ export class RevisionBrowserComponent implements OnInit
   private modalService = inject(NgbModal);
 
   public isLoadingDownload: boolean = false;
+  public idRevDownloading: string = '';
+
+  private subs: Subscription[] = [];
 
   constructor(private docplateService: DocplateService, private globalModalService: GlobalModalService, private generatorService: GeneratorService, private toastService: ToastService)
   {}
@@ -50,6 +54,7 @@ export class RevisionBrowserComponent implements OnInit
 
     const sub = this.docplateService.updateDocplateRevision(revisionUpdate).subscribe((result: TDocplateRevision) => {
       this.toastService.showToast({text: 'Revisie Geüpdate'});
+      sub.unsubscribe();
     })
   }
 
@@ -70,9 +75,11 @@ export class RevisionBrowserComponent implements OnInit
     // }
 
     this.isLoadingDownload = true;
+    this.idRevDownloading = revision.id;
     
-    this.generatorService.downloadDocx({ docplate: this.docplate!, revision: revision }).subscribe((result) => {
+    const sub = this.generatorService.downloadDocx({ docplate: this.docplate!, revision: revision }).subscribe((result) => {
       this.isLoadingDownload = false;
+      sub.unsubscribe();
     });
   }
 
@@ -93,10 +100,12 @@ export class RevisionBrowserComponent implements OnInit
     const modalRef = this.modalService.open(RevisionCreateUpdateComponent, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
     modalRef.componentInstance.docplate = this.docplate;
     
-    modalRef.hidden.subscribe(() => {
-      this.docplateService.get(this.docplate!.id).subscribe((result) => {
+    const subModal = modalRef.hidden.subscribe(() => {
+      subModal.unsubscribe();
+      const sub = this.docplateService.get(this.docplate!.id).subscribe((result) => {
         this.docplate = result;
-        this.docplateService.getDocplateEditing()!.revisions = result.revisions
+        this.docplateService.getDocplateEditing()!.revisions = result.revisions;
+        sub.unsubscribe();
       })
     })
   }
@@ -107,10 +116,12 @@ export class RevisionBrowserComponent implements OnInit
     modalRef.componentInstance.revisionToEdit = revision;
     modalRef.componentInstance.docplate = this.docplate;
 
-    modalRef.hidden.subscribe(() => {
-      this.docplateService.get(this.docplate!.id).subscribe((result) => {
+    const subModal = modalRef.hidden.subscribe(() => {
+      subModal.unsubscribe();
+      const sub = this.docplateService.get(this.docplate!.id).subscribe((result) => {
         this.docplate = result;
         this.docplateService.getDocplateEditing()!.revisions = result.revisions
+        sub.unsubscribe();
       })
     })
   }

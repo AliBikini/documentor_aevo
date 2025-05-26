@@ -93,6 +93,7 @@ export class RevisionCreateUpdateComponent implements OnInit
       this.toastService.showToast({text: 'Revisie Aangemaakt', classname: 'bg-success'});
       this.modalActive.dismiss();
       this.docplateService.emitRevisionAdded(result);
+      sub.unsubscribe();
     })
   }
 
@@ -110,6 +111,7 @@ export class RevisionCreateUpdateComponent implements OnInit
     const sub = this.docplateService.updateDocplateRevision(revisionUpdate).subscribe((result: TDocplateRevision) => {
       this.toastService.showToast({text: 'Revisie Geüpdate', classname: 'bg-success'});
       this.modalActive.dismiss();
+      sub.unsubscribe();
     })
   }
 
@@ -130,6 +132,8 @@ export class RevisionCreateUpdateComponent implements OnInit
           this.modalDelete = undefined;
           this.modalActive.dismiss();
         }
+
+        sub.unsubscribe();
       })
     }
   }

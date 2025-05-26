@@ -43,9 +43,10 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
 
       this.isLoadingTemplates = true;
 
-      this.templateService.getAll().subscribe((result) => {
+      const sub = this.templateService.getAll().subscribe((result) => {
         this.templatesAll = result;
         this.isLoadingTemplates = false;
+        sub.unsubscribe();
       });
     }
   }
@@ -91,9 +92,10 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.docplateService.createDocplateBasedOnTemplate(docplate).subscribe((result) => {
+    const sub = this.docplateService.createDocplateBasedOnTemplate(docplate).subscribe((result) => {
         this.getAllDocs();
         this.toastService.showToast({ text: 'Document aangemaakt' });
+        sub.unsubscribe();
     });
   }
 
@@ -112,9 +114,10 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.docplateService.createDocplate(docplate).subscribe((result) => {
+    const sub = this.docplateService.createDocplate(docplate).subscribe((result) => {
         this.getAllDocs();
         this.toastService.showToast({ text: 'Document aangemaakt' });
+        sub.unsubscribe();
     });
   }
 
@@ -128,7 +131,7 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
   {
     this.isDeleteDocLoading = true;
 
-    this.docplateService.deleteDocplate(docplate.id).subscribe(async (result) => {
+    const sub = this.docplateService.deleteDocplate(docplate.id).subscribe(async (result) => {
       if (result)
       {
         this.getAllDocs();
@@ -141,6 +144,7 @@ export class ProjectDetailDocsComponent implements OnInit, OnDestroy {
 
       this.isDeleteDocLoading = false;
       this.modalService.dismissAll();
+      sub.unsubscribe();
     });
   }
 

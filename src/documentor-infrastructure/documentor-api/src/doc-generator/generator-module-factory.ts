@@ -14,6 +14,7 @@ import { GeneratorService } from "./generator.service";
 import { IRequirementService } from "src/requirement-data/irequirement.service";
 import { TextPreparerService } from "./text-preparer/text.preparer.service";
 import { GeneratorModuleRevisionTable } from "./generator-modules/generator.module.revision.table";
+import { GeneratorModulePageBreak } from "./generator-modules/generator.module.page.break";
 
 @Injectable()
 export class GeneratorModuleFactoryService
@@ -55,6 +56,9 @@ export class GeneratorModuleFactoryService
                 break;
             case 'revisionTable':
                 generatorModule = new GeneratorModuleRevisionTable(docplateModule, docplateGenerate, this.textCommandoService, this.textPreparerService); 
+                break;
+            case 'pageBreak':
+                generatorModule = new GeneratorModulePageBreak(docplateModule, docplateGenerate, this.textCommandoService); 
                 break;
         }
 

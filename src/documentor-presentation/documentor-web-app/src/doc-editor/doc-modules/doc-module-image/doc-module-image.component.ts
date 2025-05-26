@@ -6,6 +6,7 @@ import { DocplateService } from '../../../services/docplate.service';
 import { DocplateModuleEditor } from '../../docplate.module.editor';
 import { Validators } from 'ngx-editor';
 import { ToastService } from '../../../services/toast.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-doc-module-image',
@@ -35,6 +36,8 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
   private keySubtext: string = 'subText';
   private keyWidth: string = 'width';
   private keyHeight: string = 'height';
+
+  private subs: Subscription[] = [];
 
   constructor(private docplateService: DocplateService, toastService: ToastService)
   {
@@ -68,13 +71,13 @@ export class DocModuleImageComponent extends DocModuleComponentBase implements A
 
       this.updateWidthHeightCurrent();
 
-      this.fcUrl.valueChanges.subscribe((sub) => {
+      this.subs.push(this.fcUrl.valueChanges.subscribe((sub) => {
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
-      });
+      }));
 
-      this.fcSubText.valueChanges.subscribe((sub) => {
+      this.subs.push(this.fcSubText.valueChanges.subscribe((sub) => {
         this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
-      });
+      }));
     }
   }
 

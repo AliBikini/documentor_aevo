@@ -92,6 +92,7 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
 
             const subDocModulesEditorShowing = this.docplateService.docModulesEditorShowing$.subscribe((docModulesEditorShowing: DocplateModuleEditor[]) => {
               this.docModulesEditorShowing = this.getSortedDocModulesEditor(docModulesEditorShowing);
+              console.log('updated');
             })
 
             this.subs.push(subDocplateEditing);
@@ -121,6 +122,8 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
       const sub = this.subs[index];
       sub.unsubscribe();
     }
+
+    this.subs = [];
   }
 
   private createDocModuleHierarchy()
@@ -294,7 +297,7 @@ export class DocEditorComponent implements OnInit, AfterViewInit, OnDestroy {
 
   open(content: TemplateRef<any>)
   {
-    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true }).result.then(
+    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' }).result.then(
 			(result) => {
 				this.closeResult.set(`Closed with: ${result}`);
 			},

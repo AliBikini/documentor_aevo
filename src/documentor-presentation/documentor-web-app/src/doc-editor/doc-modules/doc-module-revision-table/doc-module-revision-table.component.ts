@@ -1,9 +1,10 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
 import { TDocplate, TDocplateRevision } from '../../../../../../documentor-core/documentor-core';
 import { DocplateService } from '../../../services/docplate.service';
 import { NgFor, NgIf } from '@angular/common';
 import { ToastService } from '../../../services/toast.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-doc-module-revision-table',
@@ -11,13 +12,15 @@ import { ToastService } from '../../../services/toast.service';
   templateUrl: './doc-module-revision-table.component.html',
   styleUrl: './doc-module-revision-table.component.scss'
 })
-export class DocModuleRevisionTableComponent extends DocModuleComponentBase implements AfterViewInit
+export class DocModuleRevisionTableComponent extends DocModuleComponentBase implements AfterViewInit, OnDestroy
 {
   public docplate: TDocplate | undefined;
   public idsIncluded: string[] = [];
   public dataValueIdsIncluded: DocModuleComponentDataValue | undefined;
 
   private keyIdsExcluded = 'idsIncluded';
+
+  private subs: Subscription[] = [];
 
   ngAfterViewInit(): void 
   {
@@ -37,6 +40,17 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
     // this._docplateService.docplateEditingRevisionAdded$.subscribe((revision) => {
     //   this.saveNewlyAddedRevisionToThisModuleAndApplyToNewlyRevision(revision);
     // })
+  }
+
+  public override ngOnDestroy(): void {
+    super.ngOnDestroy();
+
+    for (let index = 0; index < this.subs.length; index++) {
+      const element = this.subs[index];
+      element.unsubscribe();
+    }
+
+    this.subs = [];
   }
 
   private saveNewlyAddedRevisionToThisModuleAndApplyToNewlyRevision(revision: TDocplateRevision)
@@ -65,9 +79,9 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
       }
     }
 
-    this._docplateService.saveDocplateChanges().subscribe((result) => {
+    this.subs.push(this._docplateService.saveDocplateChanges().subscribe((result) => {
       this._toastService.showToast({text: 'Test'});
-    })
+    }));
   }
 
   protected override handleCancelChanges(): void 
@@ -87,7 +101,7 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
 
   protected override getNameModule(): string 
   {
-    return 'Revisie Tabel';
+    return 'Revisie Historie';
   }
 
   protected override getIsOpenable(): boolean 

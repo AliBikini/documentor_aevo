@@ -26,28 +26,28 @@
 
             <div class="col">
                 <div class="row d-flex justify-content-center">
-                    <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'"> 
+                    <div class="col-auto pe-0">
+                        <button type="button" class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'" [disabled]="isLoadingSaveDocplate"> 
                             <div *ngIf="isLoadingSaveDocplate" class="spinner-border spinner-border-sm mt-1 me-1" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
 
                             <i *ngIf="!isLoadingSaveDocplate" class="bi bi-floppy2-fill me-2"></i> Sla Op
-                        </a>
+                        </button>
                     </div>
 
-                    <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="resetDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'"><i class="bi bi-arrow-clockwise me-2"></i>Reset</a>
-                    </div>
-
-                    <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="downloadDocument()"> 
+                    <div class="col-auto border-end">
+                        <button type="button" class="d-flex btn btn-primary" (click)="downloadDocument()" [disabled]="isLoadingDownloadPreview"> 
                             <div *ngIf="isLoadingDownloadPreview" class="spinner-border spinner-border-sm mt-1 me-2" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
 
                             <i *ngIf="!isLoadingDownloadPreview" class="bi bi-file-arrow-down me-2"></i> Preview
-                        </a>
+                        </button>
+                    </div>
+
+                    <div class="col-auto">
+                        <a class="d-flex btn btn-warning" (click)="resetDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'"><i class="bi bi-arrow-clockwise me-2"></i>Reset</a>
                     </div>
                 </div>
             </div>

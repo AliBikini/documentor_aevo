@@ -47,8 +47,6 @@ export class GeneratorModuleRevisionTable extends GeneratorModule
         }
     }
 
-    private getHighest
-
     public async generate(): Promise<FileChild[]> 
     {
         const tableRows: TableRow[] = [];
@@ -198,11 +196,7 @@ export class GeneratorModuleRevisionTable extends GeneratorModule
         let header : Paragraph = new Paragraph({
             heading: headingCorrected,
             text: 'Revisie Historie',
-            numbering: {
-                reference: "general-numbering",
-                level: this.headingNumber - 1,
-            },
-            pageBreakBefore: true,
+            pageBreakBefore: false,
             children: []
         });
 
