@@ -8,9 +8,8 @@ describe('DocModuleReqIndexComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocModuleReqIndexComponent]
-    })
-    .compileComponents();
+      imports: [DocModuleReqIndexComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocModuleReqIndexComponent);
     component = fixture.componentInstance;

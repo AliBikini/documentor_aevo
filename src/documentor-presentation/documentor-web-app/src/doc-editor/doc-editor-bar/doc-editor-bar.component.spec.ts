@@ -8,9 +8,8 @@ describe('DocEditorBarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocEditorBarComponent]
-    })
-    .compileComponents();
+      imports: [DocEditorBarComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocEditorBarComponent);
     component = fixture.componentInstance;

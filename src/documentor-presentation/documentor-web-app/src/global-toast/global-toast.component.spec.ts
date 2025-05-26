@@ -8,9 +8,8 @@ describe('GlobalToastComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GlobalToastComponent]
-    })
-    .compileComponents();
+      imports: [GlobalToastComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GlobalToastComponent);
     component = fixture.componentInstance;

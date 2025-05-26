@@ -1,4 +1,3 @@
-export type TDtoModuleUidList=
-{
-    validUids: string[];
-}
+export type TDtoModuleUidList = {
+  validUids: string[];
+};

@@ -7,9 +7,15 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-project-detail-bar',
-  imports: [NgIf, NgClass, ProjectDetailRequirementsComponent, ProjectDetailDocsComponent, RouterLink],
+  imports: [
+    NgIf,
+    NgClass,
+    ProjectDetailRequirementsComponent,
+    ProjectDetailDocsComponent,
+    RouterLink,
+  ],
   templateUrl: './project-detail-bar.component.html',
-  styleUrl: './project-detail-bar.component.css'
+  styleUrl: './project-detail-bar.component.css',
 })
 export class ProjectDetailBarComponent implements OnInit {
   @Input()
@@ -21,13 +27,9 @@ export class ProjectDetailBarComponent implements OnInit {
     this.indexTab = 0;
   }
 
-  selectTab(indexTab: number)
-  {
+  selectTab(indexTab: number) {
     this.indexTab = indexTab;
   }
 
-  navigateToProjects()
-  {
-
-  }
+  navigateToProjects() {}
 }

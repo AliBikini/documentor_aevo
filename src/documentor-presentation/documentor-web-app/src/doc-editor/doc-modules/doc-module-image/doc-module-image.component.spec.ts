@@ -8,9 +8,8 @@ describe('DocModuleImageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocModuleImageComponent]
-    })
-    .compileComponents();
+      imports: [DocModuleImageComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocModuleImageComponent);
     component = fixture.componentInstance;

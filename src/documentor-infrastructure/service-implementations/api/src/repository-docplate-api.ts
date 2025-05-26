@@ -1,71 +1,126 @@
-import { TProjectCreate, TProjectUpdate, IRepositoryDocplate, TDocplateCreate, TDocplateUpdate,TDocplate, TDocplateCreateBasedOnTemplate, TDocplateRevisionCreate, TDocplateRevisionUpdate, TDocplateRevisionDelete, TDocplateRevision, TRequirement } from "../../../../documentor-core/documentor-core";
+import {
+  TProjectCreate,
+  TProjectUpdate,
+  IRepositoryDocplate,
+  TDocplateCreate,
+  TDocplateUpdate,
+  TDocplate,
+  TDocplateCreateBasedOnTemplate,
+  TDocplateRevisionCreate,
+  TDocplateRevisionUpdate,
+  TDocplateRevisionDelete,
+  TDocplateRevision,
+  TRequirement,
+} from "../../../../documentor-core/documentor-core";
 import { ApiHttpService } from "./api.http.service";
 
-export class RepositoryDocplateApi implements IRepositoryDocplate
-{
-    private httpService: ApiHttpService;
-    private token: string | undefined | null;
+export class RepositoryDocplateApi implements IRepositoryDocplate {
+  private httpService: ApiHttpService;
+  private token: string | undefined | null;
 
-    constructor(endPoint: string, token?: string | null)
-    {
-        this.httpService = new ApiHttpService(endPoint);
-        this.token = token;
-    }
+  constructor(endPoint: string, token?: string | null) {
+    this.httpService = new ApiHttpService(endPoint);
+    this.token = token;
+  }
 
-    async get(id: string): Promise<TDocplate> {
-        const result: TDocplate = await this.httpService.get<TDocplate>('docplate/' + id, this.token);
-        return result;
-    }
-    
-    async getAll(): Promise<TDocplate[]> {
-        const result: TDocplate[] = await this.httpService.getAll<TDocplate>('docplate/', this.token);
-        return result;
-    }
+  async get(id: string): Promise<TDocplate> {
+    const result: TDocplate = await this.httpService.get<TDocplate>(
+      "docplate/" + id,
+      this.token
+    );
+    return result;
+  }
 
-    async create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
-        return await this.httpService.post('docplate', this.token, docplateCreate);
-    }
+  async getAll(): Promise<TDocplate[]> {
+    const result: TDocplate[] = await this.httpService.getAll<TDocplate>(
+      "docplate/",
+      this.token
+    );
+    return result;
+  }
 
-    async createBasedOnTemplate(docplateCreate: TDocplateCreateBasedOnTemplate): Promise<TDocplate> {
-        return await this.httpService.post('docplate/template', this.token, docplateCreate)
-    }
+  async create(docplateCreate: TDocplateCreate): Promise<TDocplate> {
+    return await this.httpService.post("docplate", this.token, docplateCreate);
+  }
 
-    async update(docplateUpdate: TDocplateUpdate): Promise<TDocplate | undefined> {
-        const result: TDocplate | undefined = await this.httpService.update<TDocplate>('docplate/' + docplateUpdate.idDocplate, this.token, docplateUpdate);
-        return result;
-    }
+  async createBasedOnTemplate(
+    docplateCreate: TDocplateCreateBasedOnTemplate
+  ): Promise<TDocplate> {
+    return await this.httpService.post(
+      "docplate/template",
+      this.token,
+      docplateCreate
+    );
+  }
 
-    async delete(id: string): Promise<boolean> {
-        return await this.httpService.delete('docplate/' + id, this.token);
-    }
+  async update(
+    docplateUpdate: TDocplateUpdate
+  ): Promise<TDocplate | undefined> {
+    const result: TDocplate | undefined =
+      await this.httpService.update<TDocplate>(
+        "docplate/" + docplateUpdate.idDocplate,
+        this.token,
+        docplateUpdate
+      );
+    return result;
+  }
 
-    public setToken(token: string)
-    {
-        this.token = token;
-    }
+  async delete(id: string): Promise<boolean> {
+    return await this.httpService.delete("docplate/" + id, this.token);
+  }
 
-    async createRevision(revisionCreate: TDocplateRevisionCreate): Promise<TDocplateRevision> 
-    {
-        return await this.httpService.post('docplate/' + revisionCreate.idDocplate + '/revision', this.token, revisionCreate);
-    }
+  public setToken(token: string) {
+    this.token = token;
+  }
 
-    async updateRevision(revisionUpdate: TDocplateRevisionUpdate): Promise<TDocplateRevision> 
-    {
-        return await this.httpService.put('docplate/' + revisionUpdate.idDocplate + '/revision/' + revisionUpdate.idRevision, this.token, revisionUpdate);
-    }
+  async createRevision(
+    revisionCreate: TDocplateRevisionCreate
+  ): Promise<TDocplateRevision> {
+    return await this.httpService.post(
+      "docplate/" + revisionCreate.idDocplate + "/revision",
+      this.token,
+      revisionCreate
+    );
+  }
 
-    async deleteRevision(revisionDelete: TDocplateRevisionDelete): Promise<boolean> 
-    {
-        return await this.httpService.delete('docplate/' + revisionDelete.idDocplate + '/revision/' + revisionDelete.idRevision, this.token);
-    }
+  async updateRevision(
+    revisionUpdate: TDocplateRevisionUpdate
+  ): Promise<TDocplateRevision> {
+    return await this.httpService.put(
+      "docplate/" +
+        revisionUpdate.idDocplate +
+        "/revision/" +
+        revisionUpdate.idRevision,
+      this.token,
+      revisionUpdate
+    );
+  }
 
-    async getAllContainingRequirement(req: TRequirement): Promise<TDocplate[]> 
-    {
-        return await this.httpService.getAll<TDocplate>('docplate/req/' + req.id, this.token);
-    }
+  async deleteRevision(
+    revisionDelete: TDocplateRevisionDelete
+  ): Promise<boolean> {
+    return await this.httpService.delete(
+      "docplate/" +
+        revisionDelete.idDocplate +
+        "/revision/" +
+        revisionDelete.idRevision,
+      this.token
+    );
+  }
 
-    async getRequirementsInDocplate(docplate: TDocplate): Promise<TRequirement[]> 
-    {
-        return await this.httpService.getAll<TRequirement>('docplate/' + docplate.id + '/reqs', this.token);
-    }
-} 
+  async getAllContainingRequirement(req: TRequirement): Promise<TDocplate[]> {
+    return await this.httpService.getAll<TDocplate>(
+      "docplate/req/" + req.id,
+      this.token
+    );
+  }
+
+  async getRequirementsInDocplate(
+    docplate: TDocplate
+  ): Promise<TRequirement[]> {
+    return await this.httpService.getAll<TRequirement>(
+      "docplate/" + docplate.id + "/reqs",
+      this.token
+    );
+  }
+}

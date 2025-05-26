@@ -8,9 +8,8 @@ describe('DocModuleAbsentComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocModuleAbsentComponent]
-    })
-    .compileComponents();
+      imports: [DocModuleAbsentComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocModuleAbsentComponent);
     component = fixture.componentInstance;

@@ -8,9 +8,8 @@ describe('RevisionBrowserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RevisionBrowserComponent]
-    })
-    .compileComponents();
+      imports: [RevisionBrowserComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(RevisionBrowserComponent);
     component = fixture.componentInstance;

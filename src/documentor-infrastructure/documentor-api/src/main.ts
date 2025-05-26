@@ -10,7 +10,7 @@ async function bootstrap() {
   const configService = app.get<ConfigService>(ConfigService);
   //app.useGlobalPipes(new ValidationPipe());
   let port: number = configService.get('DOCUMENTOR_API_PORT', 0);
-  Logger.log("Running on port: " + port);
+  Logger.log('Running on port: ' + port);
   await app.listen(port);
 }
 bootstrap();

@@ -1,7 +1,6 @@
-import { TDocplateModule } from "../../../../documentor-core/documentor-core";
+import { TDocplateModule } from '../../../../documentor-core/documentor-core';
 
-export type TDocModuleHierarchy = 
-{
-    docModule: TDocplateModule;
-    children: TDocModuleHierarchy[];
-}
+export type TDocModuleHierarchy = {
+  docModule: TDocplateModule;
+  children: TDocModuleHierarchy[];
+};

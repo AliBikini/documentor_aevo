@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-doc-edit',
   imports: [],
   templateUrl: './doc-edit.component.html',
-  styleUrl: './doc-edit.component.css'
+  styleUrl: './doc-edit.component.css',
 })
-export class DocEditComponent {
-
-}
+export class DocEditComponent {}

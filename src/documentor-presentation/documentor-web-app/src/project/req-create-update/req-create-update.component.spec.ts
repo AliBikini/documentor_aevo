@@ -8,9 +8,8 @@ describe('ReqCreateUpdateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ReqCreateUpdateComponent]
-    })
-    .compileComponents();
+      imports: [ReqCreateUpdateComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ReqCreateUpdateComponent);
     component = fixture.componentInstance;

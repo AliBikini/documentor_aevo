@@ -10,7 +10,9 @@ describe('AppController', () => {
       providers: [],
     }).compile();
 
-    injectorController = app.get<TextCommandoController>(TextCommandoController);
+    injectorController = app.get<TextCommandoController>(
+      TextCommandoController,
+    );
   });
 
   describe('root', () => {

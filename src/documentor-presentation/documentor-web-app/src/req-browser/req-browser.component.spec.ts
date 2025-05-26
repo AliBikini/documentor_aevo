@@ -8,9 +8,8 @@ describe('ReqBrowserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ReqBrowserComponent]
-    })
-    .compileComponents();
+      imports: [ReqBrowserComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ReqBrowserComponent);
     component = fixture.componentInstance;

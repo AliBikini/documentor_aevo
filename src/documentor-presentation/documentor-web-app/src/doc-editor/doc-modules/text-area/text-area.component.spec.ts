@@ -8,9 +8,8 @@ describe('DocModuleAlineaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TextAreaComponent]
-    })
-    .compileComponents();
+      imports: [TextAreaComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TextAreaComponent);
     component = fixture.componentInstance;

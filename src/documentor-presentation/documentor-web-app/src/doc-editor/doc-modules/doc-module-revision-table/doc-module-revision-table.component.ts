@@ -1,6 +1,13 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
-import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
-import { TDocplate, TDocplateRevision } from '../../../../../../documentor-core/documentor-core';
+import {
+  DocModuleComponentBase,
+  DocModuleComponentBaseChangeType,
+  DocModuleComponentDataValue,
+} from '../doc-module-component-base';
+import {
+  TDocplate,
+  TDocplateRevision,
+} from '../../../../../../documentor-core/documentor-core';
 import { DocplateService } from '../../../services/docplate.service';
 import { NgFor, NgIf } from '@angular/common';
 import { ToastService } from '../../../services/toast.service';
@@ -10,9 +17,11 @@ import { Subscription } from 'rxjs';
   selector: 'app-doc-module-revision-table',
   imports: [NgIf, NgFor],
   templateUrl: './doc-module-revision-table.component.html',
-  styleUrl: './doc-module-revision-table.component.scss'
+  styleUrl: './doc-module-revision-table.component.scss',
 })
-export class DocModuleRevisionTableComponent extends DocModuleComponentBase implements AfterViewInit, OnDestroy
+export class DocModuleRevisionTableComponent
+  extends DocModuleComponentBase
+  implements AfterViewInit, OnDestroy
 {
   public docplate: TDocplate | undefined;
   public idsIncluded: string[] = [];
@@ -22,20 +31,23 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
 
   private subs: Subscription[] = [];
 
-  ngAfterViewInit(): void 
-  {
+  ngAfterViewInit(): void {
     this.docplate = this._docplateService.getDocplateEditing();
 
     const revisionIds: string[] = [];
 
-    for (let index = 0; index < this.docplate!.revisions.length; index++) 
-    {
+    for (let index = 0; index < this.docplate!.revisions.length; index++) {
       const revision = this.docplate!?.revisions[index];
       revisionIds.push(revision!.id);
     }
 
-    this.dataValueIdsIncluded = this.createDataValue(this.keyIdsExcluded, revisionIds);
-    this.idsIncluded = structuredClone(this.dataValueIdsIncluded.getValueDataValue());
+    this.dataValueIdsIncluded = this.createDataValue(
+      this.keyIdsExcluded,
+      revisionIds
+    );
+    this.idsIncluded = structuredClone(
+      this.dataValueIdsIncluded.getValueDataValue()
+    );
 
     // this._docplateService.docplateEditingRevisionAdded$.subscribe((revision) => {
     //   this.saveNewlyAddedRevisionToThisModuleAndApplyToNewlyRevision(revision);
@@ -53,21 +65,20 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
     this.subs = [];
   }
 
-  private saveNewlyAddedRevisionToThisModuleAndApplyToNewlyRevision(revision: TDocplateRevision)
-  {      
+  private saveNewlyAddedRevisionToThisModuleAndApplyToNewlyRevision(
+    revision: TDocplateRevision
+  ) {
     this.idsIncluded.push(revision.id);
     this.handleApplyChanges();
     this._docplateService.applyDocplateChanges();
 
     const docplateEditing = this._docplateService.getDocplateEditing();
 
-    for (let index = 0; index < docplateEditing!.revisions.length; index++) 
-    {
+    for (let index = 0; index < docplateEditing!.revisions.length; index++) {
       const revisionInDocplate = docplateEditing!.revisions[index];
-      
-      if (revisionInDocplate.id == revision.id)
-      {
-        this._toastService.showToast({text: 'Yes'});
+
+      if (revisionInDocplate.id == revision.id) {
+        this._toastService.showToast({ text: 'Yes' });
 
         console.log('data from docplate:');
         console.log(docplateEditing!.docplateData);
@@ -79,44 +90,39 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
       }
     }
 
-    this.subs.push(this._docplateService.saveDocplateChanges().subscribe((result) => {
-      this._toastService.showToast({text: 'Test'});
-    }));
+    this.subs.push(
+      this._docplateService.saveDocplateChanges().subscribe((result) => {
+        this._toastService.showToast({ text: 'Test' });
+      })
+    );
   }
 
-  protected override handleCancelChanges(): void 
-  {
+  protected override handleCancelChanges(): void {
     this.idsIncluded = this.dataValueIdsIncluded?.getValueDataValue();
   }
 
-  protected override handleApplyChanges(): void 
-  {
+  protected override handleApplyChanges(): void {
     this.dataValueIdsIncluded?.setValue(this.idsIncluded);
   }
 
-  protected override handleVersionChange(indexVersion: number): void 
-  {
-    this.idsIncluded = structuredClone(this.dataValueIdsIncluded?.getValue(indexVersion));
+  protected override handleVersionChange(indexVersion: number): void {
+    this.idsIncluded = structuredClone(
+      this.dataValueIdsIncluded?.getValue(indexVersion)
+    );
   }
 
-  protected override getNameModule(): string 
-  {
+  protected override getNameModule(): string {
     return 'Revisie Historie';
   }
 
-  protected override getIsOpenable(): boolean 
-  {
+  protected override getIsOpenable(): boolean {
     return false;
   }
 
-  public toggleIsIncluded(idRevision: string, event: any)
-  {
-    if (event.target.checked)
-    {
+  public toggleIsIncluded(idRevision: string, event: any) {
+    if (event.target.checked) {
       this.idsIncluded.push(idRevision);
-    }
-    else
-    {
+    } else {
       this.removeIncluded(idRevision);
     }
 
@@ -125,13 +131,11 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public isIncluded(idRevision: string): boolean
-  {
+  public isIncluded(idRevision: string): boolean {
     for (let index = 0; index < this.idsIncluded.length; index++) {
       const idIncluded = this.idsIncluded[index];
-      
-      if (idIncluded == idRevision)
-      {
+
+      if (idIncluded == idRevision) {
         return true;
       }
     }
@@ -139,16 +143,13 @@ export class DocModuleRevisionTableComponent extends DocModuleComponentBase impl
     return false;
   }
 
-  public removeIncluded(idRevision: string)
-  {
-      for (let index = 0; index < this.idsIncluded.length; index++) 
-      {
-        const idIncluded = this.idsIncluded[index];
-        
-        if (idIncluded == idRevision)
-        {
-          this.idsIncluded.splice(index, 1);
-        }
+  public removeIncluded(idRevision: string) {
+    for (let index = 0; index < this.idsIncluded.length; index++) {
+      const idIncluded = this.idsIncluded[index];
+
+      if (idIncluded == idRevision) {
+        this.idsIncluded.splice(index, 1);
       }
+    }
   }
 }

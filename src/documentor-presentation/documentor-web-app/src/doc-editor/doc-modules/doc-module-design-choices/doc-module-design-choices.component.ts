@@ -1,5 +1,9 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { DocModuleComponentBase, DocModuleComponentBaseChangeType, DocModuleComponentDataValue } from '../doc-module-component-base';
+import {
+  DocModuleComponentBase,
+  DocModuleComponentBaseChangeType,
+  DocModuleComponentDataValue,
+} from '../doc-module-component-base';
 import { NgFor } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { TextAreaComponent } from '../text-area/text-area.component';
@@ -8,9 +12,11 @@ import { TextAreaComponent } from '../text-area/text-area.component';
   selector: 'app-doc-module-design-choices',
   imports: [NgFor, FormsModule, TextAreaComponent],
   templateUrl: './doc-module-design-choices.component.html',
-  styleUrl: './doc-module-design-choices.component.scss'
+  styleUrl: './doc-module-design-choices.component.scss',
 })
-export class DocModuleDesignChoicesComponent extends DocModuleComponentBase implements AfterViewInit
+export class DocModuleDesignChoicesComponent
+  extends DocModuleComponentBase
+  implements AfterViewInit
 {
   public designChoices: TDesignChoice[] = [];
 
@@ -19,41 +25,50 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
   private dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
   private keyHeaderNumber = 'headerNumber';
 
-  ngAfterViewInit(): void 
-  {
-    this.dataValueDesignChoices = this.createDataValue(this.keyDesignChoices, <TDesignChoice[]>[{
-      designChoice: '',
-      motivation: '',
-      number: '',
-      reqReference: ''
-    }]);
+  ngAfterViewInit(): void {
+    this.dataValueDesignChoices = this.createDataValue(this.keyDesignChoices, <
+      TDesignChoice[]
+    >[
+      {
+        designChoice: '',
+        motivation: '',
+        number: '',
+        reqReference: '',
+      },
+    ]);
 
-    this.dataValueHeaderNumber = this.createDataValue(this.keyHeaderNumber, this.getHeadingNumber());
+    this.dataValueHeaderNumber = this.createDataValue(
+      this.keyHeaderNumber,
+      this.getHeadingNumber()
+    );
 
-    this.designChoices = structuredClone(this.dataValueDesignChoices?.getValueDataValue());
+    this.designChoices = structuredClone(
+      this.dataValueDesignChoices?.getValueDataValue()
+    );
   }
 
-  public addRow()
-  {
-    this.designChoices.push({ 
+  public addRow() {
+    this.designChoices.push({
       designChoice: '',
       motivation: '',
       number: '',
       reqReference: '',
-     });
+    });
 
-     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+    this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public removeRow(designChoice: TDesignChoice)
-  {
+  public removeRow(designChoice: TDesignChoice) {
     const indexRow = this.designChoices.indexOf(designChoice);
     this.designChoices.splice(indexRow, 1);
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public onUpdateEditorContent(textAreaComponent: TextAreaComponent, designChoice: TDesignChoice, valueChanged: 'number' | 'designChoice' | 'motivation' | 'reqReference')
-  {
+  public onUpdateEditorContent(
+    textAreaComponent: TextAreaComponent,
+    designChoice: TDesignChoice,
+    valueChanged: 'number' | 'designChoice' | 'motivation' | 'reqReference'
+  ) {
     switch (valueChanged) {
       case 'number':
         designChoice.number = textAreaComponent.html!;
@@ -67,7 +82,7 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
       case 'reqReference':
         designChoice.reqReference = textAreaComponent.html!;
         break;
-    
+
       default:
         break;
     }
@@ -75,13 +90,14 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public changeMade()
-  {
+  public changeMade() {
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
   protected override handleCancelChanges(): void {
-    this.designChoices = structuredClone(this.dataValueDesignChoices?.getValueDataValue());
+    this.designChoices = structuredClone(
+      this.dataValueDesignChoices?.getValueDataValue()
+    );
   }
   protected override handleApplyChanges(): void {
     this.dataValueDesignChoices?.setValue(this.designChoices);
@@ -89,7 +105,9 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
   }
 
   protected override handleVersionChange(indexVersion: number): void {
-    this.designChoices = structuredClone(this.dataValueDesignChoices?.getValue(indexVersion));
+    this.designChoices = structuredClone(
+      this.dataValueDesignChoices?.getValue(indexVersion)
+    );
   }
 
   protected override getNameModule(): string {
@@ -97,13 +115,12 @@ export class DocModuleDesignChoicesComponent extends DocModuleComponentBase impl
   }
   protected override getIsOpenable(): boolean {
     return true;
-  } 
+  }
 }
 
-export type TDesignChoice = 
-{
+export type TDesignChoice = {
   number: string;
   designChoice: string;
   motivation: string;
   reqReference: string;
-}
+};

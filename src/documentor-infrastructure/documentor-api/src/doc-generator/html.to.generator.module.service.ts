@@ -20,14 +20,14 @@
 
 //         let paragraphChilds : ParagraphChild[] = [];
 
-//         for (let index = 0; index < moduleTexts.length; index++) 
+//         for (let index = 0; index < moduleTexts.length; index++)
 //         {
 //             const moduleText = moduleTexts[index];
 //             const textSlices: TTextSlice[] = [];
 
 //             let indexCurrent = 0;
 
-//             for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++) 
+//             for (let iBookmarks = 0; iBookmarks < moduleText.bookmarks.length; iBookmarks++)
 //             {
 //                 const bookmark = moduleText.bookmarks[iBookmarks];
 
@@ -45,15 +45,15 @@
 //             Logger.log('slices:');
 //             Logger.log(textSlices);
 
-//             for (let index = 0; index < textSlices.length; index++) 
+//             for (let index = 0; index < textSlices.length; index++)
 //             {
 //                 textSlices[index].text = await this.injectorService.processText(textSlices[index].text, docplate);
 //             }
 
-//             for (let index = 0; index < textSlices.length; index++) 
+//             for (let index = 0; index < textSlices.length; index++)
 //             {
 //                 const textSlice = textSlices[index];
-                
+
 //                 const textRun : TextRun = new TextRun({
 //                     text : textSlice.text,
 //                     bold : moduleText.isBold,
@@ -69,7 +69,7 @@
 //                             textRun
 //                         ]
 //                     });
-    
+
 //                     paragraphChilds.push(bookMark);
 //                     this.generatorService.addBookmark(textSlice.bookmark.bookmark);
 //                 }
@@ -89,7 +89,7 @@
 
 //         const textPieces = this.getTextPieces(html);
 
-//         for (let i = 0; i < textPieces.length; i++) 
+//         for (let i = 0; i < textPieces.length; i++)
 //         {
 //             const textPiece = textPieces[i];
 
@@ -147,7 +147,7 @@
 
 //         const htmlsSplitByP = html.split('</p>');
 
-//         for (let index = 0; index < htmlsSplitByP.length; index++) 
+//         for (let index = 0; index < htmlsSplitByP.length; index++)
 //         {
 //             let htmlSplit = htmlsSplitByP[index];
 //             htmlSplit = htmlSplit.replace('<p>', '');
@@ -155,44 +155,44 @@
 //             Logger.log(htmlSplit);
 //             const textPieces = this.getTextPieces(htmlSplit);
 
-//             for (let i = 0; i < textPieces.length; i++) 
+//             for (let i = 0; i < textPieces.length; i++)
 //             {
 //                 const textPiece = textPieces[i];
-    
+
 //                 Logger.debug('---Valid tags for textpiece: ' + htmlSplit.slice(textPiece.indexStart, textPiece.indexEnd))
 //                 const tags: string[] = this.getValidTags(htmlSplit, textPieces[i]);
 //                 Logger.debug(tags)
 //                 Logger.debug('---')
-    
+
 //                 const text: string = htmlSplit.slice(textPieces[i].indexStart, textPieces[i].indexEnd);
-    
+
 //                 let isStrong: boolean = false;
-    
+
 //                 if (this.isHasTag('strong', tags))
 //                 {
 //                     isStrong = true;
 //                 }
-    
+
 //                 let isItalic: boolean = false;
-    
+
 //                 if (this.isHasTag('em', tags))
 //                 {
 //                     isItalic = true;
 //                 }
-    
+
 //                 let isBreak: number = 0;
-    
+
 //                 if (this.isHasTag('br', tags))
 //                 {
 //                     isBreak = 1;
 //                 }
-    
+
 //                 const moduleText: TGeneratorModuleText = {text: text};
-    
+
 //                 moduleText.isBold = isStrong;
 //                 moduleText.isItalics = isItalic;
 //                 moduleText.break = isBreak;
-    
+
 //                 moduleTexts.push(moduleText);
 //             }
 
@@ -219,7 +219,7 @@
 
 //     // createModuleTexts(html: string) : TGeneratorModuleText[]
 //     // {
-        
+
 //     // }
 
 //     private getTagsAroundTextPiece(textPiece: TTextPiece, html: string) : string[]
@@ -249,10 +249,10 @@
 
 //         for (let iOpen = 0; iOpen < tagsOpen.length; iOpen++) {
 //             const tagOpen = tagsOpen[iOpen];
-            
+
 //             for (let iClose = 0; iClose < tagsClose.length; iClose++) {
 //                 const tagClose = tagsClose[iClose];
-                
+
 //                 if (tagOpen == tagClose)
 //                 {
 //                     tagsValid.push(tagOpen);
@@ -272,7 +272,7 @@
 //         for (let index = textPiece.indexStart; index >= 0; index--) {
 //             const char = chars[index];
 //             const charOneRight = chars[index + 1];
-            
+
 //             if (char == '<' && charOneRight != '/')
 //             {
 //                 const indexTagOpenOpen = index;
@@ -326,7 +326,7 @@
 
 //                 for (let indexFindClose = indexCloseOpen; indexFindClose < chars.length; indexFindClose++) {
 //                     const charFindClose = chars[indexFindClose];
-                    
+
 //                     if (charFindClose == '>')
 //                     {
 //                         const tagClose = html.slice(indexCloseOpen, indexFindClose);
@@ -353,7 +353,7 @@
 //         const chars = [...html];
 //         const tagsOpen: string[] = [];
 
-//         for (let iLeft = indexLeft; iLeft >= 0; iLeft--) 
+//         for (let iLeft = indexLeft; iLeft >= 0; iLeft--)
 //         {
 //             const charLeft = chars[iLeft];
 //             const charLeftOneRight = chars[iLeft + 1];
@@ -362,7 +362,7 @@
 //             {
 //                 for (let iLeftToRight = iLeft; iLeftToRight < chars.length; iLeftToRight++) {
 //                     const charLeftToRight = chars[iLeftToRight];
-                    
+
 //                     if (charLeftToRight == '>')
 //                     {
 //                         tagsOpen.push(html.slice(iLeft, iLeftToRight + 1));
@@ -380,16 +380,16 @@
 //         const chars = [...html];
 //         const tagsClosed: string[] = [];
 
-//         for (let iRight = indexRight; iRight < chars.length; iRight++) 
+//         for (let iRight = indexRight; iRight < chars.length; iRight++)
 //         {
 //             const charRight = chars[iRight];
 //             const charRightOneRight = chars[iRight + 1];
-            
+
 //             if (charRight == '<' && charRightOneRight == '/')
 //             {
 //                 for (let iRightToRight = iRight; iRightToRight < chars.length; iRightToRight++) {
 //                     const charLeftToRight = html[iRightToRight];
-                    
+
 //                     if (charLeftToRight == '>')
 //                     {
 //                         tagsClosed.push(html.slice(iRight, iRightToRight + 1));
@@ -409,19 +409,19 @@
 
 //         const charsCmdOpen = [...this.injectorService.getCharsCommandoOpen()];
 
-//         for (let i1 = 0; i1 < chars.length; i1++) 
+//         for (let i1 = 0; i1 < chars.length; i1++)
 //         {
 //             const charA = chars[i1];
-            
+
 //             if (charA == '>')
 //             {
 //                 for (let i2 = i1 + 1; i2 < chars.length; i2++) {
 //                     const charB = chars[i2];
-                    
+
 //                     if (charB == '<')
 //                     {
 //                         if (i2 - i1 <= 1)
-//                         {   
+//                         {
 //                             break;
 //                         }
 
@@ -465,7 +465,7 @@
 //         let isOpened: boolean = false;
 //         let iCharOpen = 0;
 
-//         for (let i = indexCurrent; i < chars.length; i++) 
+//         for (let i = indexCurrent; i < chars.length; i++)
 //         {
 //             const char = chars[i];
 //             const charOpen = charsCmdOpen[iCharOpen];
@@ -493,10 +493,10 @@
 
 //         let indexCloseStart = -1;
 
-//         for (let index = 0; index < chars.length; index++) 
+//         for (let index = 0; index < chars.length; index++)
 //         {
 //             const char = chars[index];
-            
+
 //             if (char == charsCmdClose[0])
 //             {
 //                 indexCloseStart = index;
@@ -512,7 +512,7 @@
 //         let isClosed: boolean = false;
 //         let iCharClosed = 0;
 
-//         for (let i = indexCloseStart; i < chars.length; i++) 
+//         for (let i = indexCloseStart; i < chars.length; i++)
 //         {
 //             const char = chars[i];
 //             const charClosed = charsCmdClose[iCharClosed];
@@ -558,8 +558,8 @@
 //             {
 //                 category = 'requirement';
 //             }
-            
-//             const bookmark: TBookmark = 
+
+//             const bookmark: TBookmark =
 //             {
 //                 idBookmark: element.textCommando.commandoText + '|' + randomUUID(),
 //                 content: element.textCommando.commandoTextFull,
@@ -568,7 +568,7 @@
 
 //             bookmarks.push({bookmark: bookmark, indexStart: element.indexStart, indexEnd: element.indexEnd });
 //         }
-        
+
 //         return bookmarks;
 
 //         // const charsCmdOpen = this.injectorService.getCharsCommandoOpen();
@@ -599,10 +599,9 @@
 //         //     const content = text.slice(indexOpen, indexClose + charsCmdClose.length);
 //         //     const idBookmark = content + '|' + randomUUID();
 
-
 //         //     const bookmark: TBookmark = {
 //         //         idBookmark: idBookmark,
-//         //         category: 
+//         //         category:
 //         //     }
 
 //         //     bookmarks.push({indexStart: indexOpen, indexEnd: indexClose + charsCmdClose.length, content: content, bookmark: idBookmark})

@@ -11,7 +11,9 @@ describe('AppController', () => {
       providers: [AuthenticatorService],
     }).compile();
 
-    authenticatorController = app.get<AuthenticatorController>(AuthenticatorController);
+    authenticatorController = app.get<AuthenticatorController>(
+      AuthenticatorController,
+    );
   });
 
   describe('root', () => {

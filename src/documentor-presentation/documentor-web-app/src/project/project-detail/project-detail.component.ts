@@ -11,28 +11,31 @@ import { Subscription } from 'rxjs';
   providers: [ProjectService],
   imports: [NgIf, ProjectDetailBarComponent],
   templateUrl: './project-detail.component.html',
-  styleUrl: './project-detail.component.css'
+  styleUrl: './project-detail.component.css',
 })
-export class ProjectDetailComponent implements OnInit
-{
+export class ProjectDetailComponent implements OnInit {
   private idParam: string | null = null;
   public project: TProject | undefined;
 
-  constructor(private projectService: ProjectService, private route: ActivatedRoute)
-  {}
+  constructor(
+    private projectService: ProjectService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
-    const subParam: Subscription = this.route.paramMap.pipe().subscribe((params) => {
-      this.idParam = params.get('id');
+    const subParam: Subscription = this.route.paramMap
+      .pipe()
+      .subscribe((params) => {
+        this.idParam = params.get('id');
 
-      if (this.idParam != null)
-      {
-        const sub = this.projectService.get(this.idParam).subscribe((result : TProject | undefined) => {
-          this.project = result;
-          sub.unsubscribe();
-        });
-      }
-    });
+        if (this.idParam != null) {
+          const sub = this.projectService
+            .get(this.idParam)
+            .subscribe((result: TProject | undefined) => {
+              this.project = result;
+              sub.unsubscribe();
+            });
+        }
+      });
   }
-  
 }

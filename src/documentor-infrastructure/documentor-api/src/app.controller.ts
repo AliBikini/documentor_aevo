@@ -12,7 +12,7 @@ export class AppController {
 
   @Get('test')
   getTest(): string {
-    Logger.log("hode");
+    Logger.log('hode');
     return this.appService.testEnv();
   }
 }

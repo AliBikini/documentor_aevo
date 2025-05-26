@@ -3,5 +3,7 @@ import { IUserService } from './iuser.service';
 
 @Controller('user')
 export class UserController {
-  constructor(@Inject('IUserService')private readonly userService: IUserService) {}
+  constructor(
+    @Inject('IUserService') private readonly userService: IUserService,
+  ) {}
 }

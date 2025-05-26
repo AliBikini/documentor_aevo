@@ -1,10 +1,10 @@
 export enum UserRole {
-    member,
-    leader,
-    admin
+  member,
+  leader,
+  admin,
 }
 
-export enum RevisionType{
-    concept,
-    definitive
+export enum RevisionType {
+  concept,
+  definitive,
 }

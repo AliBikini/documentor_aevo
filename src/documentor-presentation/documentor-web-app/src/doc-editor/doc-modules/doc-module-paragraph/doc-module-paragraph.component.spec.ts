@@ -8,9 +8,8 @@ describe('DocModuleParagraphComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocModuleParagraphComponent]
-    })
-    .compileComponents();
+      imports: [DocModuleParagraphComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocModuleParagraphComponent);
     component = fixture.componentInstance;

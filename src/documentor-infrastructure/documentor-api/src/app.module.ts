@@ -34,27 +34,25 @@ import { ProjectServiceSql } from './project-data/project.service.sql';
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get('DOCUMENTOR_API_SECRET', 'undefined'),
-        signOptions: { expiresIn: '12 days' }
+        signOptions: { expiresIn: '12 days' },
       }),
-      inject: [ConfigService]
+      inject: [ConfigService],
     }),
   ],
 
-  controllers: 
-  [
-    AppController, 
-    GeneratorController, 
-    TemplateController, 
-    DocplateController, 
+  controllers: [
+    AppController,
+    GeneratorController,
+    TemplateController,
+    DocplateController,
     UserController,
     AuthenticatorController,
     RequirementController,
     ProjectController,
-    TextCommandoController
+    TextCommandoController,
   ],
-  providers: 
-  [
-    AppService, 
+  providers: [
+    AppService,
     AuthenticatorService,
     Schemas,
     MongooseConnection,
@@ -62,12 +60,12 @@ import { ProjectServiceSql } from './project-data/project.service.sql';
     TextPreparerService,
     TextCommandoService,
     GeneratorModuleFactoryService,
-    GeneratorService, 
-    {provide: 'IUserService', useClass: UserServiceSQL},
-    {provide: 'IRequirementService', useClass: RequirementServiceSql},
-    {provide: 'ITemplateService', useClass: TemplateServiceMongo},
-    {provide: 'IDocplateService', useClass: DocplateServiceMongo},
-    {provide: 'IProjectService', useClass: ProjectServiceSql},
-  ]
+    GeneratorService,
+    { provide: 'IUserService', useClass: UserServiceSQL },
+    { provide: 'IRequirementService', useClass: RequirementServiceSql },
+    { provide: 'ITemplateService', useClass: TemplateServiceMongo },
+    { provide: 'IDocplateService', useClass: DocplateServiceMongo },
+    { provide: 'IProjectService', useClass: ProjectServiceSql },
+  ],
 })
 export class AppModule {}

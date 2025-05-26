@@ -8,9 +8,8 @@ describe('DocModulePageBreakComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocModulePageBreakComponent]
-    })
-    .compileComponents();
+      imports: [DocModulePageBreakComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocModulePageBreakComponent);
     component = fixture.componentInstance;

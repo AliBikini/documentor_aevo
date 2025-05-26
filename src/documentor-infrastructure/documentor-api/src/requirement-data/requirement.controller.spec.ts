@@ -11,7 +11,9 @@ describe('AppController', () => {
       providers: [RequirementServiceMemory],
     }).compile();
 
-    requirementController = app.get<RequirementController>(RequirementController);
+    requirementController = app.get<RequirementController>(
+      RequirementController,
+    );
   });
 
   describe('root', () => {

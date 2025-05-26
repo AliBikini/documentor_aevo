@@ -1,42 +1,35 @@
-import { FileChild, Paragraph, TableOfContents } from "docx";
-import { GeneratorModule } from "./generator.module";
+import { FileChild, Paragraph, TableOfContents } from 'docx';
+import { GeneratorModule } from './generator.module';
 
-export class GeneratorModuleTOC extends GeneratorModule
-{
-    public getOrderInitialize(): number 
-    {
-        return 0;
-    }
+export class GeneratorModuleTOC extends GeneratorModule {
+  public getOrderInitialize(): number {
+    return 0;
+  }
 
-    public getOrderGenerate(): number 
-    {
-        return 1;
-    }
-    
-    public async initialize(): Promise<void> 
-    {
-        
-    }
+  public getOrderGenerate(): number {
+    return 1;
+  }
 
-    public async generate(): Promise<FileChild[]> 
-    {
-        let paragraph1 : Paragraph = new Paragraph({
-            heading: "Heading1",
-            text: "Inhoudsopgave",
-            pageBreakBefore: true
-        })
+  public async initialize(): Promise<void> {}
 
-        let toc : TableOfContents = new TableOfContents("Inhoudsopgave", {
-            hyperlink: true,
-            headingStyleRange: "1-5",
-            captionLabel: "Test"
-        })
+  public async generate(): Promise<FileChild[]> {
+    let paragraph1: Paragraph = new Paragraph({
+      heading: 'Heading1',
+      text: 'Inhoudsopgave',
+      pageBreakBefore: true,
+    });
 
-        let paragraph2 : Paragraph = new Paragraph({
-            pageBreakBefore: true
-        })
+    let toc: TableOfContents = new TableOfContents('Inhoudsopgave', {
+      hyperlink: true,
+      headingStyleRange: '1-5',
+      captionLabel: 'Test',
+    });
 
-        this.generated = [paragraph1, toc, paragraph2];
-        return this.generated;
-    }
+    let paragraph2: Paragraph = new Paragraph({
+      pageBreakBefore: true,
+    });
+
+    this.generated = [paragraph1, toc, paragraph2];
+    return this.generated;
+  }
 }

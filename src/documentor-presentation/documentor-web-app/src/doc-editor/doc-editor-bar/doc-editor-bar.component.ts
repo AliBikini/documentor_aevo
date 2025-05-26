@@ -1,5 +1,19 @@
-import { AfterViewInit, Component, inject, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
-import { TProject, TTemplate, TDocplate, TDocplateUpdate, TDocplateModule } from '../../../../../documentor-core/documentor-core';
+import {
+  AfterViewInit,
+  Component,
+  inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+} from '@angular/core';
+import {
+  TProject,
+  TTemplate,
+  TDocplate,
+  TDocplateUpdate,
+  TDocplateModule,
+} from '../../../../../documentor-core/documentor-core';
 import { NgClass, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -16,13 +30,18 @@ import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-doc-editor-bar',
-  imports: [NgIf, NgClass, PdfViewerModule, ReqBrowserComponent, RevisionBrowserComponent],
+  imports: [
+    NgIf,
+    NgClass,
+    PdfViewerModule,
+    ReqBrowserComponent,
+    RevisionBrowserComponent,
+  ],
   providers: [ProjectService, TemplateService, GeneratorService],
   templateUrl: './doc-editor-bar.component.html',
-  styleUrl: './doc-editor-bar.component.css'
+  styleUrl: './doc-editor-bar.component.css',
 })
-export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
-{
+export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input()
   public doc: TDocplate | undefined;
   public project: TProject | undefined;
@@ -37,9 +56,15 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
 
   private subs: Subscription[] = [];
 
-  constructor(private router: Router, private projectService: ProjectService, private templateService: TemplateService, private docplateService: DocplateService, private generatorService: GeneratorService, private globalModalService: GlobalModalService, private toastService: ToastService)
-  {
-  }
+  constructor(
+    private router: Router,
+    private projectService: ProjectService,
+    private templateService: TemplateService,
+    private docplateService: DocplateService,
+    private generatorService: GeneratorService,
+    private globalModalService: GlobalModalService,
+    private toastService: ToastService
+  ) {}
 
   ngOnDestroy(): void {
     for (let index = 0; index < this.subs.length; index++) {
@@ -51,103 +76,101 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit(): void {
-    if (this.doc)
-    {
-      this.subs.push(this.projectService.get(this.doc.idProject).subscribe((result : TProject | undefined) => {
-        this.project = result;
-      }));
+    if (this.doc) {
+      this.subs.push(
+        this.projectService
+          .get(this.doc.idProject)
+          .subscribe((result: TProject | undefined) => {
+            this.project = result;
+          })
+      );
 
-      if (this.doc.idTemplate != undefined)
-      {
-        this.subs.push(this.templateService.get(this.doc.idTemplate).subscribe((result: TTemplate | undefined) => {
-          this.template = result;
-        }));
+      if (this.doc.idTemplate != undefined) {
+        this.subs.push(
+          this.templateService
+            .get(this.doc.idTemplate)
+            .subscribe((result: TTemplate | undefined) => {
+              this.template = result;
+            })
+        );
       }
 
-      this.subs.push(this.docplateService.previewCurrent$.subscribe((blob: Blob | undefined) => {
-        if (blob)
-        {
-          const objectUrl = URL.createObjectURL(blob);
-          this.pdfSrc = objectUrl;
-        }
-        else
-        {
-          this.pdfSrc = "";
-        }
-      }));
+      this.subs.push(
+        this.docplateService.previewCurrent$.subscribe(
+          (blob: Blob | undefined) => {
+            if (blob) {
+              const objectUrl = URL.createObjectURL(blob);
+              this.pdfSrc = objectUrl;
+            } else {
+              this.pdfSrc = '';
+            }
+          }
+        )
+      );
 
-      this.subs.push(this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
-        this.isUnsavedChanges = result;
-      }));
+      this.subs.push(
+        this.docplateService.isDocplateUnsavedChanges$.subscribe((result) => {
+          this.isUnsavedChanges = result;
+        })
+      );
     }
   }
 
-  ngOnInit(): void 
-  {
+  ngOnInit(): void {}
 
-  }
+  public redoDocplate(): void {}
 
-  public redoDocplate(): void
-  {
-
-  }
-
-  public resetDocplate() : void
-  {
+  public resetDocplate(): void {
     window.location.reload();
     //this.router.navigate(['doc-editor/' + this.doc?.id]);
     //this.docplateService.setDocplateEditing(this.doc);
   }
 
-  public saveDocplate() : void
-  {
+  public saveDocplate(): void {
     this.docplateService.applyDocplateChanges();
     this.docplateService.saveDocplateChanges().subscribe((result) => {
-      if (result != undefined)
-      {
-        this.toastService.showToast({text: 'Docplate is opgeslagen'})
-      }
-      else
-      {
-        this.toastService.showToast({text: 'Er is iets mis gegaan met het opslaan van de docplate!', classname: 'bg-danger'})
+      if (result != undefined) {
+        this.toastService.showToast({ text: 'Docplate is opgeslagen' });
+      } else {
+        this.toastService.showToast({
+          text: 'Er is iets mis gegaan met het opslaan van de docplate!',
+          classname: 'bg-danger',
+        });
       }
     });
   }
 
-  public goBack()
-  {
-    if (this.docplateService.getIsUnappliedChanges())
-    {
+  public goBack() {
+    if (this.docplateService.getIsUnappliedChanges()) {
       this.doUnsavedChangesModal();
       return;
     }
 
-    if (this.docplateService.getIsEdited())
-    {
-      this.globalModalService.openModal({ title: 'Niet opgeslagen wijzigingen', text: 'Er zijn niet opgeslagen wijzigingen. Als je de pagina verlaat zullen ze verloren gaan. \n Weet je het zeker?', modalType: 'confirmation' });
+    if (this.docplateService.getIsEdited()) {
+      this.globalModalService.openModal({
+        title: 'Niet opgeslagen wijzigingen',
+        text: 'Er zijn niet opgeslagen wijzigingen. Als je de pagina verlaat zullen ze verloren gaan. \n Weet je het zeker?',
+        modalType: 'confirmation',
+      });
       const sub = this.globalModalService.modalClose$.subscribe((result) => {
         sub.unsubscribe();
 
-        if (result == 'ok')
-        {
+        if (result == 'ok') {
           this.navigateBack();
         }
-      })
+      });
       return;
     }
-  
+
     this.navigateBack();
   }
 
-  private navigateBack()
-  {
+  private navigateBack() {
     this.router.navigate(['/project/' + this.doc?.idProject]);
   }
 
-  public downloadDocument()
-  {
-    if (this.docplateService.getIsUnappliedChanges())
-    {
+  public downloadDocument() {
+    if (this.docplateService.getIsUnappliedChanges()) {
       this.doUnsavedChangesModal();
       return;
     }
@@ -161,10 +184,8 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
-  public createPreview()
-  {
-    if (this.docplateService.getIsUnappliedChanges())
-    {
+  public createPreview() {
+    if (this.docplateService.getIsUnappliedChanges()) {
       this.doUnsavedChangesModal();
       return;
     }
@@ -173,18 +194,21 @@ export class DocEditorBarComponent implements OnInit, AfterViewInit, OnDestroy
     this.docplateService.createPreview(this.doc!);
   }
 
-  public collapseAllModules()
-  {
-    
+  public collapseAllModules() {}
+
+  public openModal(content: TemplateRef<any>) {
+    this.modalService.open(content, {
+      ariaLabelledBy: 'modal-basic-title',
+      centered: true,
+      size: 'xl',
+    });
   }
 
-  public openModal(content: TemplateRef<any>)
-  {
-    this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title', centered: true, size: 'xl' });
-  }
-
-  private doUnsavedChangesModal()
-  {
-    this.globalModalService.openModal({ title: 'Niet toegepaste wijzigingen', text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.', modalType: 'info' });
+  private doUnsavedChangesModal() {
+    this.globalModalService.openModal({
+      title: 'Niet toegepaste wijzigingen',
+      text: 'Één of meerdere modules hebben niet toegepaste wijzigingen. Pas de wijzigingen toe of annuleer ze.',
+      modalType: 'info',
+    });
   }
 }

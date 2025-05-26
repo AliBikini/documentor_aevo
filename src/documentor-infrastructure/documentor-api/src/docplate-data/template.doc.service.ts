@@ -16,7 +16,7 @@
 //     {
 //         this.templateDocs = [];
 
-//         const modules : Module[] = 
+//         const modules : Module[] =
 //         [
 //             new Module("0", "Test Paragraph", "Test description.", "0"),
 //             new Module("1", "Test Alinea", "Test description.", "0"),
@@ -25,7 +25,7 @@
 //             new Module("4", "Test Cover", "Test description.", "0"),
 //         ]
 
-//         const templateModules : TemplateModule[] = 
+//         const templateModules : TemplateModule[] =
 //         [
 //             new TemplateModule(modules[0], true, true)
 //         ]

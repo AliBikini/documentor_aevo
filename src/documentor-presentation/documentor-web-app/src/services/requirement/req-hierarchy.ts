@@ -1,7 +1,6 @@
-import { TRequirement } from "../../../../../documentor-core/documentor-core"
+import { TRequirement } from '../../../../../documentor-core/documentor-core';
 
-export type TRequirementHierarchy =
-{
-    req: TRequirement;
-    reqsChildren: TRequirementHierarchy[];
-}
+export type TRequirementHierarchy = {
+  req: TRequirement;
+  reqsChildren: TRequirementHierarchy[];
+};

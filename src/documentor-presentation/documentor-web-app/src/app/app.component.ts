@@ -6,9 +6,14 @@ import { GlobalToastComponent } from '../global-toast/global-toast.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavBarComponent, GlobalModalComponent, GlobalToastComponent],
+  imports: [
+    RouterOutlet,
+    NavBarComponent,
+    GlobalModalComponent,
+    GlobalToastComponent,
+  ],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
   title = 'documentor-web-app';

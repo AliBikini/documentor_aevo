@@ -8,9 +8,8 @@ describe('GlobalModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GlobalModalComponent]
-    })
-    .compileComponents();
+      imports: [GlobalModalComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GlobalModalComponent);
     component = fixture.componentInstance;

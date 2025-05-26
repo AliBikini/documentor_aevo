@@ -1,5 +1,21 @@
-import { Body, Controller, Get, Inject, Post, UseGuards, Request, Logger, UnauthorizedException, Param, NotFoundException, ConflictException } from '@nestjs/common';
-import { TDocplate, TDtoCommandoReq } from '../../../../documentor-core/documentor-core';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Post,
+  UseGuards,
+  Request,
+  Logger,
+  UnauthorizedException,
+  Param,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import {
+  TDocplate,
+  TDtoCommandoReq,
+} from '../../../../documentor-core/documentor-core';
 import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
 import { TextCommandoService, TCommandoMapping } from './text.commando.service';
 import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/text-commando';
@@ -8,52 +24,53 @@ import { CommandoClose, CommandoOpen } from 'src/syntax.constants';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('textCommando')
-export class TextCommandoController 
-{
-  constructor(private readonly textCommandoService: TextCommandoService) 
-  {
-  }
+export class TextCommandoController {
+  constructor(private readonly textCommandoService: TextCommandoService) {}
 
   @Post('req')
-  async getCommandoReq(@Body() data: TDtoCommandoReq) : Promise<TDtoTextCommando>
-  {
-    const commandoPath: string[] = 
-    [
-      'inj',
-      'req',
-      data.idReq,
-      data.field
-    ];
+  async getCommandoReq(
+    @Body() data: TDtoCommandoReq,
+  ): Promise<TDtoTextCommando> {
+    const commandoPath: string[] = ['inj', 'req', data.idReq, data.field];
 
-    const commandoMappings = await this.textCommandoService.getCommandoMappings();
-    const commandoMapping: TCommandoMapping | undefined = this.textCommandoService.getCommandoMappingByCommandoPath(commandoPath, commandoMappings);
+    const commandoMappings =
+      await this.textCommandoService.getCommandoMappings();
+    const commandoMapping: TCommandoMapping | undefined =
+      this.textCommandoService.getCommandoMappingByCommandoPath(
+        commandoPath,
+        commandoMappings,
+      );
 
-    if (!commandoMapping)
-    {
-      Logger.warn("Could not find commando mapping with commandoId: " + commandoPath);
-      throw new NotFoundException("Could not find commando mapping");
+    if (!commandoMapping) {
+      Logger.warn(
+        'Could not find commando mapping with commandoId: ' + commandoPath,
+      );
+      throw new NotFoundException('Could not find commando mapping');
     }
 
     let commandoPathString: string = '';
 
-    for (let index = 0; index < commandoMapping.commando.commandoPath.length; index++) 
-    {
+    for (
+      let index = 0;
+      index < commandoMapping.commando.commandoPath.length;
+      index++
+    ) {
       const element = commandoMapping.commando.commandoPath[index];
 
-      if (index != 0)
-      {
+      if (index != 0) {
         commandoPathString += '.';
       }
 
       commandoPathString += element;
     }
 
-    const commandoPathStringFull = CommandoOpen + commandoPathString + CommandoClose;
+    const commandoPathStringFull =
+      CommandoOpen + commandoPathString + CommandoClose;
 
     const dtoTextCommando: TDtoTextCommando = {
       commandoPath: commandoMapping.commando.commandoPath,
       commandoPathString: commandoPathString,
-      commandoPathStringFull: commandoPathStringFull
+      commandoPathStringFull: commandoPathStringFull,
     };
 
     return dtoTextCommando;
@@ -74,7 +91,7 @@ export class TextCommandoController
 
   //   let commandoPathString: string = '';
 
-  //   for (let index = 0; index < commandoMapping.commando.commandoPath.length; index++) 
+  //   for (let index = 0; index < commandoMapping.commando.commandoPath.length; index++)
   //   {
   //     const element = commandoMapping.commando.commandoPath[index];
 
@@ -88,7 +105,7 @@ export class TextCommandoController
 
   //   const commandoPathStringFull = CommandoOpen + commandoPathString + CommandoClose;
 
-  //   const dtoTextCommando: TDtoTextCommando = 
+  //   const dtoTextCommando: TDtoTextCommando =
   //   {
   //     commandoPath: commandoMapping.commando.commandoPath,
   //     commandoPathString: commandoPathString,
