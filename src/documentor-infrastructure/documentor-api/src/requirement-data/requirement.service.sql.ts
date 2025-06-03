@@ -1,4 +1,9 @@
-import { Inject, Logger } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   TRequirementCreate,
   TRequirement,
@@ -6,8 +11,8 @@ import {
   TProject,
 } from '../../../../documentor-core/documentor-core';
 import { IRequirementService } from './irequirement.service';
-import { SqlConnection } from 'src/sqlConnection/sql.connection';
-import { IProjectService } from 'src/project-data/iproject.service';
+import { SqlConnection } from '../sqlConnection/sql.connection';
+import { IProjectService } from '../project-data/iproject.service';
 
 export class RequirementServiceSql implements IRequirementService {
   constructor(
@@ -22,6 +27,28 @@ export class RequirementServiceSql implements IRequirementService {
 
     if (requirementCreate.requirementParent != undefined) {
       idReqParent = `'${requirementCreate.requirementParent.id}'`;
+      const reqParentResult = await this.get(idReqParent);
+
+      if (reqParentResult == undefined) {
+        return undefined;
+        throw new NotFoundException('Could not find requirement parent');
+      }
+
+      if (reqParentResult.project.id != requirementCreate.project.id) {
+        return undefined;
+        throw new ConflictException(
+          'Parent requirement is from a different project',
+        );
+      }
+    }
+
+    const projectResult = await this.projectService.get(
+      requirementCreate.project.id,
+    );
+
+    if (projectResult == undefined) {
+      return undefined;
+      throw new NotFoundException('Could not find project');
     }
 
     const queryString = `INSERT INTO \"requirement\" (idProject, idRequirementParent, code, name, description) VALUES (${requirementCreate.project.id}, ${idReqParent}, '${requirementCreate.code}', '${requirementCreate.title}', '${requirementCreate.description}'); select @@identity`;
@@ -101,7 +128,7 @@ export class RequirementServiceSql implements IRequirementService {
       )
       .then(async (result: any[]) => {
         if (result.length == 0) {
-          return undefined;
+          return [];
         }
 
         const requirementsResult: TRequirement[] = [];
@@ -182,7 +209,32 @@ export class RequirementServiceSql implements IRequirementService {
     let idReqParent: string = 'null';
 
     if (requirementUpdate.requirementParent != undefined) {
+      const reqToUpdate = await this.get(requirementUpdate.id);
+
+      if (reqToUpdate == undefined) {
+        return undefined;
+        throw new NotFoundException('Could not find requirement to update');
+      }
+
       idReqParent = `'${requirementUpdate.requirementParent.id}'`;
+      const reqParentResult = await this.get(idReqParent);
+
+      if (reqParentResult == undefined) {
+        return undefined;
+        throw new NotFoundException('Could not find requirement parent');
+      }
+
+      if (reqParentResult.project.id != reqToUpdate.project.id) {
+        return undefined;
+        throw new ConflictException(
+          'Parent requirement is from a different project',
+        );
+      }
+
+      if (reqParentResult.id == reqToUpdate.id) {
+        return undefined;
+        throw new ConflictException('Parent requirement cannot be itself');
+      }
     }
 
     const queryString = `UPDATE \"requirement\" SET idRequirementParent = ${idReqParent}, code = '${requirementUpdate.code}', name = '${requirementUpdate.title}', description = '${requirementUpdate.description}' WHERE id = '${requirementUpdate.id}'; select @@identity`;

@@ -5,7 +5,7 @@ import {
   TProjectUpdate,
 } from '../../../../documentor-core/documentor-core';
 import { IProjectService } from './iproject.service';
-import { SqlConnection } from 'src/sqlConnection/sql.connection';
+import { SqlConnection } from '../sqlConnection/sql.connection';
 
 export class ProjectServiceSql implements IProjectService {
   constructor(@Inject() private conn: SqlConnection) {}

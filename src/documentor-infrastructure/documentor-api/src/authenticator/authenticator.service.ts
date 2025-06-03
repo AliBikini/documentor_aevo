@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { IUserService } from 'src/user-data/iuser.service';
+import { IUserService } from '../user-data/iuser.service';
 import {
   TUserLogin,
   TUserRegister,

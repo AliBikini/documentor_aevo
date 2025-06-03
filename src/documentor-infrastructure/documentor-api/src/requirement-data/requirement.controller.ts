@@ -15,7 +15,7 @@ import {
   TRequirementUpdate,
 } from '../../../../documentor-core/documentor-core';
 import { IRequirementService } from './irequirement.service';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('req')

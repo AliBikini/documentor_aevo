@@ -16,7 +16,7 @@ import {
 } from '../../../../documentor-core/documentor-core';
 import { AuthenticatorService } from './authenticator.service';
 import { AuthGuardIsValidLogin } from './auth.guards';
-import { IUserService } from 'src/user-data/iuser.service';
+import { IUserService } from '../user-data/iuser.service';
 import { debug } from 'console';
 
 @Controller('auth')

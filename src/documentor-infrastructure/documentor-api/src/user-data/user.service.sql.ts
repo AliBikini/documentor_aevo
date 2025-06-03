@@ -1,4 +1,4 @@
-import { SqlConnection } from 'src/sqlConnection/sql.connection';
+import { SqlConnection } from '../sqlConnection/sql.connection';
 import {
   TUser,
   TUserRegister,
