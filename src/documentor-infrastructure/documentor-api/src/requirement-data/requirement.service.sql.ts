@@ -26,7 +26,7 @@ export class RequirementServiceSql implements IRequirementService {
     let idReqParent: string = 'null';
 
     if (requirementCreate.requirementParent != undefined) {
-      idReqParent = `'${requirementCreate.requirementParent.id}'`;
+      idReqParent = `${requirementCreate.requirementParent.id}`;
       const reqParentResult = await this.get(idReqParent);
 
       if (reqParentResult == undefined) {
@@ -216,7 +216,7 @@ export class RequirementServiceSql implements IRequirementService {
         throw new NotFoundException('Could not find requirement to update');
       }
 
-      idReqParent = `'${requirementUpdate.requirementParent.id}'`;
+      idReqParent = `${requirementUpdate.requirementParent.id}`;
       const reqParentResult = await this.get(idReqParent);
 
       if (reqParentResult == undefined) {

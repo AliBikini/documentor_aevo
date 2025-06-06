@@ -11,12 +11,12 @@ import {
   TTemplateUpdate,
 } from '../../../../documentor-core/documentor-core';
 import { ITemplateService } from './itemplate.service';
-import { MongooseConnection } from 'src/mongooseConnection/mongooseConnection';
+import { MongooseConnection } from '../mongooseConnection/mongooseConnection';
 import mongoose from 'mongoose';
 import {
   ISchemaDocplate,
   ISchemaTemplate,
-} from 'src/mongooseConnection/schema.interfaces';
+} from '../mongooseConnection/schema.interfaces';
 
 export class TemplateServiceMongo implements ITemplateService {
   constructor(@Inject() private conn: MongooseConnection) {}

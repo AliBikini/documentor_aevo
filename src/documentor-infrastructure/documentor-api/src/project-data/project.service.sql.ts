@@ -42,7 +42,7 @@ export class ProjectServiceSql implements IProjectService {
 
   async get(id: string): Promise<TProject | undefined> {
     return await this.conn
-      .executeSql(`SELECT * FROM \"project\" WHERE id = '${id}'`)
+      .executeSql(`SELECT * FROM "project" WHERE id = '${id}'`)
       .then(async (result: any[]) => {
         if (result.length == 0) {
           return undefined;

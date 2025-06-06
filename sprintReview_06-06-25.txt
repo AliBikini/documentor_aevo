@@ -1,0 +1,11 @@
+Ontwikkelingen:
+- Bezig met unit testen
+
+Wat ik nog ga doen:
+- Testen afmaken
+- Feedback verwerken van usertest
+
+Etc:
+- Graag aanstaande dinsdag laatste dag voor usertest feedback
+- Volgende sprintreview is de laatste sprint review
+- 

@@ -1,0 +1,9 @@
+Bugs:
+- Sjoerd bug
+- SDD template document history template moet editable zijn
+- Nieuwe regels werken niet met alinea module (alle textarea elementen?)
+
+Feedback
+- Sjoerd verwachtte dat hij lokale afbeeldingen kon uploaden naar het systeem
+- Documenthistorie tabel moet geen datum hebben
+- Kon titel van doc niet wijzigen -> dit komt omdat er geen tijd meer voor was

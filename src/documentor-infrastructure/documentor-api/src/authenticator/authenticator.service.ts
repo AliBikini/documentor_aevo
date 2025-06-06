@@ -11,6 +11,7 @@ import { IUserService } from '../user-data/iuser.service';
 import {
   TUserLogin,
   TUserRegister,
+  UserRole,
 } from '../../../../documentor-core/documentor-core';
 import { JwtService } from '@nestjs/jwt';
 
@@ -39,8 +40,28 @@ export class AuthenticatorService {
     return await this.jwtService.signAsync(payload);
   }
 
-  async register(userRegister: TUserRegister): Promise<string> {
-    //TODO: check token of dto to see if it's valid (must be projectleader/admin role)
+  async register(
+    userRegister: TUserRegister,
+    idUserRegisterer: string,
+  ): Promise<string> {
+    const userRegisterer = await this.userService.get(idUserRegisterer);
+
+    if (userRegisterer == undefined) {
+      Logger.warn(`No user found as registerer with id ${idUserRegisterer}`);
+      throw new UnauthorizedException('Registerer does not exist');
+    }
+
+    if (
+      userRegisterer.role != UserRole.leader &&
+      userRegisterer.role != UserRole.admin
+    ) {
+      Logger.warn(
+        `User ${userRegisterer.credentials.email} (role: ${userRegisterer.role}) doesn't have authorization to register new users`,
+      );
+      throw new UnauthorizedException(
+        "Role doesn't have authorization to register new users",
+      );
+    }
 
     Logger.log('Register ' + userRegister.credentials.email);
 

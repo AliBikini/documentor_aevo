@@ -1,22 +1,21 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProjectController } from './project.controller';
 import { ProjectServiceMemory } from './project.service.memory';
+import { ProjectServiceSql } from './project.service.sql';
 
-describe('AppController', () => {
-  let requirementController: ProjectController;
+describe('Project Controller', () => {
+  let projectController: ProjectController;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [ProjectController],
-      providers: [ProjectServiceMemory],
+      providers: [ProjectServiceSql],
     }).compile();
 
-    requirementController = app.get<ProjectController>(ProjectController);
+    projectController = app.get<ProjectController>(ProjectController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      //expect(generatorController.getHello()).toBe('Hello World!');
-    });
-  });
+  // describe('F_3.6: getRequirements', () => {
+  //   it('should get all requirements in existing project', () => {});
+  // });
 });

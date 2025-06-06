@@ -72,15 +72,10 @@
                             {
                                 "x": 2,
                                 "y": 0,
-                                "value": "<b>Datum</b>"
-                            },
-                            {
-                                "x": 3,
-                                "y": 0,
                                 "value": "<b>Methode</b>"
                             },
                             {
-                                "x": 4,
+                                "x": 3,
                                 "y": 0,
                                 "value": "<b>Kopieën</b>"
                             }
@@ -90,7 +85,7 @@
             },
             "moduleTemplateData": {
                 "isDeletable": false,
-                "isEditable": false,
+                "isEditable": true,
                 "isMovable": false
             }
         },

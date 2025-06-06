@@ -30,7 +30,10 @@ export class MongooseConnection {
     await mongoose.connect(this.connString);
     Logger.log('Mongo connection status: ' + mongoose.connection.readyState);
     this.db = mongoose.connection.db;
-    Logger.debug('Mongo connection db: ' + this.db.databaseName);
+
+    if (this.db != null) {
+      Logger.debug('Mongo connection db: ' + this.db.databaseName);
+    }
   }
 
   public get schemas(): Schemas {

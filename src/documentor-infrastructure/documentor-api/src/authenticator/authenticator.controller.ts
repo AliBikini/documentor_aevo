@@ -39,18 +39,7 @@ export class AuthenticatorController {
     @Request() req: any,
     @Body() data: TUserRegister,
   ): Promise<string> {
-    Logger.log('Register...');
-
-    if (req.role != UserRole.leader && req.role != UserRole.admin) {
-      Logger.warn(
-        `user ${data.credentials.email} (role: ${req.role}, from token) doesn't have authorization to register new users`,
-      );
-      throw new UnauthorizedException(
-        "Role doesn't have authorization to register new users",
-      );
-    }
-
-    return this.authenticatorService.register(data);
+    return this.authenticatorService.register(data, req.id);
   }
 
   @UseGuards(AuthGuardIsValidLogin)

@@ -17,7 +17,6 @@ import { AuthGuardIsValidLogin } from './auth.guards';
 describe('Authenticator Controller', () => {
   let authenticatorController: AuthenticatorController;
   let authenticatorService: AuthenticatorService;
-  let userService: IUserService;
 
   const authGuardIsValidLoginMock = {
     canActivate(ctx) {
@@ -52,7 +51,6 @@ describe('Authenticator Controller', () => {
 
     authenticatorController = app.get(AuthenticatorController);
     authenticatorService = app.get(AuthenticatorService);
-    userService = app.get('IUserService');
 
     const users: TUser[] = [
       {
@@ -61,47 +59,24 @@ describe('Authenticator Controller', () => {
           email: 'ali@mail.com',
           password: 'aliPassword',
         },
-        token: undefined,
-        role: UserRole.leader,
         nameFirst: 'ali',
-        nameLast: 'biyikli',
-      },
-      {
-        id: '1',
-        credentials: {
-          email: 'pietje@mail.com',
-          password: 'pietjePassword',
-        },
-        token: undefined,
-        role: UserRole.member,
-        nameFirst: 'pietje',
-        nameLast: 'peter',
-      },
-      {
-        id: '2',
-        credentials: {
-          email: 'admin@mail.com',
-          password: 'adminPassword',
-        },
-        token: undefined,
+        nameLast: 'baba',
         role: UserRole.admin,
-        nameFirst: 'admin',
-        nameLast: 'istrator',
+        token: undefined,
       },
     ];
 
-    jest.spyOn(userService, 'getAll').mockImplementation(async () => {
-      return users;
-    });
-
     jest
-      .spyOn(userService, 'get')
-      .mockImplementation(async (idUser: string) => {
+      .spyOn(authenticatorService, 'login')
+      .mockImplementation(async (login: TUserLogin) => {
         for (let index = 0; index < users.length; index++) {
           const element = users[index];
 
-          if (element.id == idUser) {
-            return element;
+          if (
+            element.credentials.email == login.email &&
+            element.credentials.password == login.password
+          ) {
+            return 'ok';
           }
         }
 
@@ -109,22 +84,14 @@ describe('Authenticator Controller', () => {
       });
 
     jest
-      .spyOn(userService, 'getByEmail')
-      .mockImplementation(async (email: string) => {
-        for (let index = 0; index < users.length; index++) {
-          const element = users[index];
-
-          if (element.credentials.email == email) {
-            return element;
-          }
-        }
-
-        return undefined;
+      .spyOn(authenticatorService, 'register')
+      .mockImplementation(async () => {
+        return 'ok';
       });
   });
 
-  describe('tc_login', () => {
-    it('should return token', async () => {
+  describe('F_1.1: login', () => {
+    it('should return token with valid user', async () => {
       const result: string = await authenticatorController.login({
         email: 'ali@mail.com',
         password: 'aliPassword',
@@ -133,19 +100,17 @@ describe('Authenticator Controller', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should return no token', async () => {
-      const loginFalse: TUserLogin = {
+    it('should return no token with invalid user', async () => {
+      const result: string = await authenticatorController.login({
         email: 'bob@mail.com',
         password: 'bobPassword',
-      };
+      });
 
-      expect(async () => {
-        await authenticatorController.login(loginFalse);
-      }).rejects.toThrow(UnauthorizedException);
+      expect(result).toBeFalsy();
     });
   });
 
-  describe('tc_validateToken', () => {
+  describe('F_1.*: validate', () => {
     it('should validate', async () => {
       // const token: string = await authenticatorController.login({
       //   email: 'ali@mail.com',

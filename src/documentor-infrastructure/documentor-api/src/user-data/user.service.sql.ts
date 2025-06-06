@@ -23,7 +23,7 @@ export class UserServiceSQL implements IUserService {
 
   async getByEmail(email: string): Promise<TUser | undefined> {
     return await this.conn
-      .executeSql('SELECT * FROM "user" WHERE email = \'' + email + "'")
+      .executeSql(`SELECT * FROM "user" WHERE email = '${email}'`)
       .then((result: any[]) => {
         if (result.length == 0) {
           return undefined;
