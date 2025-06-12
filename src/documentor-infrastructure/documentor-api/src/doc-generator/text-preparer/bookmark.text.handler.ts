@@ -1,26 +1,23 @@
-import { Inject, Logger } from '@nestjs/common';
-import {
-  TextPreparerService,
-  TTextSlice,
-  TTextSliceBookmark,
-} from './text.preparer.service';
 import { TextUtil } from '../../text.util';
-import { randomUUID } from 'node:crypto';
-import { GeneratorService } from '../generator.service';
 import {
   BookmarkClose,
   BookmarkOpen,
   BookmarkIdSplit,
 } from '../../syntax.constants';
+import { GeneratorJob } from '../generator.job';
+import { TTextSlice } from '../text.slice';
 
 export class BookmarkTextHandler {
   private textUtil: TextUtil;
 
-  constructor(private generatorService: GeneratorService) {
+  constructor() {
     this.textUtil = new TextUtil();
   }
 
-  public handleBookmarksInTextSlice(textSlice: TTextSlice): TTextSlice[] {
+  public handleBookmarksInTextSlice(
+    textSlice: TTextSlice,
+    generatorJob: GeneratorJob,
+  ): TTextSlice[] {
     const textSlicesSliced = this.textUtil.sliceTextSliceByOpenAndCloseSyntax(
       textSlice,
       BookmarkOpen,
@@ -29,7 +26,7 @@ export class BookmarkTextHandler {
 
     for (let index = 0; index < textSlicesSliced.length; index++) {
       const textSliceSliced = textSlicesSliced[index];
-      this.handleBookmarkInTextSlice(textSliceSliced);
+      this.handleBookmarkInTextSlice(textSliceSliced, generatorJob);
     }
 
     // for (let index = 0; index < textSlicesSliced.length; index++)
@@ -45,7 +42,10 @@ export class BookmarkTextHandler {
     return textSlicesSliced;
   }
 
-  private handleBookmarkInTextSlice(textSlice: TTextSlice) {
+  private handleBookmarkInTextSlice(
+    textSlice: TTextSlice,
+    generatorJob: GeneratorJob,
+  ) {
     const indexOfOpen = textSlice.text.indexOf(BookmarkOpen, 0);
     const indexOfClose = textSlice.text.indexOf(BookmarkClose, indexOfOpen);
 
@@ -65,9 +65,7 @@ export class BookmarkTextHandler {
       return textSlice;
     }
 
-    const bookmark = this.generatorService
-      .getJobCurrent()
-      .getBookmark(textsSplit[0]);
+    const bookmark = generatorJob.getBookmark(textsSplit[0]);
     textSlice.bookmark = bookmark;
     textSlice.text = textsSplit[1];
   }

@@ -6,11 +6,7 @@ import {
   TDocplateGenerate,
   TDocplateCommando,
 } from '../../../../../documentor-core/documentor-core';
-import {
-  TCommando,
-  TCommandoText,
-  TextCommandoService,
-} from 'src/text-commando/text.commando.service';
+import { TextCommandoService } from 'src/text-commando/text.commando.service';
 import { Logger } from '@nestjs/common';
 
 export abstract class GeneratorModule {

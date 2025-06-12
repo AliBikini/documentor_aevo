@@ -26,11 +26,11 @@ import {
   TDocplateCommando,
 } from '../../../../documentor-core/documentor-core';
 import { IDocplateService } from './idocplate.service';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
-import { ITemplateService } from 'src/template-data/itemplate.service';
-import { GeneratorService } from 'src/doc-generator/generator.service';
-import { TextCommandoService } from 'src/text-commando/text.commando.service';
-import { IRequirementService } from 'src/requirement-data/irequirement.service';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
+import { ITemplateService } from '../template-data/itemplate.service';
+import { GeneratorService } from '../doc-generator/generator.service';
+import { TextCommandoService } from '../text-commando/text.commando.service';
+import { IRequirementService } from '../requirement-data/irequirement.service';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('docplate')
@@ -38,10 +38,7 @@ export class DocplateController {
   constructor(
     @Inject('IDocplateService')
     private readonly docplateService: IDocplateService,
-    @Inject('ITemplateService')
-    private readonly templateService: ITemplateService,
     private readonly generatorService: GeneratorService,
-    private readonly textCommandoService: TextCommandoService,
     @Inject('IRequirementService')
     private readonly requirementService: IRequirementService,
   ) {}

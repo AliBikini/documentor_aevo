@@ -1,39 +1,8 @@
-import {
-  Document,
-  Packer,
-  Paragraph,
-  ImageRun,
-  HorizontalPositionRelativeFrom,
-  HorizontalPositionAlign,
-  VerticalPositionRelativeFrom,
-  VerticalPositionAlign,
-  TextRun,
-  UnderlineType,
-  AlignmentType,
-  HeadingLevel,
-  Spacing,
-  FileChild,
-  LevelFormat,
-  TableOfContents,
-} from 'docx';
-import * as fs from 'fs';
-import axios from 'axios';
-import {
-  DocplateModule,
-  TDocplate,
-  TDocplateData,
-  TDocplateGenerate,
-  TDocplateModule,
-  TDocplateRevision,
-  TDtoModuleUidList,
-} from '../../../../documentor-core/documentor-core';
-import { GeneratorModule } from './generator-modules/generator.module';
-import { GeneratorModuleFactoryService } from './generator-module-factory';
-import { GeneratorModuleParagraph } from './generator-modules/generator.module.paragraph';
+import { TDocplateGenerate } from '../../../../documentor-core/documentor-core';
+import { GeneratorModuleFactory } from './generator-module-factory';
 import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
-import { TDocModuleHierarchy } from './doc.module.hierarchy';
-import { TextCommandoService } from 'src/text-commando/text.commando.service';
 import { GeneratorJob } from './generator.job';
+import { GeneratorJobService } from './generator.job.service';
 
 @Injectable({ scope: Scope.DEFAULT })
 export class GeneratorService {
@@ -41,14 +10,17 @@ export class GeneratorService {
 
   constructor(
     @Inject()
-    private generatorModuleFactoryService: GeneratorModuleFactoryService,
+    private generatorModuleFactoryService: GeneratorModuleFactory,
+    @Inject() private generatorJobService: GeneratorJobService,
   ) {}
 
   public async createDoc(docplateGenerate: TDocplateGenerate): Promise<Buffer> {
     const job: GeneratorJob = await this.createJob(docplateGenerate);
 
     const result = await job.generateDocument();
+
     this.jobCurrent = undefined;
+    this.generatorJobService.jobCurrent = this.jobCurrent;
 
     return result;
   }
@@ -59,13 +31,12 @@ export class GeneratorService {
     const job: GeneratorJob = new GeneratorJob(
       this.generatorModuleFactoryService,
     );
+
     this.jobCurrent = job;
+    this.generatorJobService.jobCurrent = this.jobCurrent;
+
     await job.prepareJob(docplateGenerate);
 
     return job;
-  }
-
-  public getJobCurrent(): GeneratorJob | undefined {
-    return this.jobCurrent;
   }
 }

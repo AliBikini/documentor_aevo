@@ -14,12 +14,10 @@ import {
   TDocplateGenerate,
   TDocplateModule,
 } from '../../../../../documentor-core/documentor-core';
-import {
-  TextPreparerService,
-  TTextSlice,
-} from '../text-preparer/text.preparer.service';
+import { TextPreparerService } from '../text-preparer/text.preparer.service';
 import { TextCommandoService } from 'src/text-commando/text.commando.service';
 import { Logger } from '@nestjs/common';
+import { TTextSlice } from '../text.slice';
 
 export class GeneratorModuleAlinea extends GeneratorModule {
   private textSlices: TTextSlice[];

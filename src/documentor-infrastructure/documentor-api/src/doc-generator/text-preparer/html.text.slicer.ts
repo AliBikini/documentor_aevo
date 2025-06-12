@@ -1,4 +1,4 @@
-import { TTextSlice } from './text.preparer.service';
+import { TTextSlice } from '../text.slice';
 
 export class HtmlTextSlicer {
   public sliceText(htmlText: string): TTextSlice[] {

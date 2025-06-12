@@ -17,15 +17,15 @@ import { TemplateServiceMongo } from './template-data/template.service.mongo';
 import { Schemas } from './mongooseConnection/schemas';
 import { DocplateServiceMongo } from './docplate-data/docplate.service.mongo';
 import { ProjectController } from './project-data/project.controller';
-import { ProjectServiceMemory } from './project-data/project.service.memory';
 import { SqlConnection } from './sqlConnection/sql.connection';
 import { UserServiceSQL } from './user-data/user.service.sql';
 import { TextCommandoService } from './text-commando/text.commando.service';
 import { TextCommandoController } from './text-commando/text.commando.controller';
-import { GeneratorModuleFactoryService } from './doc-generator/generator-module-factory';
+import { GeneratorModuleFactory } from './doc-generator/generator-module-factory';
 import { TextPreparerService } from './doc-generator/text-preparer/text.preparer.service';
 import { RequirementServiceSql } from './requirement-data/requirement.service.sql';
 import { ProjectServiceSql } from './project-data/project.service.sql';
+import { GeneratorJobService } from './doc-generator/generator.job.service';
 
 @Module({
   imports: [
@@ -59,8 +59,9 @@ import { ProjectServiceSql } from './project-data/project.service.sql';
     SqlConnection,
     TextPreparerService,
     TextCommandoService,
-    GeneratorModuleFactoryService,
+    GeneratorModuleFactory,
     GeneratorService,
+    GeneratorJobService,
     { provide: 'IUserService', useClass: UserServiceSQL },
     { provide: 'IRequirementService', useClass: RequirementServiceSql },
     { provide: 'ITemplateService', useClass: TemplateServiceMongo },

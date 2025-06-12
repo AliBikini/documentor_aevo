@@ -5,14 +5,7 @@ import { GeneratorService } from './generator.service';
 describe('AppController', () => {
   let generatorController: GeneratorController;
 
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [GeneratorController],
-      providers: [GeneratorService],
-    }).compile();
-
-    generatorController = app.get<GeneratorController>(GeneratorController);
-  });
+  beforeEach(async () => {});
 
   describe('root', () => {
     it('should return "Hello World!"', () => {

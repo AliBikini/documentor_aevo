@@ -1,18 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { TTextSliceBookmark } from 'src/doc-generator/text-preparer/text.preparer.service';
-import { TextUtil } from 'src/text.util';
-import {
-  TCommandoMappingFunction,
-  TCommandoText,
-} from './text.commando.service';
+import { TextUtil } from '../text.util';
 import {
   BookmarkClose,
   BookmarkIdSplit,
   BookmarkOpen,
-} from 'src/syntax.constants';
+} from '../syntax.constants';
 import { TRequirement } from '../../../../documentor-core/documentor-core';
-import { GeneratorJob } from 'src/doc-generator/generator.job';
-import { GeneratorService } from 'src/doc-generator/generator.service';
+import { GeneratorJob } from '../doc-generator/generator.job';
+import { GeneratorService } from '../doc-generator/generator.service';
+import { TTextSliceBookmark } from 'src/doc-generator/text.slice';
+import { TCommandoMappingFunction, TCommandoText } from './commando';
 
 export class TextCommandoFunctions {
   public replaceCommandoWithString(

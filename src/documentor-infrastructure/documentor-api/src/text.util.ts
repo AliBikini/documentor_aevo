@@ -1,4 +1,4 @@
-import { TTextSlice } from './doc-generator/text-preparer/text.preparer.service';
+import { TTextSlice } from './doc-generator/text.slice';
 import {
   BookmarkClose,
   BookmarkOpen,

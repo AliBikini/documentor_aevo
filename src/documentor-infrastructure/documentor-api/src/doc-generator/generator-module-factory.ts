@@ -1,10 +1,7 @@
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  TDocplate,
-  TDocplateData,
   TDocplateGenerate,
   TDocplateModule,
-  TDtoModuleUidList,
 } from '../../../../documentor-core/documentor-core';
 import { GeneratorModule } from './generator-modules/generator.module';
 import { GeneratorModuleAlinea } from './generator-modules/generator.module.alinea';
@@ -14,29 +11,25 @@ import { GeneratorModuleParagraph } from './generator-modules/generator.module.p
 import { GeneratorModuleTOC } from './generator-modules/generator.module.toc';
 import { GeneratorModuleTable } from './generator-modules/generator.module.table';
 import { GeneratorModuleDesignChoices } from './generator-modules/generator.module.design.choices';
-import { TextCommandoService } from 'src/text-commando/text.commando.service';
+import { TextCommandoService } from '../text-commando/text.commando.service';
 import { GeneratorModuleReqIndex } from './generator-modules/generator.module.req.index';
-import { GeneratorService } from './generator.service';
-import { IRequirementService } from 'src/requirement-data/irequirement.service';
 import { TextPreparerService } from './text-preparer/text.preparer.service';
 import { GeneratorModuleRevisionTable } from './generator-modules/generator.module.revision.table';
 import { GeneratorModulePageBreak } from './generator-modules/generator.module.page.break';
+import { GeneratorJob } from './generator.job';
 
 @Injectable()
-export class GeneratorModuleFactoryService {
+export class GeneratorModuleFactory {
   constructor(
-    @Inject(forwardRef(() => TextPreparerService))
+    @Inject()
     private textPreparerService: TextPreparerService,
     @Inject() private textCommandoService: TextCommandoService,
-    @Inject(forwardRef(() => GeneratorService))
-    private generatorService: GeneratorService,
-    @Inject('IRequirementService')
-    private requirementService: IRequirementService,
   ) {}
 
   createGeneratorModule(
     docplateModule: TDocplateModule,
     docplateGenerate: TDocplateGenerate,
+    generatorJob: GeneratorJob,
   ): GeneratorModule {
     let generatorModule: GeneratorModule;
 
@@ -100,8 +93,7 @@ export class GeneratorModuleFactoryService {
           docplateModule,
           docplateGenerate,
           this.textCommandoService,
-          this.generatorService,
-          this.requirementService,
+          generatorJob,
         );
         break;
       case 'revisionTable':

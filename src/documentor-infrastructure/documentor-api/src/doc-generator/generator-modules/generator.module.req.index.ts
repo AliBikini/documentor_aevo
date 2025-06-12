@@ -21,8 +21,9 @@ import {
 import { GeneratorService } from '../generator.service';
 import { IRequirementService } from 'src/requirement-data/irequirement.service';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
-import { TTextSliceBookmark } from '../text-preparer/text.preparer.service';
 import { TextCommandoService } from 'src/text-commando/text.commando.service';
+import { GeneratorJob } from '../generator.job';
+import { TTextSliceBookmark } from '../text.slice';
 
 export class GeneratorModuleReqIndex extends GeneratorModule {
   private headingNumber: number;
@@ -31,8 +32,7 @@ export class GeneratorModuleReqIndex extends GeneratorModule {
     docplateModule: TDocplateModule,
     docplateGenerate: TDocplateGenerate,
     textCommandoService: TextCommandoService,
-    private generatorService: GeneratorService,
-    private requirementService: IRequirementService,
+    private generatorJob: GeneratorJob,
   ) {
     super(docplateModule, docplateGenerate, textCommandoService);
   }
@@ -88,9 +88,7 @@ export class GeneratorModuleReqIndex extends GeneratorModule {
 
     tableRows.push(headerRow);
 
-    const bookmarks: TTextSliceBookmark[] = this.generatorService
-      .getJobCurrent()
-      .getAllBookmarks();
+    const bookmarks: TTextSliceBookmark[] = this.generatorJob.getAllBookmarks();
     const reqs: TRequirement[] = [];
 
     for (let index = 0; index < bookmarks.length; index++) {

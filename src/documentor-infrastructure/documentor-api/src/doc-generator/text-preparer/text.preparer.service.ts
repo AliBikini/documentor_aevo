@@ -1,11 +1,12 @@
-import { TextCommandoService } from 'src/text-commando/text.commando.service';
+import { TextCommandoService } from '../../text-commando/text.commando.service';
 import { HtmlTextSlicer } from './html.text.slicer';
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Bookmark, ParagraphChild, TextRun } from 'docx';
 import { BookmarkTextHandler } from './bookmark.text.handler';
 import { TextUtil } from '../../text.util';
-import { GeneratorService } from '../generator.service';
 import { CommandoClose, CommandoOpen } from '../../syntax.constants';
+import { GeneratorJobService } from '../generator.job.service';
+import { TTextSlice } from '../text.slice';
 
 @Injectable()
 export class TextPreparerService {
@@ -15,11 +16,10 @@ export class TextPreparerService {
 
   constructor(
     @Inject() private textCommandoService: TextCommandoService,
-    @Inject(forwardRef(() => GeneratorService))
-    private generatorService: GeneratorService,
+    @Inject() private generatorJobService: GeneratorJobService,
   ) {
     this.htmlTextSlicer = new HtmlTextSlicer();
-    this.bookmarkTextHandler = new BookmarkTextHandler(generatorService);
+    this.bookmarkTextHandler = new BookmarkTextHandler();
     this.textUtil = new TextUtil();
   }
 
@@ -27,41 +27,6 @@ export class TextPreparerService {
     text: string,
     isHtml: boolean,
   ): Promise<TTextSlice[]> {
-    // let textSlices: TTextSlice[] = [];
-
-    // if (isHtml)
-    // {
-    //     textSlices.push(...this.htmlTextSlicer.sliceText(text));
-    // }
-    // else
-    // {
-    //     textSlices.push({text: text, break: 0, isBold: false, isItalic: false});
-    // }
-
-    // const textSlicesSlicedByCommandos: TTextSlice[] = [];
-
-    // for (let index = 0; index < textSlices.length; index++)
-    // {
-    //     const textSlicesSliced = this.textUtil.sliceTextSliceByOpenAndCloseSyntax(textSlices[index], CommandoOpen, CommandoClose);
-    //     textSlicesSlicedByCommandos.push(...textSlicesSliced);
-    // }
-
-    // for (let index = 0; index < textSlicesSlicedByCommandos.length; index++)
-    // {
-    //     const textSlice = textSlicesSlicedByCommandos[index];
-    //     textSlice.text = await this.getPreparedText(textSlice.text);
-    // }
-
-    // const textSlicesSlicedByBookmarks: TTextSlice[] = [];
-
-    // for (let index = 0; index < textSlicesSlicedByCommandos.length; index++)
-    // {
-    //     const textSlicesSliced = this.bookmarkTextHandler.handleBookmarksInTextSlice(textSlicesSlicedByCommandos[index]);
-    //     textSlicesSlicedByBookmarks.push(...textSlicesSliced);
-    // }
-
-    // return textSlicesSlicedByBookmarks;
-
     const textSlices = await this.sliceText(text, isHtml);
     return await this.prepareTextSlices(textSlices);
   }
@@ -101,7 +66,10 @@ export class TextPreparerService {
 
     for (let index = 0; index < textSlices.length; index++) {
       const textSlicesSliced =
-        this.bookmarkTextHandler.handleBookmarksInTextSlice(textSlices[index]);
+        this.bookmarkTextHandler.handleBookmarksInTextSlice(
+          textSlices[index],
+          this.generatorJobService.jobCurrent,
+        );
       textSlicesSlicedByBookmarks.push(...textSlicesSliced);
     }
 
@@ -140,17 +108,3 @@ export class TextPreparerService {
     return childs;
   }
 }
-
-export type TTextSlice = {
-  text: string;
-  isBold: boolean;
-  isItalic: boolean;
-  break: number;
-  bookmark?: TTextSliceBookmark;
-};
-
-export type TTextSliceBookmark = {
-  id: string;
-  tag: string;
-  data?: any[];
-};

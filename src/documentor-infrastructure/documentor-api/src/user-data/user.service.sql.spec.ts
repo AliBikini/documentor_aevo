@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserController } from './user.controller';
-import { UserServiceMemory } from './user.service.memory';
 import { UserServiceSQL } from './user.service.sql';
 import { SqlConnection } from '..//sqlConnection/sql.connection';
 import { ConfigModule, ConfigService } from '@nestjs/config';

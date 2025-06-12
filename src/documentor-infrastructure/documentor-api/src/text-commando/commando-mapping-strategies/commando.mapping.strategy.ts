@@ -1,16 +1,17 @@
-import { GeneratorJob } from 'src/doc-generator/generator.job';
+import { GeneratorJob } from '../../doc-generator/generator.job';
 import { TDocplate } from '../../../../../documentor-core/documentor-core';
-import { TCommandoMapping } from '../text.commando.service';
-import { GeneratorService } from 'src/doc-generator/generator.service';
+import { GeneratorService } from '../../doc-generator/generator.service';
 import { TextCommandoFunctions } from '../text.commando.functions';
+import { GeneratorJobService } from '../../doc-generator/generator.job.service';
+import { TCommandoMapping } from '../commando';
 
 export abstract class CommandoMappingStrategy {
   protected functions: TextCommandoFunctions;
-  protected generatorService: GeneratorService;
+  protected generatorJobService: GeneratorJobService;
 
-  constructor(generatorService: GeneratorService) {
+  constructor(generatorJobService: GeneratorJobService) {
     this.functions = new TextCommandoFunctions();
-    this.generatorService = generatorService;
+    this.generatorJobService = generatorJobService;
   }
 
   public abstract createMappings(): Promise<TCommandoMapping[]>;

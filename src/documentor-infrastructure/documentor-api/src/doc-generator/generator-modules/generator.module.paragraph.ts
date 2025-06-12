@@ -9,10 +9,7 @@ import {
 } from '../../../../../documentor-core/documentor-core';
 import { Logger } from '@nestjs/common';
 import { TextCommandoService } from 'src/text-commando/text.commando.service';
-import {
-  TextPreparerService,
-  TTextSlice,
-} from '../text-preparer/text.preparer.service';
+import { TextPreparerService } from '../text-preparer/text.preparer.service';
 
 export class GeneratorModuleParagraph extends GeneratorModule {
   private text: string;

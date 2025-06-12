@@ -18,7 +18,7 @@ import {
   UserRole,
 } from '../../../../documentor-core/documentor-core';
 import { ITemplateService } from './itemplate.service';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('template')

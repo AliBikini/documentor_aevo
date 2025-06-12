@@ -14,16 +14,16 @@ import {
   TDocplateRevisionCreate,
   TDocplateRevision,
 } from '../../../../documentor-core/documentor-core';
-import { MongooseConnection } from 'src/mongooseConnection/mongooseConnection';
+import { MongooseConnection } from '../mongooseConnection/mongooseConnection';
 import { IDocplateService } from './idocplate.service';
 import mongoose from 'mongoose';
-import { ITemplateService } from 'src/template-data/itemplate.service';
+import { ITemplateService } from '../template-data/itemplate.service';
 import {
   TDocplateData,
   TDocplateRevisionDelete,
   TDocplateRevisionUpdate,
 } from '../../../../documentor-core/domain/entities/docplate';
-import { ISchemaDocplateRevision } from 'src/mongooseConnection/schema.interfaces';
+import { ISchemaDocplateRevision } from '../mongooseConnection/schema.interfaces';
 
 export class DocplateServiceMongo implements IDocplateService {
   constructor(
@@ -76,6 +76,7 @@ export class DocplateServiceMongo implements IDocplateService {
       return revisionNewTyped;
     } catch (error) {
       Logger.error(error.message);
+      console.log(error.message);
       throw new ConflictException('Error while saving revision');
     }
   }
@@ -235,8 +236,6 @@ export class DocplateServiceMongo implements IDocplateService {
       );
     }
 
-    Logger.debug(template);
-
     const docplateCreate: TDocplateCreate = {
       docplateData: {
         docplateModules: template.docplateModules,
@@ -252,6 +251,11 @@ export class DocplateServiceMongo implements IDocplateService {
 
   async getAll(): Promise<TDocplate[]> {
     const result = await this.conn.schemas.modelDocplate.find().exec();
+
+    if (result == undefined) {
+      return [];
+    }
+
     const docplatesTyped: TDocplate[] = [];
 
     for (const docplateDocument of result) {

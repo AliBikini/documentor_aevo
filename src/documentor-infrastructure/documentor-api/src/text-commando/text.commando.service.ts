@@ -1,39 +1,24 @@
-import {
-  TDocplate,
-  TRequirement,
-} from '../../../../documentor-core/documentor-core';
-import { IRequirementService } from 'src/requirement-data/irequirement.service';
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { IRequirementService } from '../requirement-data/irequirement.service';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CommandoMappingStrategy } from './commando-mapping-strategies/commando.mapping.strategy';
 import { CommandoMappingStrategyRequirements } from './commando-mapping-strategies/commando.mapping.strategy.requirements';
-import { randomUUID } from 'node:crypto';
-import {
-  TTextSlice,
-  TTextSliceBookmark,
-} from 'src/doc-generator/text-preparer/text.preparer.service';
-import {
-  BookmarkClose,
-  BookmarkOpen,
-  BookmarkIdSplit,
-  CommandoClose,
-  CommandoOpen,
-} from 'src/syntax.constants';
-import { TextUtil } from 'src/text.util';
-import { GeneratorService } from 'src/doc-generator/generator.service';
-import { GeneratorJob } from 'src/doc-generator/generator.job';
+import { CommandoClose, CommandoOpen } from '../syntax.constants';
+import { GeneratorJobService } from '../doc-generator/generator.job.service';
+import { TTextSlice } from 'src/doc-generator/text.slice';
+import { TCommandoMapping, TCommandoText } from './commando';
 
 @Injectable()
 export class TextCommandoService {
   private commandoMappingStrategies: CommandoMappingStrategy[] = [];
 
   constructor(
-    @Inject(forwardRef(() => GeneratorService))
-    generatorService: GeneratorService,
+    @Inject()
+    generatorJobService: GeneratorJobService,
     @Inject('IRequirementService') requirementService: IRequirementService,
   ) {
     this.commandoMappingStrategies.push(
       new CommandoMappingStrategyRequirements(
-        generatorService,
+        generatorJobService,
         requirementService,
       ),
     );
@@ -254,27 +239,3 @@ export class TextCommandoService {
     return textSlices;
   }
 }
-
-export type TCommandoText = {
-  commandoText: string;
-  commandoTextFull: string;
-  commandoPath: string[];
-  indexStart: number;
-  indexEnd: number;
-};
-
-export type TCommandoMapping = {
-  commando: TCommando;
-  functions: TCommandoMappingFunction[];
-};
-
-export type TCommandoMappingFunction = {
-  function: Function;
-  args: any[];
-};
-
-export type TCommando = {
-  commandoId: string;
-  commandoType: string;
-  commandoPath: string[];
-};

@@ -16,11 +16,12 @@ import {
   TDocplate,
   TDtoCommandoReq,
 } from '../../../../documentor-core/documentor-core';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
-import { TextCommandoService, TCommandoMapping } from './text.commando.service';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
+import { TextCommandoService } from './text.commando.service';
 import { TDtoTextCommando } from '../../../../documentor-core/domain/dtos/text-commando';
-import { IDocplateService } from 'src/docplate-data/idocplate.service';
-import { CommandoClose, CommandoOpen } from 'src/syntax.constants';
+import { IDocplateService } from '../docplate-data/idocplate.service';
+import { CommandoClose, CommandoOpen } from '../syntax.constants';
+import { TCommandoMapping } from './commando';
 
 @UseGuards(AuthGuardIsValidLogin)
 @Controller('textCommando')

@@ -1,48 +1,32 @@
-import { IDocplateService } from 'src/docplate-data/idocplate.service';
-import {
-  TDocplate,
-  TDocplateModule,
-} from '../../../../documentor-core/documentor-core';
-import { GeneratorModuleFactoryService } from './generator-module-factory';
+import { TDocplateModule } from '../../../../documentor-core/documentor-core';
+import { GeneratorModuleFactory } from './generator-module-factory';
 import { GeneratorModule } from './generator-modules/generator.module';
 import { TDocModuleHierarchy } from './doc.module.hierarchy';
 import {
   Document,
   Packer,
   Paragraph,
-  ImageRun,
-  HorizontalPositionRelativeFrom,
-  HorizontalPositionAlign,
-  VerticalPositionRelativeFrom,
-  VerticalPositionAlign,
   TextRun,
-  UnderlineType,
   AlignmentType,
-  HeadingLevel,
-  Spacing,
   FileChild,
-  LevelFormat,
-  TableOfContents,
   Footer,
   PageNumber,
 } from 'docx';
 import * as fs from 'fs';
-import { Logger } from '@nestjs/common';
-import { TTextSliceBookmark } from './text-preparer/text.preparer.service';
 import {
   TDocplateData,
   TDocplateGenerate,
 } from '../../../../documentor-core/domain/entities/docplate';
+import { TTextSliceBookmark } from './text.slice';
 
 export class GeneratorJob {
   private bookmarks: TTextSliceBookmark[];
   private docplateDataToGenerate: TDocplateData;
+  private projectId: string;
   private fileChildren: FileChild[];
   private generatorModules: GeneratorModule[];
 
-  constructor(
-    private generatorModuleFactoryService: GeneratorModuleFactoryService,
-  ) {}
+  constructor(private generatorModuleFactoryService: GeneratorModuleFactory) {}
 
   public async prepareJob(docplateGenerate: TDocplateGenerate): Promise<void> {
     this.bookmarks = [];
@@ -51,6 +35,8 @@ export class GeneratorJob {
     if (docplateGenerate.revision) {
       this.docplateDataToGenerate = docplateGenerate.revision.docplateData;
     }
+
+    this.projectId = docplateGenerate.docplate.idProject;
 
     this.sortDocModules(this.docplateDataToGenerate.docplateModules);
 
@@ -278,6 +264,7 @@ export class GeneratorJob {
       this.generatorModuleFactoryService.createGeneratorModule(
         docModuleHierarchy.docModule,
         docplateGenerate,
+        this,
       );
 
     generatorModules.push(generatorModule);
@@ -401,5 +388,9 @@ export class GeneratorJob {
     }
 
     return undefined;
+  }
+
+  public getProjectId(): string {
+    return this.projectId;
   }
 }

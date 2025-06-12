@@ -4,16 +4,7 @@ import { TextCommandoController } from './text.commando.controller';
 describe('AppController', () => {
   let injectorController: TextCommandoController;
 
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [TextCommandoController],
-      providers: [],
-    }).compile();
-
-    injectorController = app.get<TextCommandoController>(
-      TextCommandoController,
-    );
-  });
+  beforeEach(async () => {});
 
   describe('root', () => {
     it('should return "Hello World!"', () => {

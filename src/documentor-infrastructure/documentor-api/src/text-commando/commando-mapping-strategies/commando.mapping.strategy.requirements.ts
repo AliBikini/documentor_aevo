@@ -1,28 +1,22 @@
-import { Inject, Logger } from '@nestjs/common';
 import { CommandoMappingStrategy } from './commando.mapping.strategy';
-import { IRequirementService } from 'src/requirement-data/irequirement.service';
-import { TCommandoMapping } from '../text.commando.service';
-import {
-  TDocplate,
-  TRequirement,
-} from '../../../../../documentor-core/documentor-core';
-import { GeneratorJob } from 'src/doc-generator/generator.job';
-import { GeneratorService } from 'src/doc-generator/generator.service';
+import { IRequirementService } from '../../requirement-data/irequirement.service';
+import { TRequirement } from '../../../../../documentor-core/documentor-core';
+import { GeneratorJobService } from '../../doc-generator/generator.job.service';
+import { TCommandoMapping } from '../commando';
 
 export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy {
   constructor(
-    generatorService: GeneratorService,
+    generatorJobService: GeneratorJobService,
     private requirementService: IRequirementService,
   ) {
-    super(generatorService);
+    super(generatorJobService);
   }
 
   public async createMappings(): Promise<TCommandoMapping[]> {
-    const reqsProject = await this.requirementService.getAll();
+    const reqsProject = await this.requirementService.getAllFromProject(
+      this.generatorJobService.jobCurrent.getProjectId(),
+    );
     const commandoMappings: TCommandoMapping[] = [];
-
-    Logger.debug('huhh:');
-    Logger.debug(this.generatorService.getJobCurrent());
 
     for (let index = 0; index < reqsProject.length; index++) {
       const element = reqsProject[index];
@@ -54,7 +48,7 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
       functions: [
         {
           function: this.functions.handleReqCommando,
-          args: [req, 'code', this.generatorService.getJobCurrent()],
+          args: [req, 'code', this.generatorJobService.jobCurrent],
         },
       ],
     };
@@ -73,7 +67,7 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
       functions: [
         {
           function: this.functions.handleReqCommando,
-          args: [req, 'title', this.generatorService.getJobCurrent()],
+          args: [req, 'title', this.generatorJobService.jobCurrent],
         },
       ],
     };
@@ -94,7 +88,7 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
       functions: [
         {
           function: this.functions.handleReqCommando,
-          args: [req, 'desc', this.generatorService.getJobCurrent()],
+          args: [req, 'desc', this.generatorJobService.jobCurrent],
         },
       ],
     };

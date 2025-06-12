@@ -1,11 +1,9 @@
-import mongoose from 'mongoose';
 import {
   ISchemaDocplate,
   ISchemaDocplateData,
   ISchemaDocplateMetaData,
   ISchemaDocplateModule,
   ISchemaDocplateRevision,
-  ISchemaModule,
   ISchemaModuleData,
   ISchemaModuleDataValue,
   ISchemaModuleTemplateData,
@@ -26,11 +24,9 @@ import {
   TModuleData,
   TModuleTemplateData,
 } from '../../../../documentor-core/domain/entities/module-data';
-import { MongooseConnection } from './mongooseConnection';
-import { Logger } from '@nestjs/common';
 
 export class MongoSchemaToCoreDeserializer {
-  constructor(private conn: MongooseConnection) {}
+  constructor() {}
 
   public getModuleData(schema: ISchemaModuleData): TModuleData {
     if (schema == null) {

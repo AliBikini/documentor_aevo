@@ -30,21 +30,4 @@ export class ProjectController {
     let project: TProject = await this.projectService.get(idProject);
     return project;
   }
-
-  // @Get(':idProject/reqs')
-  // async getRequirements(
-  //   @Param('idProject') idProject: string,
-  // ): Promise<TProject> {
-  //   let project: TProject | undefined =
-  //     await this.projectService.get(idProject);
-
-  //   if (!project) {
-  //     throw new NotFoundException(
-  //       'Could not find project with id: ' + idProject,
-  //     );
-  //   }
-
-  //   Logger.debug('Hit');
-  //   return project;
-  // }
 }
