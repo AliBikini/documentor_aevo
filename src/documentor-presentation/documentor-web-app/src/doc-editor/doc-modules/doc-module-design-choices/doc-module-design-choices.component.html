@@ -1,6 +1,6 @@
 <div class="row mb-3">
   <div class="col-auto">
-    <button type="button" class="btn btn-primary" (click)="addRow()"><i class="bi bi-plus-circle me-2"></i>Rij</button>
+    <button type="button" class="btn btn-primary" (click)="addRow()" data-test="btnDesignChoicesAddRow"><i class="bi bi-plus-circle me-2"></i>Rij</button>
   </div>
 </div>
 
@@ -24,7 +24,7 @@
   </thead>
   <tbody>
 
-    <tr *ngFor="let designChoice of designChoices">
+    <tr *ngFor="let designChoice of designChoices" data-test="designChoiceItem">
       <td>
         <button type="button" class="btn btn-outline-danger" (click)="removeRow(designChoice)"><i class="bi bi-dash-circle"></i></button>
       </td>

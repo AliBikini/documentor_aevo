@@ -2,7 +2,7 @@
     <div class="mb-2">
         <div class="row">
             <div class="col">
-                <button type="button" class="btn btn-primary" (click)="openModalCreateRevision()" [disabled]="isLoadingDownload"><i class="bi bi-plus-circle"></i> Nieuwe Revisie</button>
+                <button type="button" class="btn btn-primary" (click)="openModalCreateRevision()" [disabled]="isLoadingDownload" data-test="btnAddRevision"><i class="bi bi-plus-circle"></i> Nieuwe Revisie</button>
             </div>
         </div>
     </div>
@@ -19,7 +19,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let revision of docplate.revisions">
+            <tr *ngFor="let revision of docplate.revisions" data-test="revisionItem">
                 <th>{{revision.code}}</th>
                 <td>{{getDateString(revision)}}</td>
                 <td>{{getTypeString(revision)}}</td>
@@ -31,7 +31,7 @@
                 <td style="width: 20%;">
                     <div class="row border-start">
                         <div class="col-4 pe-1">
-                            <button type="button" class="btn btn-outline-primary w-100" (click)="openModalEditRevision(revision)" [disabled]="isLoadingDownload"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-outline-primary w-100" (click)="openModalEditRevision(revision)" [disabled]="isLoadingDownload" data-test="btnOpenEditRevisionModal"><i class="bi bi-pencil"></i></button>
                         </div>                    
                         <div class="col ps-1">
 
@@ -40,7 +40,7 @@
                                     <span class="visually-hidden">Loading...</span>
                                 </div>
 
-                                <i *ngIf="!isLoadingDownload || idRevDownloading != revision.id" class="bi bi-file-arrow-down"></i> Download
+                                <i *ngIf="!isLoadingDownload || idRevDownloading != revision.id" class="bi bi-file-arrow-down" data-test="btnDownloadRevision"></i> Download
                             </button>
 
                         </div>

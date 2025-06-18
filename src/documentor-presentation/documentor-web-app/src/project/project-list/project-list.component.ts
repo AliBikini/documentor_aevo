@@ -4,10 +4,11 @@ import { DependencyMappingService } from '../../services/dependency.mapping.serv
 import { IRepositoryProject } from '../../../../../documentor-core/domain/services/irepository-project';
 import {
   TProject,
+  TUser,
   TUserLogin,
 } from '../../../../../documentor-core/documentor-core';
 import { CommonModule } from '@angular/common';
-import { Subscription } from 'rxjs';
+import { from, Observable, Subject, Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
 
@@ -21,6 +22,7 @@ import { UserService } from '../../services/user.service';
 export class ProjectListComponent implements OnInit {
   projects: TProject[] | null = null;
   private sub: Subscription | undefined;
+  public userLoggedIn: TUser | undefined;
 
   constructor(
     private projectService: ProjectService,
@@ -31,6 +33,12 @@ export class ProjectListComponent implements OnInit {
     this.sub = this.projectService.getAll().subscribe((result: TProject[]) => {
       this.sub!.unsubscribe();
       this.projects = result;
+    });
+
+    this.userLoggedIn = this.userService.getUserLoggedIn();
+
+    this.userService.userLoggedIn$.subscribe((result) => {
+      this.userLoggedIn = result;
     });
   }
 

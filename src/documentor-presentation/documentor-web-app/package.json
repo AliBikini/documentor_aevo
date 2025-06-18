@@ -9,7 +9,8 @@
     "build:dev": "ng build --configuration=development",
     "build:prod": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "integration": "npx cypress open"
   },
   "private": true,
   "dependencies": {
@@ -28,6 +29,7 @@
     "axios": "^1.7.9",
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",
+    "cypress": "^14.4.1",
     "ng2-pdf-viewer": "^10.4.0",
     "ngx-editor": "^18.0.0",
     "popper.js": "^1.16.1",

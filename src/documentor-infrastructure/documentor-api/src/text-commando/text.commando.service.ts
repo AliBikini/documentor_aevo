@@ -189,53 +189,53 @@ export class TextCommandoService {
   //     return undefined;
   // }
 
-  public sliceTextSliceByCommandos(textSlice: TTextSlice): TTextSlice[] {
-    const textSlices: TTextSlice[] = [];
-    let indexCurrent = 0;
+  // public sliceTextSliceByCommandos(textSlice: TTextSlice): TTextSlice[] {
+  //   const textSlices: TTextSlice[] = [];
+  //   let indexCurrent = 0;
 
-    while (indexCurrent < textSlice.text.length) {
-      const indexOpen = textSlice.text.indexOf(CommandoOpen, indexCurrent);
+  //   while (indexCurrent < textSlice.text.length) {
+  //     const indexOpen = textSlice.text.indexOf(CommandoOpen, indexCurrent);
 
-      if (indexOpen == -1) {
-        break;
-      }
+  //     if (indexOpen == -1) {
+  //       break;
+  //     }
 
-      if (textSlices.length == 0) {
-        textSlices.push({
-          text: textSlice.text.slice(0, indexOpen),
-          isBold: textSlice.isBold,
-          isItalic: textSlice.isItalic,
-          break: textSlice.break,
-          bookmark: textSlice.bookmark,
-        });
-      }
+  //     if (textSlices.length == 0) {
+  //       textSlices.push({
+  //         text: textSlice.text.slice(0, indexOpen),
+  //         isBold: textSlice.isBold,
+  //         isItalic: textSlice.isItalic,
+  //         break: textSlice.break,
+  //         bookmark: textSlice.bookmark,
+  //       });
+  //     }
 
-      indexCurrent = indexOpen + CommandoOpen.length;
+  //     indexCurrent = indexOpen + CommandoOpen.length;
 
-      const indexClose = textSlice.text.indexOf(CommandoClose, indexCurrent);
+  //     const indexClose = textSlice.text.indexOf(CommandoClose, indexCurrent);
 
-      if (indexClose == -1) {
-        continue;
-      }
+  //     if (indexClose == -1) {
+  //       continue;
+  //     }
 
-      indexCurrent = indexClose + CommandoClose.length;
-      textSlices.push({
-        text: textSlice.text.slice(indexOpen, indexCurrent),
-        isBold: textSlice.isBold,
-        isItalic: textSlice.isItalic,
-        break: textSlice.break,
-        bookmark: textSlice.bookmark,
-      });
-    }
+  //     indexCurrent = indexClose + CommandoClose.length;
+  //     textSlices.push({
+  //       text: textSlice.text.slice(indexOpen, indexCurrent),
+  //       isBold: textSlice.isBold,
+  //       isItalic: textSlice.isItalic,
+  //       break: textSlice.break,
+  //       bookmark: textSlice.bookmark,
+  //     });
+  //   }
 
-    textSlices.push({
-      text: textSlice.text.slice(indexCurrent, textSlice.text.length),
-      isBold: textSlice.isBold,
-      isItalic: textSlice.isItalic,
-      break: textSlice.break,
-      bookmark: textSlice.bookmark,
-    });
+  //   textSlices.push({
+  //     text: textSlice.text.slice(indexCurrent, textSlice.text.length),
+  //     isBold: textSlice.isBold,
+  //     isItalic: textSlice.isItalic,
+  //     break: textSlice.break,
+  //     bookmark: textSlice.bookmark,
+  //   });
 
-    return textSlices;
-  }
+  //   return textSlices;
+  // }
 }

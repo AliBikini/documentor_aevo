@@ -8,7 +8,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
 import { IProjectService } from './iproject.service';
 import { TProject } from '../../../../documentor-core/domain/entities/project';
 

@@ -57,7 +57,7 @@
                         </div>
 
                         <div class="col-auto">
-                            <button type="button" class="btn btn-primary" (click)="openModalCreateEditReq(reqSelected)"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-primary" (click)="openModalCreateEditReq(reqSelected)" data-test="btnEditReq"><i class="bi bi-pencil"></i></button>
                         </div>
                     </div>
 
@@ -71,7 +71,7 @@
                                         <span class="visually-hidden">Loading...</span>
                                     </div>
 
-                                    <a *ngIf="commandoCode" class="btn btn-info p-1" (click)="copyToClipboard(commandoCode.commandoPathStringFull, tplToastCopiedCode)"><i class="bi bi-link-45deg"></i></a>
+                                    <a *ngIf="commandoCode" class="btn btn-info p-1" (click)="copyToClipboard(commandoCode.commandoPathStringFull, tplToastCopiedCode)" data-test="btnCopyCommandoCode"><i class="bi bi-link-45deg"></i></a>
                                 </div>
                                 <div class="col-auto">
                                     <h5>code: </h5>
@@ -128,6 +128,7 @@
         <div>
             <a class="btn btn-link paragraph" (click)="selectReq(reqHierarchy.req)"
             [class.treeSelected]="reqHierarchy.req == reqSelected"
+            data-test="btnReqItem"
             >
                 <div *ngIf="isLoadingReqsAll" class="spinner-border spinner-border-sm" role="status">
                     <span class="visually-hidden">Loading...</span>

@@ -3,7 +3,7 @@
         <div class="row pb-2">
             <div class="col">
                 <label>URL</label>
-                <input type="text" class="form-control pb-2" [formControl]="fcUrl" placeholder="URL naar afbeelding...">
+                <input type="text" class="form-control pb-2" [formControl]="fcUrl" id="fcUrl" placeholder="URL naar afbeelding...">
             </div>
         </div>
         <div class="row pb-4">
@@ -15,13 +15,13 @@
         <div class="row">
             <div class="col">
                 <label>Breedte ({{widthPercentageCurrent}}%)</label>
-                <input type="range" class="form-range" [(ngModel)]="widthPercentageCurrent" (change)="onChangeWidthHeight()">
+                <input id="fcWidth" type="range" class="form-range" [(ngModel)]="widthPercentageCurrent" (change)="onChangeWidthHeight()">
             </div>
         </div>
         <div class="row">
             <div class="col">
                 <label>Hoogte ({{heightPercentageCurrent}}%)</label>
-                <input type="range" class="form-range" [(ngModel)]="heightPercentageCurrent" (change)="onChangeWidthHeight()">
+                <input id="fcHeight" type="range" class="form-range" [(ngModel)]="heightPercentageCurrent" (change)="onChangeWidthHeight()">
             </div>
         </div>
     </div>

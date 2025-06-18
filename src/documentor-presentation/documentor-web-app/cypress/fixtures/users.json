@@ -1,0 +1,18 @@
+[
+  {
+    "id": 0,
+    "nameFirst": "ali",
+    "nameLast": "biyikli",
+    "role": 1,
+    "token": null,
+    "credentials": null
+  },
+  {
+    "id": 1,
+    "nameFirst": "pietje",
+    "nameLast": "piet",
+    "role": 0,
+    "token": null,
+    "credentials": null
+  }
+]

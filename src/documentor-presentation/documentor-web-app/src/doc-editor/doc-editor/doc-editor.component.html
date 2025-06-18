@@ -1,13 +1,13 @@
 <div *ngIf="doc">
     <app-doc-editor-bar [doc]="doc"></app-doc-editor-bar>
 
-    <div class="mb-4 p-2 navigationBar bg-light">
+    <div class="mb-4 p-2 navigationBar bg-light" data-test="paragraphHierarchyBar">
         <div class="container">
             <div class="row">
                 <div class="col-auto">
                     <div class="row p-2">
                         <div class="col-auto">
-                            <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"><i class="bi bi-list-columns-reverse pe-2"></i>Hiërarchie</button>
+                            <button class="btn btn-primary" type="button" (click)="openOffcanvas(offcanvasContent)" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling" data-test="btnOpenHierarchy"><i class="bi bi-list-columns-reverse pe-2"></i>Hiërarchie</button>
                         </div>
                         <div class="col-auto">
                             <a class="btn btn-primary" [ngClass]="docModuleEditorCurrent ? '' : 'disabled'" (click)="goToParent()"><i class="bi bi-arrow-90deg-up"></i></a>
@@ -51,7 +51,7 @@
             </div>
 
             <div class="d-flex justify-content-center pt-4">
-                <button class="btn btn-light" (click)="open(addModuleModal)">+ Voeg module toe</button>
+                <button class="btn btn-light" (click)="open(addModuleModal)" data-test="btnAddModule">+ Voeg module toe</button>
             </div>
         </div>
     </div>
@@ -71,23 +71,31 @@
 
             <div class="row">
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('paragraph')">Paragraaf</button>
+                    <button class="btn btn-primary" (click)="addModule('paragraph')" data-test="btnAddModuleParagraph">Paragraaf</button>
                 </div>
 
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('alinea')">Alinea</button>
+                    <button class="btn btn-primary" (click)="addModule('alinea')" data-test="btnAddModuleAlinea">Alinea</button>
                 </div>
     
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('image')">Afbeelding</button>
+                    <button class="btn btn-primary" (click)="addModule('image')" data-test="btnAddModuleImage">Afbeelding</button>
                 </div>
     
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('table')">Tabel</button>
+                    <button class="btn btn-primary" (click)="addModule('table')" data-test="btnAddModuleTable">Tabel</button>
                 </div>
 
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('pageBreak')">Pagina Einde</button>
+                    <button class="btn btn-primary" (click)="addModule('pageBreak')" data-test="btnAddModulePageBreak">Pagina Einde</button>
+                </div>
+
+                <div class="col-auto p-2">
+                    <button class="btn btn-primary" (click)="addModule('toc')" data-test="btnAddModuleToc">Inhoudsopgave</button>
+                </div>
+
+                <div class="col-auto p-2">
+                    <button class="btn btn-primary" (click)="addModule('cover')" data-test="btnAddModuleCover">Titelpagina</button>
                 </div>
             </div>
         </div>
@@ -98,13 +106,13 @@
             </div>
             <div class="row">
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('designChoices')">Ontwerpbeslissingen</button>
+                    <button class="btn btn-primary" (click)="addModule('designChoices')" data-test="btnAddModuleDesignChoices">Ontwerpbeslissingen</button>
                 </div>
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('reqIndex')">Eisen index Tabel</button>
+                    <button class="btn btn-primary" (click)="addModule('reqIndex')" data-test="btnAddModuleReqIndex">Eisen index Tabel</button>
                 </div>
                 <div class="col-auto p-2">
-                    <button class="btn btn-primary" (click)="addModule('revisionTable')">Revisie Tabel</button>
+                    <button class="btn btn-primary" (click)="addModule('revisionTable')" data-test="btnAddModuleRevisionTable">Revisie Tabel</button>
                 </div>
             </div>
 
@@ -112,7 +120,7 @@
 
 	</div>
 	<div class="modal-footer">
-		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()" data-test="btnCloseAddModuleModal">Sluit</button>
 	</div>
 </ng-template>
 
@@ -139,7 +147,7 @@
         <ng-template #treeNode let-data>
 
             <span class="toggle"><i class=""></i></span>
-            <li>
+            <li data-test="liDocHierarchyItem">
                 <div *ngIf="data.docModuleEditor.docplateModule.uidModule == 'paragraph';else other">
                     <a class="btn btn-link paragraph" (click)="setCurrentModule(data.docModuleEditor)" (click)="offcanvas.dismiss('Cross click')" [ngClass]="docModuleEditorCurrent == data.docModuleEditor ? 'currentDocModule' : ''" 
                         [class.treeDeletedItem]="data.docModuleEditor?.isSetToDelete"

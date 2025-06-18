@@ -9,11 +9,11 @@ export type TProject = {
 export type TProjectCreate = {
   name: string;
   employer: string;
-  requirements: TRequirement;
+  requirements: TRequirement[];
 };
 
 export type TProjectUpdate = {
   name: string;
   employer: string;
-  requirements: TRequirement;
+  requirements: TRequirement[];
 };

@@ -4,7 +4,7 @@
             <div class="col">
                 <div class="row">
                     <div class="col-auto">
-                        <a (click)="goBack()" class="btn btn-primary">Back</a>
+                        <a (click)="goBack()" class="btn btn-primary" data-test="btnDocplateEditorBack">Back</a>
                     </div>
                     <div class="col">
                         <h3 *ngIf="!template">{{doc.name}}</h3>
@@ -27,7 +27,7 @@
             <div class="col">
                 <div class="row d-flex justify-content-center">
                     <div class="col-auto pe-0">
-                        <button type="button" class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'" [disabled]="isLoadingSaveDocplate"> 
+                        <button type="button" class="d-flex btn btn-primary" (click)="saveDocplate()" [ngClass]="isUnsavedChanges ? '' : 'disabled'" [disabled]="isLoadingSaveDocplate" data-test="btnSaveDocplateChanges"> 
                             <div *ngIf="isLoadingSaveDocplate" class="spinner-border spinner-border-sm mt-1 me-1" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
@@ -42,7 +42,7 @@
                                 <span class="visually-hidden">Loading...</span>
                             </div>
 
-                            <i *ngIf="!isLoadingDownloadPreview" class="bi bi-file-arrow-down me-2"></i> Preview
+                            <i *ngIf="!isLoadingDownloadPreview" class="bi bi-file-arrow-down me-2" data-test="btnDownloadPreview"></i> Preview
                         </button>
                     </div>
 
@@ -60,7 +60,7 @@
                     </div> -->
                     
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="openModal(reqBrowserModal)"><i class="bi bi-card-checklist me-2"></i> Project Eisen</a>
+                        <a class="d-flex btn btn-primary" (click)="openModal(reqBrowserModal)" data-test="btnOpenReqs"><i class="bi bi-card-checklist me-2"></i> Project Eisen</a>
                     </div>
                     <!-- <div class="col-auto">
                         <a class="d-flex btn btn-primary" (click)="undoDocplate()" [ngClass]="docplateModuleSnapshots.length > 0 ? '' : 'disabled'">Terug</a>
@@ -73,7 +73,7 @@
                     </div> -->
 
                     <div class="col-auto">
-                        <a class="d-flex btn btn-primary" (click)="openModal(revisionModal)"><i class="bi bi-list-task me-2"></i>Revisies</a>
+                        <a class="d-flex btn btn-primary" (click)="openModal(revisionModal)" data-test="btnRevisions"><i class="bi bi-list-task me-2"></i>Revisies</a>
                     </div>
                 </div>
 
@@ -118,7 +118,7 @@
         </div>
 	</div>
 	<div class="modal-footer">
-		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Sluit</button>
+		<button type="button" class="btn btn-outline-secondary" (click)="modal.close()" data-test="btnCloseReqBrowserModal">Sluit</button>
 	</div>
 </ng-template>
 

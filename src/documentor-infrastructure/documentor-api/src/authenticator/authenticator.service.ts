@@ -9,11 +9,13 @@ import {
 } from '@nestjs/common';
 import { IUserService } from '../user-data/iuser.service';
 import {
+  TUser,
   TUserLogin,
   TUserRegister,
   UserRole,
 } from '../../../../documentor-core/documentor-core';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 
 export class AuthenticatorService {
   constructor(

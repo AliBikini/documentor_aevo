@@ -1,4 +1,4 @@
-<div class="docModule dragDrop-box mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" 
+<div class="docModule dragDrop-box mb-2" cdkDrag cdkDragLockAxis="y" *ngIf="docModuleEditor && isShow" data-test="docModule"
         [class.docModuleUnsaved]="docModuleEditor.docModuleComponent?.isUnappliedChanges"
         [cdkDragDisabled]="!docModuleEditor.isMovable"
     >
@@ -14,6 +14,7 @@
                     (click)="toggleIsCollapsed()"
                     [attr.aria-expanded]="!isCollapsed"
                     aria-controls="collapseExample"
+                    data-test="btnDocModuleCollapse"
                     >
                     
                     <h6 class="mb-0">
@@ -55,7 +56,7 @@
                 <div class="col-4 border-start">
                     <div class="row">
                         <div class="col dragDrop-handle pe-2" cdkDragHandle>
-                            <button type="button" class="btn btn-primary w-100" [class.btn-secondary]="!docModuleEditor.isMovable" [disabled]="!docModuleEditor.isMovable"><i class="bi bi-arrows-vertical"></i></button>
+                            <button type="button" class="btn btn-primary w-100" [class.btn-secondary]="!docModuleEditor.isMovable" [disabled]="!docModuleEditor.isMovable" data-test="btnDragModule"><i class="bi bi-arrows-vertical"></i></button>
                         </div>
         
                         <div class="col ps-0">
@@ -64,7 +65,7 @@
                             [class.btn-warning]="docModuleEditor.isSetToDelete && docModuleEditor.isDeletable" 
                             [class.btn-secondary]="!docModuleEditor.isMovable" 
                             [disabled]="!docModuleEditor.isDeletable" 
-                                (click)="delete()">
+                                (click)="delete()" data-test="btnDeleteModule">
                                 <i *ngIf="!docModuleEditor.isSetToDelete" class="bi bi-trash"></i>
                                 <i *ngIf="docModuleEditor.isSetToDelete" class="bi bi-trash2"></i>
                             </button>
@@ -84,26 +85,26 @@
         [class.docModuleBodyDeleted]="docModuleEditor.isSetToDelete"
     >
         <div class="">
-            <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'alinea'"></app-doc-module-alinea>
-            <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'image'"></app-doc-module-image>
-            <app-doc-module-paragraph [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'paragraph'"></app-doc-module-paragraph>
-            <app-doc-module-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'table'"></app-doc-module-table>
-            <app-doc-module-design-choices [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'designChoices'"></app-doc-module-design-choices>
-            <app-doc-module-toc [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'toc'"></app-doc-module-toc>
-            <app-doc-module-cover [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'cover'"></app-doc-module-cover>
-            <app-doc-module-req-index [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'reqIndex'"></app-doc-module-req-index>
-            <app-doc-module-revision-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'revisionTable'"></app-doc-module-revision-table>
-            <app-doc-module-page-break [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'pageBreak'"></app-doc-module-page-break>
+            <app-doc-module-alinea [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'alinea'" data-test="docModuleAlinea"></app-doc-module-alinea>
+            <app-doc-module-image [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'image'" data-test="docModuleImage"></app-doc-module-image>
+            <app-doc-module-paragraph [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'paragraph'" data-test="docModuleParagraph"></app-doc-module-paragraph>
+            <app-doc-module-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'table'" data-test="docModuleTable"></app-doc-module-table>
+            <app-doc-module-design-choices [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'designChoices'" data-test="docModuleDesignChoices"></app-doc-module-design-choices>
+            <app-doc-module-toc [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'toc'" data-test="docModuleToc"></app-doc-module-toc>
+            <app-doc-module-cover [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'cover'" data-test="docModuleCover"></app-doc-module-cover>
+            <app-doc-module-req-index [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'reqIndex'" data-test="docModuleReqIndex"></app-doc-module-req-index>
+            <app-doc-module-revision-table [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'revisionTable'" data-test="docModuleRevisionTable"></app-doc-module-revision-table>
+            <app-doc-module-page-break [docModuleEditor]="docModuleEditor!" *ngIf="docModuleEditor!.docplateModule.uidModule == 'pageBreak'" data-test="docModulePageBreak"></app-doc-module-page-break>
         </div>
 
         <div class="row mt-2">
             <div class="col">
-                <a class="btn btn-primary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()"><i class="bi bi-floppy me-2"></i>Toepassen</a>
-                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()"><i class="bi bi-ban me-2"></i>Annuleren</a>
+                <a class="btn btn-primary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-primary' : 'disabled'" (click)="applyChanges()" data-test="btnSaveDocModuleChanges"><i class="bi bi-floppy me-2"></i>Toepassen</a>
+                <a class="btn btn-secondary me-2" *ngIf="docModuleEditor.docModuleComponent?.isUnappliedChanges" [ngClass]="docModuleEditor.docModuleComponent?.isUnappliedChanges ? 'btn-warning' : 'disabled'" (click)="cancelChanges()"  data-test="btnCancelDocModuleChanges"><i class="bi bi-ban me-2"></i>Annuleren</a>
             </div>
             <div class="col-auto" *ngIf="docModuleEditor.isEdited">
-                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'" (click)="undo()"><i class="bi bi-arrow-counterclockwise me-1"></i>Undo</a>
-                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'" (click)="redo()"><i class="bi bi-arrow-clockwise me-1"></i>Redo</a>
+                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isUndoPossible ? '' : 'disabled'" (click)="undo()" data-test="btnModuleUndo"><i class="bi bi-arrow-counterclockwise me-1"></i>Undo</a>
+                <a class="btn btn-primary me-2" [ngClass]="docModuleEditor.docModuleComponent?.isRedoPossible ? '' : 'disabled'" (click)="redo()" data-test="btnModuleRedo"><i class="bi bi-arrow-clockwise me-1"></i>Redo</a>
             </div>
         </div>
 

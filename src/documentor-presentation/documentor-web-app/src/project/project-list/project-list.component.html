@@ -3,14 +3,14 @@
 
     <ul class="list-group">
         <div *ngFor="let project of projects">
-            <li class="list-group-item">
+            <li class="list-group-item" data-test="liProjectItem">
                 <div class="row">
                     <div class="col">
                         {{ project.name }}
                     </div>
     
                     <div class="col-auto d-grid gap-2">
-                        <a routerLink="/project/{{project.id}}" class="btn btn-primary">Open</a>
+                        <a routerLink="/project/{{project.id}}" class="btn btn-primary" data-test="btnOpenProject">Open</a>
                     </div>
                 </div>
             </li>
@@ -19,13 +19,13 @@
 
     <div class="row">
         <div class="col"></div>
-        <a class="col btn btn-link paragraph" (click)="loginAli()">
+        <a class="col btn btn-link paragraph" (click)="loginAli()" data-test="btnLoginAli">
             Login Ali
         </a>
         <a class="col btn btn-link paragraph" (click)="loginPietje()">
             Login Pietje
         </a>
-        <a class="col btn btn-link paragraph" (click)="logout()">
+        <a *ngIf="userLoggedIn" class="col btn btn-link paragraph" (click)="logout()" data-test="btnLogout">
             Logout
         </a>
         <div class="col"></div>

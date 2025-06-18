@@ -118,4 +118,32 @@ describe('Project Service SQL', () => {
       expect(await projectService.get('nonExistentId')).toBeFalsy();
     });
   });
+
+  describe('Not_Implemented', () => {
+    it('should throw not implemented error', async () => {
+      expect(
+        async () =>
+          await projectService.update({
+            employer: 'test',
+            name: 'test',
+            requirements: [],
+          }),
+      ).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(async () => await projectService.delete('0')).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(
+        async () =>
+          await projectService.create({
+            employer: 'test',
+            name: 'test',
+            requirements: [],
+          }),
+      ).rejects.toThrow();
+    });
+  });
 });

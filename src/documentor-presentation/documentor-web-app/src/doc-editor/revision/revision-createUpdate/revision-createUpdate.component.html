@@ -52,9 +52,9 @@
 
             <div class="row mt-3">
                 <div class="col">
-                    <button *ngIf="!revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid"><i class="bi bi-plus-circle"></i> Maak aan</button>
-                    <button *ngIf="revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid"><i class="bi bi-floppy"></i> Update</button>
-                    <button *ngIf="revisionToEdit" type="button" class="btn btn-danger ms-2" (click)="deleteModal(deleteRevisionModal)"><i class="bi bi-trash"></i> Verwijder</button>
+                    <button *ngIf="!revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid" data-test="btnCreateRevision"><i class="bi bi-plus-circle"></i> Maak aan</button>
+                    <button *ngIf="revisionToEdit" type="button" class="btn btn-primary" (click)="submit()" [disabled]="!fg!.valid" data-test="btnUpdateRevision"><i class="bi bi-floppy"></i> Update</button>
+                    <button *ngIf="revisionToEdit" type="button" class="btn btn-danger ms-2" (click)="deleteModal(deleteRevisionModal)" data-test="btnDeleteRevision"><i class="bi bi-trash"></i> Verwijder</button>
                 </div>
             </div>
         </form>

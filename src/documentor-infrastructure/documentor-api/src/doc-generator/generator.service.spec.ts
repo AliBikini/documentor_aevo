@@ -91,7 +91,7 @@ describe('GeneratorService', () => {
               {
                 key: 'text',
                 value:
-                  '<p>This is alinea text. Here is a requirement injection: {{inj.req.0.code}}</p>',
+                  '<p>This is alinea text. <strong>This is a bold line</strong>. <em>Here is an italic line</em>. <strong><em>Here is bold and italic</em></strong>.<br>There was a break here. Here is a requirement injection: {{inj.req.0.code}}</p>',
               },
             ],
           },
@@ -314,7 +314,7 @@ describe('GeneratorService', () => {
           index: 1,
           isIncluded: true,
           isSystemRevision: false,
-          revisionType: RevisionType.concept,
+          revisionType: RevisionType.definitive,
           docplateData: {
             metaData: {
               title: 'test',

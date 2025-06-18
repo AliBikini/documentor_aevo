@@ -55,43 +55,6 @@ export class HtmlTextSlicer {
     return false;
   }
 
-  private getTagsAroundTextPiece(
-    textPiece: TTextPiece,
-    html: string,
-  ): string[] {
-    const tagsOpen = this.getTagsOpen(html, textPiece.indexStart);
-    const tagsClose = this.getTagsClose(html, textPiece.indexEnd);
-
-    for (let i = 0; i < tagsOpen.length; i++) {
-      tagsOpen[i] = tagsOpen[i].replace('<', '');
-      tagsOpen[i] = tagsOpen[i].replace('>', '');
-      tagsOpen[i] = tagsOpen[i].replace('/', '');
-    }
-
-    for (let i = 0; i < tagsClose.length; i++) {
-      tagsClose[i] = tagsClose[i].replace('<', '');
-      tagsClose[i] = tagsClose[i].replace('>', '');
-      tagsClose[i] = tagsClose[i].replace('/', '');
-    }
-
-    const tagsValid: string[] = [];
-
-    for (let iOpen = 0; iOpen < tagsOpen.length; iOpen++) {
-      const tagOpen = tagsOpen[iOpen];
-
-      for (let iClose = 0; iClose < tagsClose.length; iClose++) {
-        const tagClose = tagsClose[iClose];
-
-        if (tagOpen == tagClose) {
-          tagsValid.push(tagOpen);
-          break;
-        }
-      }
-    }
-
-    return tagsValid;
-  }
-
   private getValidTags(html: string, textPiece: TTextPiece): string[] {
     const tagsValid: string[] = [];
     const chars = [...html];
@@ -176,60 +139,6 @@ export class HtmlTextSlicer {
     }
 
     return false;
-  }
-
-  private getTagsOpen(html: string, indexLeft: number): string[] {
-    const chars = [...html];
-    const tagsOpen: string[] = [];
-
-    for (let iLeft = indexLeft; iLeft >= 0; iLeft--) {
-      const charLeft = chars[iLeft];
-      const charLeftOneRight = chars[iLeft + 1];
-
-      if (charLeft == '<' && charLeftOneRight != '/') {
-        for (
-          let iLeftToRight = iLeft;
-          iLeftToRight < chars.length;
-          iLeftToRight++
-        ) {
-          const charLeftToRight = chars[iLeftToRight];
-
-          if (charLeftToRight == '>') {
-            tagsOpen.push(html.slice(iLeft, iLeftToRight + 1));
-            break;
-          }
-        }
-      }
-    }
-
-    return tagsOpen;
-  }
-
-  private getTagsClose(html: string, indexRight: number): string[] {
-    const chars = [...html];
-    const tagsClosed: string[] = [];
-
-    for (let iRight = indexRight; iRight < chars.length; iRight++) {
-      const charRight = chars[iRight];
-      const charRightOneRight = chars[iRight + 1];
-
-      if (charRight == '<' && charRightOneRight == '/') {
-        for (
-          let iRightToRight = iRight;
-          iRightToRight < chars.length;
-          iRightToRight++
-        ) {
-          const charLeftToRight = html[iRightToRight];
-
-          if (charLeftToRight == '>') {
-            tagsClosed.push(html.slice(iRight, iRightToRight + 1));
-            break;
-          }
-        }
-      }
-    }
-
-    return tagsClosed;
   }
 
   private getTextPieces(html: string): TTextPiece[] {

@@ -10,18 +10,25 @@ import { ApiHttpService } from "./api.http.service";
 export class RepositoryUserApi implements IRepositoryUser {
   private httpService: ApiHttpService;
   private token: string | null;
+  private endPointUser: string;
   private endPointAuth: string;
 
   constructor(endPoint: string, token: string | null) {
     this.httpService = new ApiHttpService(endPoint);
     this.token = token;
     console.log(endPoint);
+    this.endPointUser = "user/";
     this.endPointAuth = "auth/";
   }
 
   get(id: string): Promise<User> {
     throw new Error("Method not implemented.");
   }
+
+  async getByToken(token: string): Promise<User> {
+    return await this.httpService.get(this.endPointUser + "userByToken", token);
+  }
+
   getAll(): Promise<User[]> {
     throw new Error("Method not implemented.");
   }
@@ -40,5 +47,9 @@ export class RepositoryUserApi implements IRepositoryUser {
   }
   delete(id: string): Promise<boolean> {
     throw new Error("Method not implemented.");
+  }
+
+  public getToken(): string | null {
+    return this.token;
   }
 }

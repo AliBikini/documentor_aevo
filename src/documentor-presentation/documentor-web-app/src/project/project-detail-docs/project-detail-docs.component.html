@@ -16,7 +16,7 @@
         </tr>
     </thead>
     <tbody>
-        <tr *ngFor="let doc of docs">
+        <tr *ngFor="let doc of docs" data-test="docRow">
             <td>
                 <h4><i class="bi bi-file-earmark-text"></i> {{doc.name}}</h4>
             </td>
@@ -24,15 +24,15 @@
                 <h4 *ngIf="doc.idTemplate">{{getTemplate(doc.idTemplate!)?.name}}</h4>
             </td>
             <td class="d-flex justify-content-end">
-                <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary me-2"><i class="bi bi-file-earmark-text"></i> Open</a>
-                <a (click)="deleteDocModal(doc, deleteDocplateModal)" class="btn btn-danger"><i class="bi bi-trash"></i> Verwijder</a>
+                <a routerLink="/doc-editor/{{doc.id}}" class="btn btn-primary me-2" data-test="btnOpenDoc"><i class="bi bi-file-earmark-text"></i> Open</a>
+                <a (click)="deleteDocModal(doc, deleteDocplateModal)" class="btn btn-danger" data-test="btnOpenDeleteDocplateModal"><i class="bi bi-trash"></i> Verwijder</a>
             </td>
         </tr>
     </tbody>
     </table>
 
     <div>
-        <a *ngFor="let template of templatesAll" class="col btn btn-link paragraph" (click)="createBasedOnTemplate(template)">
+        <a *ngFor="let template of templatesAll" class="col btn btn-link paragraph" (click)="createBasedOnTemplate(template)" data-test="btnCreateBasedOnTemplate">
             Maak '{{template.name}}'
         </a>
         <a class="col btn btn-link paragraph" (click)="createBlank()">
@@ -52,7 +52,7 @@
 
 	</div>
 	<div class="modal-footer">
-		<button type="button" class="btn btn-danger" (click)="deleteDoc(docToDelete!)" [disabled]="isDeleteDocLoading"><i class="bi bi-trash"></i> Verwijder</button>
+		<button type="button" class="btn btn-danger" (click)="deleteDoc(docToDelete!)" [disabled]="isDeleteDocLoading" data-test="btnDeleteDocplate"><i class="bi bi-trash"></i> Verwijder</button>
 		<button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()" [disabled]="isDeleteDocLoading">Annuleer</button>
 	</div>
 </ng-template>

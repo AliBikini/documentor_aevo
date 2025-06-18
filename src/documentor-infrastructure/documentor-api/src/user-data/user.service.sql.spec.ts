@@ -4,6 +4,7 @@ import { UserServiceSQL } from './user.service.sql';
 import { SqlConnection } from '..//sqlConnection/sql.connection';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { UserRole } from '../../../../documentor-core/documentor-core';
 
 describe('User Service SQL', () => {
   let userService: UserServiceSQL;
@@ -124,6 +125,49 @@ describe('User Service SQL', () => {
 
     it('should return no user with non-existent email', async () => {
       expect(await userService.getByEmail('bob@mail.com')).toBeFalsy();
+    });
+  });
+
+  describe('Not_Implemented', () => {
+    it('should throw not implemented error', async () => {
+      expect(async () => await userService.getAll()).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(async () => await userService.get('0')).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(
+        async () =>
+          await userService.create({
+            credentials: { email: 'test', password: 'test' },
+            nameFirst: 'test',
+            nameLast: 'test',
+            role: UserRole.admin,
+          }),
+      ).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(
+        async () =>
+          await userService.update({
+            email: 'test',
+            nameFirstUpdated: 'test',
+            nameLastUpdated: 'test',
+            roleUpdated: UserRole.admin,
+          }),
+      ).rejects.toThrow();
+    });
+
+    it('should throw not implemented error', async () => {
+      expect(
+        async () =>
+          await userService.delete({
+            emailUserToDelete: 'test',
+          }),
+      ).rejects.toThrow();
     });
   });
 });

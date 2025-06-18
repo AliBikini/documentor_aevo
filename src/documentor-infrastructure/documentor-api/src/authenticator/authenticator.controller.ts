@@ -10,14 +10,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import {
+  TUser,
   TUserLogin,
   TUserRegister,
-  UserRole,
 } from '../../../../documentor-core/documentor-core';
 import { AuthenticatorService } from './authenticator.service';
 import { AuthGuardIsValidLogin } from './auth.guards';
 import { IUserService } from '../user-data/iuser.service';
-import { debug } from 'console';
 
 @Controller('auth')
 export class AuthenticatorController {
