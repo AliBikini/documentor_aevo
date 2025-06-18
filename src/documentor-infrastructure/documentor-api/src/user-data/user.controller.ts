@@ -8,7 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { IUserService } from './iuser.service';
-import { AuthGuardIsValidLogin } from 'src/authenticator/auth.guards';
+import { AuthGuardIsValidLogin } from '../authenticator/auth.guards';
 import { TUser } from '../../../../documentor-core/documentor-core';
 
 @Controller('user')
