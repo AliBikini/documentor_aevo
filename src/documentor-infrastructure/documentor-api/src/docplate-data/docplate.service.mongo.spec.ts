@@ -126,12 +126,7 @@ describe('Docplate Service Mongo', () => {
         for (let index = 0; index < templatesAll.length; index++) {
           const element = templatesAll[index];
 
-          console.log(
-            `templateGet${index}. Element id: ${element.id}, Templ id: ${idTemplate}`,
-          );
-
           if (element.id == idTemplate) {
-            console.log('found, returning ' + element.id);
             return element;
           }
         }
@@ -429,7 +424,6 @@ describe('Docplate Service Mongo', () => {
 
       const docplateToReturn = docplatesDb[2];
 
-      console.log('intest: ' + docplateCreate.idTemplate);
       mockingoose(mongoConnection.schemas.modelDocplate).toReturn(
         docplateToReturn,
         'save',
