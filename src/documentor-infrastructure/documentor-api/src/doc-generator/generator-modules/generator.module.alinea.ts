@@ -42,8 +42,6 @@ export class GeneratorModuleAlinea extends GeneratorModule {
   public async initialize(): Promise<void> {
     const docModule: DocplateModule = new DocplateModule(this.docplateModule);
     const text: string = docModule.getValue<string>('text');
-    Logger.debug('textFromModule:');
-    Logger.debug(text);
     this.textSlices = await this.textPreparerService.sliceText(text, true);
 
     for (let index = 0; index < this.textSlices.length; index++) {

@@ -24,6 +24,9 @@ export class DocModuleDesignChoicesComponent
   private keyDesignChoices = 'designChoices';
   private dataValueHeaderNumber: DocModuleComponentDataValue | undefined;
   private keyHeaderNumber = 'headerNumber';
+  private dataValueText: DocModuleComponentDataValue | undefined;
+  private keyText = 'text';
+  protected text: string = '';
 
   ngAfterViewInit(): void {
     this.dataValueDesignChoices = this.createDataValue(this.keyDesignChoices, <
@@ -45,6 +48,13 @@ export class DocModuleDesignChoicesComponent
     this.designChoices = structuredClone(
       this.dataValueDesignChoices?.getValueDataValue()
     );
+
+    this.dataValueText = this.createDataValue(
+      this.keyText,
+      'Om met behulp van de eisen tot een werkend ontwerp van systeem te komen, worden er een aantal ontwerpbeslissingen genomen: '
+    );
+
+    this.text = this.dataValueText.getValueDataValue();
   }
 
   public addRow() {
@@ -64,7 +74,12 @@ export class DocModuleDesignChoicesComponent
     this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
   }
 
-  public onUpdateEditorContent(
+  public onUpdateEditorContentText(textAreaComponent: TextAreaComponent) {
+    this.text = textAreaComponent.html!;
+    this.markUnappliedChanges(DocModuleComponentBaseChangeType.Change);
+  }
+
+  public onUpdateEditorContentDesignChoice(
     textAreaComponent: TextAreaComponent,
     designChoice: TDesignChoice,
     valueChanged: 'number' | 'designChoice' | 'motivation' | 'reqReference'
@@ -98,16 +113,19 @@ export class DocModuleDesignChoicesComponent
     this.designChoices = structuredClone(
       this.dataValueDesignChoices?.getValueDataValue()
     );
+    this.text = this.dataValueText?.getValueDataValue();
   }
   protected override handleApplyChanges(): void {
     this.dataValueDesignChoices?.setValue(this.designChoices);
     this.dataValueHeaderNumber?.setValue(this.getHeadingNumber());
+    this.dataValueText?.setValue(this.text);
   }
 
   protected override handleVersionChange(indexVersion: number): void {
     this.designChoices = structuredClone(
       this.dataValueDesignChoices?.getValue(indexVersion)
     );
+    this.text = this.dataValueText?.getValue(indexVersion);
   }
 
   protected override getNameModule(): string {

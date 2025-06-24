@@ -1,6 +1,7 @@
 import {
   FileChild,
   Paragraph,
+  ParagraphChild,
   Table,
   TableCell,
   TableRow,
@@ -17,10 +18,13 @@ import {
 import { TextPreparerService } from '../text-preparer/text.preparer.service';
 import { TextCommandoService } from 'src/text-commando/text.commando.service';
 import { Logger } from '@nestjs/common';
+import { TTextSlice } from '../text.slice';
 
 export class GeneratorModuleDesignChoices extends GeneratorModule {
   private designChoices: TDesignChoice[];
   private headingNumber: number;
+  private textSlices: TTextSlice[];
+  private textParagraphChilds: ParagraphChild[];
 
   constructor(
     docplateModule: TDocplateModule,
@@ -43,6 +47,20 @@ export class GeneratorModuleDesignChoices extends GeneratorModule {
     const docModule: DocplateModule = new DocplateModule(this.docplateModule);
     this.designChoices = docModule.getValue('designChoices', []);
     this.headingNumber = docModule.getValue('headerNumber', 1);
+    const text = docModule.getValue(
+      'text',
+      'Om met behulp van de eisen tot een werkend ontwerp van systeem te komen, worden er een aantal ontwerpbeslissingen genomen: ',
+    );
+
+    this.textSlices = await this.textPreparerService.sliceAndPrepareText(
+      text,
+      true,
+    );
+    this.textParagraphChilds =
+      await this.textPreparerService.textSlicesToParagraphChilds(
+        this.textSlices,
+      );
+    await this.createCommandosInModule(text);
 
     for (let index = 0; index < this.designChoices.length; index++) {
       const designChoice = this.designChoices[index];
@@ -221,15 +239,13 @@ export class GeneratorModuleDesignChoices extends GeneratorModule {
         reference: 'general-numbering',
         level: headingNumber - 1,
       },
-      pageBreakBefore: true,
+      pageBreakBefore: false,
       children: [],
     });
 
     let paragraph: Paragraph = new Paragraph({
       children: [
-        new TextRun({
-          text: 'Om met behulp van de eisen tot een werkend ontwerp van systeem te komen, worden er een aantal ontwerpbeslissingen genomen: ',
-        }),
+        ...this.textParagraphChilds,
         new TextRun({
           break: 1,
         }),
@@ -240,7 +256,7 @@ export class GeneratorModuleDesignChoices extends GeneratorModule {
       pageBreakBefore: true,
     });
 
-    this.generated = [header, paragraph, table, subTextParagraph];
+    this.generated = [paragraph, table, subTextParagraph];
     return this.generated;
   }
 }

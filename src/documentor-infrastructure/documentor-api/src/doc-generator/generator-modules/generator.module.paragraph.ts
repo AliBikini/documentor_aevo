@@ -1,4 +1,4 @@
-import { FileChild, Paragraph, TextRun } from 'docx';
+import { FileChild, Paragraph, ParagraphChild, TextRun } from 'docx';
 import { GeneratorModule } from './generator.module';
 import {
   DocplateModule,
@@ -10,9 +10,10 @@ import {
 import { Logger } from '@nestjs/common';
 import { TextCommandoService } from 'src/text-commando/text.commando.service';
 import { TextPreparerService } from '../text-preparer/text.preparer.service';
+import { TTextSlice } from '../text.slice';
 
 export class GeneratorModuleParagraph extends GeneratorModule {
-  private text: string;
+  private textSlices: TTextSlice[];
   private headingNumber: number;
   private isPageBreak: boolean;
   private isNumbered: boolean;
@@ -38,13 +39,17 @@ export class GeneratorModuleParagraph extends GeneratorModule {
     const docModule: DocplateModule = new DocplateModule(this.docplateModule);
 
     const textValue: string = docModule.getValue('text');
-    this.text = await this.textPreparerService.getPreparedText(textValue);
 
     this.headingNumber = docModule.getValue('heading', 1);
     this.isPageBreak = docModule.getValue('isPageBreak', false);
     this.isNumbered = docModule.getValue('isNumbered', true);
 
     await this.createCommandosInModule(textValue);
+
+    this.textSlices = await this.textPreparerService.sliceAndPrepareText(
+      textValue,
+      false,
+    );
   }
 
   public async generate(): Promise<FileChild[]> {
@@ -54,25 +59,27 @@ export class GeneratorModuleParagraph extends GeneratorModule {
       headingCorrected = 'Heading' + this.headingNumber;
     }
 
+    const paragraphChilds =
+      await this.textPreparerService.textSlicesToParagraphChilds(
+        this.textSlices,
+      );
     let paragraph: Paragraph;
 
     if (this.isNumbered) {
       paragraph = new Paragraph({
         heading: headingCorrected,
-        text: this.text,
         numbering: {
           reference: 'general-numbering',
           level: this.headingNumber - 1,
         },
         pageBreakBefore: this.isPageBreak,
-        children: [],
+        children: paragraphChilds,
       });
     } else {
       paragraph = new Paragraph({
         heading: headingCorrected,
-        text: this.text,
         pageBreakBefore: this.isPageBreak,
-        children: [],
+        children: paragraphChilds,
       });
     }
 

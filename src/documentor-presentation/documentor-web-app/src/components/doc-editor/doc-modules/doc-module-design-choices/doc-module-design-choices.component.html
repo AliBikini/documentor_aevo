@@ -1,4 +1,11 @@
 <div class="row mb-3">
+  <h6>Text:</h6>
+  <div class="col">
+    <app-text-area [html]="text" (editorContentUpdatedFocused)="onUpdateEditorContentText($event)"></app-text-area>
+  </div>
+</div>
+
+<div class="row mb-3">
   <div class="col-auto">
     <button type="button" class="btn btn-primary" (click)="addRow()" data-test="btnDesignChoicesAddRow"><i class="bi bi-plus-circle me-2"></i>Rij</button>
   </div>
@@ -33,19 +40,19 @@
         {{designChoices.indexOf(designChoice) + 1}}
       </th>
       <td>
-        <app-text-area [html]="designChoice.number" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'number')"></app-text-area>
+        <app-text-area [html]="designChoice.number" (editorContentUpdatedFocused)="onUpdateEditorContentDesignChoice($event, designChoice, 'number')"></app-text-area>
       </td>
 
       <td>
-        <app-text-area [html]="designChoice.designChoice" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'designChoice')"></app-text-area>
+        <app-text-area [html]="designChoice.designChoice" (editorContentUpdatedFocused)="onUpdateEditorContentDesignChoice($event, designChoice, 'designChoice')"></app-text-area>
       </td>
 
       <td>
-        <app-text-area [html]="designChoice.motivation" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'motivation')"></app-text-area>
+        <app-text-area [html]="designChoice.motivation" (editorContentUpdatedFocused)="onUpdateEditorContentDesignChoice($event, designChoice, 'motivation')"></app-text-area>
       </td>
 
       <td>
-        <app-text-area [html]="designChoice.reqReference" (editorContentUpdatedFocused)="onUpdateEditorContent($event, designChoice, 'reqReference')"></app-text-area>
+        <app-text-area [html]="designChoice.reqReference" (editorContentUpdatedFocused)="onUpdateEditorContentDesignChoice($event, designChoice, 'reqReference')"></app-text-area>
       </td>
     </tr>
   </tbody>
