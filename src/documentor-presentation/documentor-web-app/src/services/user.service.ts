@@ -35,8 +35,8 @@ export class UserService {
       tap((result) => {
         if (result) {
           localStorage.setItem('token', result);
-          this.router.navigate(['']);
-          location.reload();
+          this.router.navigate(['/project']);
+          //location.reload();
           this.setUserLoggedIn(result);
           return true;
         }
@@ -51,7 +51,7 @@ export class UserService {
       localStorage.removeItem('token');
       this.setUserLoggedIn(undefined);
       this.router.navigate(['']);
-      location.reload();
+      //location.reload();
     }
   }
 
