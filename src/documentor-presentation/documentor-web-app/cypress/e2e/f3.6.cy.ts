@@ -20,7 +20,9 @@ describe('F3.6', () => {
 
     cy.contains('Code commando gekopieërd');
   });
-  it('AC 3: x', () => {});
+  it('AC 3: x', () => {
+    cy.wait(1000);
+  });
   it('AC 4: should have a requirement verification table module', () => {
     cy.contains('Eisen Referentie Tabel');
   });

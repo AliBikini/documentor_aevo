@@ -26,5 +26,7 @@ describe('F3.2', () => {
     cy.get('[data-test="btnOpenDoc"]').last().click();
     cy.contains('SDD: SDD');
   });
-  it('AC 2: x', () => {});
+  it('AC 2: x', () => {
+    cy.wait(1000);
+  });
 });

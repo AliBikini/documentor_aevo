@@ -19,7 +19,9 @@ describe('F4.1', () => {
     cy.get('[data-test="btnAddModuleToc"]').should('exist');
     cy.get('[data-test="btnAddModuleCover"]').should('exist');
   });
-  it('AC 2: x', () => {});
+  it('AC 2: x', () => {
+    cy.wait(1000);
+  });
   it('AC 3: should be able to modify image width and height', () => {
     cy.get('[data-test="btnAddModule"]').click();
     cy.get('[data-test="btnAddModuleImage"]').click();

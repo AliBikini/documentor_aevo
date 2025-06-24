@@ -18,7 +18,9 @@ describe('F3.1', () => {
       cy.get('[data-test="docRow"]').should('have.length', docCount + 1);
     });
   });
-  it('AC 3: x', () => {});
+  it('AC 3: x', () => {
+    cy.wait(1000);
+  });
   it('AC 5: should create docplate with all neccesary modules from chosen template', () => {
     cy.login('ali');
     cy.get('[data-test="btnOpenProject"]').first().click();
@@ -52,5 +54,7 @@ describe('F3.1', () => {
       cy.get('[data-test="docRow"]').should('have.length', docCount - 1);
     });
   });
-  it('AC 7: x', () => {});
+  it('AC 7: x', () => {
+    cy.wait(1000);
+  });
 });

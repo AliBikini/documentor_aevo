@@ -47,7 +47,9 @@ describe('F3.3', () => {
     cy.get('[data-test="btnAddModuleToc"]').should('exist');
     cy.get('[data-test="btnAddModuleCover"]').should('exist');
   });
-  it('AC 4: x', () => {});
+  it('AC 4: x', () => {
+    cy.wait(1000);
+  });
   it('AC 5: should be able to save changes to docplate', () => {
     cy.get('[data-test="btnAddModule"]').click();
     cy.get('[data-test="btnAddModuleParagraph"]').click();
