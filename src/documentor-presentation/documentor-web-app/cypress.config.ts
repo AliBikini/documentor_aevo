@@ -28,6 +28,10 @@ export default defineConfig({
     pageLoadTimeout: 20000,
     responseTimeout: 20000,
 
+    retries: {
+      runMode: 3,
+    },
+
     setupNodeEvents(on, config) {
       // implement node event listeners here
     },
