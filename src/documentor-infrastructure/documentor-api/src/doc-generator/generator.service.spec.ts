@@ -79,6 +79,23 @@ describe('GeneratorService', () => {
           ];
         });
 
+      jest.spyOn(requirementService, 'getAll').mockImplementation(async () => {
+        return [
+          {
+            id: '0',
+            code: 'test',
+            description: 'test',
+            project: {
+              id: '0',
+              employer: 'test',
+              name: 'test',
+            },
+            requirementParent: undefined,
+            title: 'test',
+          },
+        ];
+      });
+
       const docplateModules: TDocplateModule[] = [
         {
           uid: 0,

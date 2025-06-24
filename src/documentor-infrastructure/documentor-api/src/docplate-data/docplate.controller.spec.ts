@@ -183,6 +183,18 @@ describe('Docplate Controller', () => {
           title: 'test',
         };
       });
+      jest.spyOn(requirementService, 'getAll').mockImplementation(async () => {
+        return [
+          {
+            id: '0',
+            code: 'testCode',
+            description: 'testDescription',
+            project: { id: '0', employer: 'test', name: 'test' },
+            requirementParent: undefined,
+            title: 'test',
+          },
+        ];
+      });
       jest
         .spyOn(requirementService, 'getAllFromProject')
         .mockImplementation(async () => {
@@ -304,6 +316,10 @@ describe('Docplate Controller', () => {
           title: 'test',
         },
       ];
+
+      jest.spyOn(requirementService, 'getAll').mockImplementation(async () => {
+        return reqsAll;
+      });
 
       jest
         .spyOn(requirementService, 'getAllFromProject')
