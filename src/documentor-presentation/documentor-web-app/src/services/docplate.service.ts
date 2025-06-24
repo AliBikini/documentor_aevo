@@ -17,7 +17,7 @@ import {
   Subject,
   Subscription,
 } from 'rxjs';
-import { DocModuleComponentBase } from '../doc-editor/doc-modules/doc-module-component-base';
+import { DocModuleComponentBase } from '../components/doc-editor/doc-modules/doc-module-component-base';
 import { ApiHttpService } from '../../../../documentor-infrastructure/service-implementations/api/src/api.http.service';
 import axios, { AxiosResponse } from 'axios';
 import {
@@ -29,7 +29,7 @@ import {
   TDocplateRevisionDelete,
   TDocplateRevisionUpdate,
 } from '../../../../documentor-core/domain/entities/docplate';
-import { DocplateModuleEditor } from '../doc-editor/docplate.module.editor';
+import { DocplateModuleEditor } from '../components/doc-editor/docplate.module.editor';
 import { GeneratorService } from './generator.service';
 import { GlobalModalService } from './global.modal.service';
 import { environment } from '../environments/environment';

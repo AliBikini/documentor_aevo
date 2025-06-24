@@ -3,6 +3,7 @@ import { IRequirementService } from '../../requirement-data/irequirement.service
 import { TRequirement } from '../../../../../documentor-core/documentor-core';
 import { GeneratorJobService } from '../../doc-generator/generator.job.service';
 import { TCommandoMapping } from '../commando';
+import { Logger } from '@nestjs/common';
 
 export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy {
   constructor(
@@ -13,9 +14,18 @@ export class CommandoMappingStrategyRequirements extends CommandoMappingStrategy
   }
 
   public async createMappings(): Promise<TCommandoMapping[]> {
-    const reqsProject = await this.requirementService.getAllFromProject(
-      this.generatorJobService.jobCurrent.getProjectId(),
-    );
+    Logger.debug(this.generatorJobService.jobCurrent);
+    let reqsProject: TRequirement[] = [];
+
+    if (this.generatorJobService.jobCurrent != undefined) {
+      reqsProject = await this.requirementService.getAllFromProject(
+        this.generatorJobService.jobCurrent.getProjectId(),
+      );
+    }
+    {
+      reqsProject = await this.requirementService.getAll();
+    }
+
     const commandoMappings: TCommandoMapping[] = [];
 
     for (let index = 0; index < reqsProject.length; index++) {

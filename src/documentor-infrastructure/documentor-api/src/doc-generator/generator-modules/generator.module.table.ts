@@ -57,6 +57,7 @@ export class GeneratorModuleTable extends GeneratorModule {
   }
 
   public async generate(): Promise<FileChild[]> {
+    Logger.log('generateTable');
     let rowCount = 0;
 
     for (let index = 0; index < this.cells.length; index++) {
@@ -102,6 +103,12 @@ export class GeneratorModuleTable extends GeneratorModule {
           await this.textPreparerService.textSlicesToParagraphChilds(
             textSlicesCell,
           );
+
+        Logger.debug('Textslices:');
+        Logger.debug(textSlicesCell.length);
+
+        Logger.debug('Childs:');
+        Logger.debug(childsCell.length);
 
         const tableCell: TableCell = new TableCell({
           children: [

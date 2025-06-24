@@ -22,6 +22,7 @@ export class GeneratorModuleImage extends GeneratorModule {
   private imageUrl: string;
   private width: number;
   private height: number;
+  private imageUrlBroken: string;
 
   constructor(
     docplateModule: TDocplateModule,
@@ -30,6 +31,9 @@ export class GeneratorModuleImage extends GeneratorModule {
     private textPreparerService: TextPreparerService,
   ) {
     super(docplateModule, docplateGenerate, textCommandoService);
+
+    this.imageUrlBroken =
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s';
   }
 
   public getOrderInitialize(): number {
@@ -45,10 +49,7 @@ export class GeneratorModuleImage extends GeneratorModule {
 
     const subText: string = docModule.getValue('subText');
     this.textSubText = await this.textPreparerService.getPreparedText(subText);
-    this.imageUrl = docModule.getValue(
-      'url',
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNdkNnSDVHSI8bYmY4EAtVBOeKyQBih6vuUg&s',
-    );
+    this.imageUrl = docModule.getValue('url', this.imageUrlBroken);
     this.width = docModule.getValue('width', 250);
     this.height = docModule.getValue('height', 250);
 
@@ -56,8 +57,19 @@ export class GeneratorModuleImage extends GeneratorModule {
   }
 
   public async generate(): Promise<FileChild[]> {
-    let response = await axios(this.imageUrl, { responseType: 'arraybuffer' });
-    let buffer = Buffer.from(response.data, 'utf-8');
+    let imageResponse;
+
+    try {
+      imageResponse = await axios(this.imageUrl, {
+        responseType: 'arraybuffer',
+      });
+    } catch (e) {
+      imageResponse = await axios(this.imageUrlBroken, {
+        responseType: 'arraybuffer',
+      });
+    }
+
+    let buffer = Buffer.from(imageResponse.data, 'utf-8');
 
     const widthMax = 605;
     const heightMax = 900;

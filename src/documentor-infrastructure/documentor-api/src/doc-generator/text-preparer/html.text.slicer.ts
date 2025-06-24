@@ -1,45 +1,59 @@
+import { Logger } from '@nestjs/common';
 import { TTextSlice } from '../text.slice';
 
 export class HtmlTextSlicer {
   public sliceText(htmlText: string): TTextSlice[] {
+    const paragraphs = this.getParagraphs(htmlText);
     const textSlices: TTextSlice[] = [];
-    const textPieces = this.getTextPieces(htmlText);
 
-    for (let i = 0; i < textPieces.length; i++) {
-      const textPiece = textPieces[i];
+    for (let index = 0; index < paragraphs.length; index++) {
+      const paragraph = paragraphs[index];
 
-      const tags: string[] = this.getValidTags(htmlText, textPieces[i]);
-
-      const text: string = htmlText.slice(
-        textPieces[i].indexStart,
-        textPieces[i].indexEnd,
-      );
-
-      let isStrong: boolean = false;
-
-      if (this.isHasTag('strong', tags)) {
-        isStrong = true;
+      if (index > 0) {
+        textSlices.push({
+          break: 1,
+          isBold: false,
+          isItalic: false,
+          text: '',
+        });
       }
 
-      let isItalic: boolean = false;
+      const textPieces = this.getTextPieces(paragraph);
 
-      if (this.isHasTag('em', tags)) {
-        isItalic = true;
+      for (let i = 0; i < textPieces.length; i++) {
+        const tags: string[] = this.getValidTags(paragraph, textPieces[i]);
+
+        const text: string = paragraph.slice(
+          textPieces[i].indexStart,
+          textPieces[i].indexEnd,
+        );
+
+        let isStrong: boolean = false;
+
+        if (this.isHasTag('strong', tags)) {
+          isStrong = true;
+        }
+
+        let isItalic: boolean = false;
+
+        if (this.isHasTag('em', tags)) {
+          isItalic = true;
+        }
+
+        let isBreak: number = 0;
+
+        if (this.isHasTag('br', tags)) {
+          isBreak = 1;
+        }
+
+        const textSlice: TTextSlice = {
+          text: text,
+          isBold: isStrong,
+          isItalic: isItalic,
+          break: isBreak,
+        };
+        textSlices.push(textSlice);
       }
-
-      let isBreak: number = 0;
-
-      if (this.isHasTag('br', tags)) {
-        isBreak = 1;
-      }
-
-      const textSlice: TTextSlice = {
-        text: text,
-        isBold: isStrong,
-        isItalic: isItalic,
-        break: isBreak,
-      };
-      textSlices.push(textSlice);
     }
 
     return textSlices;
@@ -170,6 +184,31 @@ export class HtmlTextSlicer {
     }
 
     return textPieces;
+  }
+
+  private getParagraphs(html: string): string[] {
+    const paragraphs: string[] = [];
+
+    let indexParagraphOpen = html.indexOf('<p>');
+
+    if (indexParagraphOpen != -1) {
+      while (indexParagraphOpen != -1) {
+        indexParagraphOpen = html.indexOf('<p>');
+        const indexParagraphClose = html.indexOf('</p>') + 4;
+
+        if (indexParagraphOpen == -1 || indexParagraphClose == -1) {
+          break;
+        }
+
+        paragraphs.push(html.slice(indexParagraphOpen, indexParagraphClose));
+        html.slice(indexParagraphOpen, indexParagraphClose);
+        html = html.slice(indexParagraphClose);
+      }
+    } else {
+      paragraphs.push(html);
+    }
+
+    return paragraphs;
   }
 }
 

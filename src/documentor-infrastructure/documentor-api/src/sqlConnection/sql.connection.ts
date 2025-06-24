@@ -62,9 +62,9 @@ export class SqlConnection {
           Logger.error(err);
           conn.close();
         } else {
-          Logger.log('SQL connect success');
-          Logger.log('executing query:');
-          Logger.log(query);
+          // Logger.log('SQL connect success');
+          // Logger.log('executing query:');
+          // Logger.log(query);
           conn.execSql(req);
         }
       });

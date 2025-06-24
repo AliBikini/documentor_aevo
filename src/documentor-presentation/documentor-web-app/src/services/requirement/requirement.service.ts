@@ -5,7 +5,6 @@ import {
   TRequirementCreate,
   TRequirementUpdate,
 } from '../../../../../documentor-core/documentor-core';
-import { DependencyMappingService } from '../dependency.mapping.service';
 import { RepositoryRequirementApi } from '../../../../../documentor-infrastructure/documentor-infrastructure';
 import { Observable, Subject, from, map } from 'rxjs';
 import { TRequirementHierarchy } from './req-hierarchy';

@@ -101,11 +101,25 @@ export class GeneratorModuleReqIndex extends GeneratorModule {
       const req: TRequirement | undefined = bookmark.data[0];
 
       if (req != undefined) {
-        if (reqs.indexOf(req) == -1) {
+        let isAlreadyAdded = false;
+
+        for (let index = 0; index < reqs.length; index++) {
+          const reqAlreadyAdded = reqs[index];
+
+          if (reqAlreadyAdded.id == req.id) {
+            isAlreadyAdded = true;
+            break;
+          }
+        }
+
+        if (!isAlreadyAdded) {
           reqs.push(req);
         }
       }
     }
+
+    Logger.debug('reqs:');
+    Logger.debug(reqs);
 
     for (let iReq = 0; iReq < reqs.length; iReq++) {
       const req = reqs[iReq];
@@ -116,7 +130,7 @@ export class GeneratorModuleReqIndex extends GeneratorModule {
         const reqBookmark: TRequirement | undefined = bookmark.data[0];
 
         if (reqBookmark != undefined) {
-          if (reqBookmark == req) {
+          if (reqBookmark.id == req.id) {
             bookmarksWithReq.push(bookmark);
           }
         }

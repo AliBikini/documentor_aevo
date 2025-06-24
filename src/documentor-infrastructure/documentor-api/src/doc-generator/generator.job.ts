@@ -18,6 +18,7 @@ import {
   TDocplateGenerate,
 } from '../../../../documentor-core/domain/entities/docplate';
 import { TTextSliceBookmark } from './text.slice';
+import { Logger } from '@nestjs/common';
 
 export class GeneratorJob {
   private bookmarks: TTextSliceBookmark[];

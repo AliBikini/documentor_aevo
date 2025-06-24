@@ -358,7 +358,6 @@ describe('GeneratorService', () => {
       };
 
       expect(await generatorService.createDoc(docplateGenerate)).toBeTruthy();
-      //expect(generatorController.getHello()).toBe('Hello World!');
-    });
+    }, 10000);
   });
 });

@@ -3,7 +3,6 @@ import {
   IRepositoryProject,
   TProject,
 } from '../../../../documentor-core/documentor-core';
-import { DependencyMappingService } from './dependency.mapping.service';
 import { RepositoryProjectApi } from '../../../../documentor-infrastructure/documentor-infrastructure';
 import { Observable, from } from 'rxjs';
 import { environment } from '../environments/environment';
