@@ -19,10 +19,10 @@
 
     <div class="row">
         <div class="col"></div>
-        <a class="col btn btn-link paragraph" (click)="loginAli()" data-test="btnLoginAli">
+        <a *ngIf="!userLoggedIn" class="col btn btn-link paragraph" (click)="loginAli()" data-test="btnLoginAli">
             Login Ali
         </a>
-        <a class="col btn btn-link paragraph" (click)="loginPietje()">
+        <a *ngIf="!userLoggedIn" class="col btn btn-link paragraph" (click)="loginPietje()">
             Login Pietje
         </a>
         <a *ngIf="userLoggedIn" class="col btn btn-link paragraph" (click)="logout()" data-test="btnLogout">
